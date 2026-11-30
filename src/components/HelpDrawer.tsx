@@ -548,6 +548,12 @@ export const AYUDA_POR_RUTA: Record<
           "Cuando abras el día, mira primero /calendario: '¿qué toca en el bloque 1?'. Luego ve a /focus con esa tarea, completa el pre-flight y arranca. La lista de tareas (/tareas) es para inventario, no para ejecutar.",
         pilar: 1,
       },
+      {
+        titulo: "Descargar la semana en PDF",
+        cuerpo:
+          "El botón «PDF» abre la vista previa del documento de la semana (un apartado por día con los 4 bloques y lo que hay en cada uno) y el botón «Guardar PDF» usa el diálogo de imprimir del navegador: elige «Guardar como PDF». Cero librerías: es el mismo truco que el informe del ritual semanal.",
+        pilar: 3,
+      },
     ],
   },
   "/semana": {
