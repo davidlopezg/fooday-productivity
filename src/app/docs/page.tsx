@@ -3223,6 +3223,30 @@ export default function DocsPage() {
 
         <p className="mt-4 rounded-lg border border-border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
 
+          <strong className="text-foreground">Días bloqueados en /semana.</strong>{" "}
+
+          Los bloques fijos del negocio (producción, servicio, planificación,
+
+          reunión) se muestran como tarjetas 🔒 y, en los días que están
+
+          <strong>bloqueados</strong>, la columna no acepta tareas: el botón{" "}
+
+          «+ Añadir tarea» queda deshabilitado y no se puede arrastrar nada
+
+          ahí. Ahora mismo <strong>solo están bloqueados el jueves, el sábado
+
+          y el domingo</strong>: el martes (compras) y el viernes (servicio)
+
+          ya se pueden usar como cualquier otro día — el bloque fijo se sigue
+
+          viendo como contexto, pero el día entero queda libre.
+
+        </p>
+
+
+
+        <p className="mt-4 rounded-lg border border-border bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground">
+
           <strong className="text-foreground">Las 3 del día ≠ el WIG de
 
           tarea ≠ el plan diario.</strong> El WIG de tarea (🎯, máx 3 en toda
@@ -4217,6 +4241,49 @@ export default function DocsPage() {
 
 
         <ul className="mt-5 space-y-3 text-sm leading-relaxed">
+
+          <li className="flex gap-3 rounded-lg border border-teal-500/20 bg-background/40 p-3">
+            <span className="shrink-0 font-mono text-xs font-bold text-teal-700 dark:text-teal-300 sm:text-sm">
+              2026-11-30
+            </span>
+            <span className="text-muted-foreground">
+              <strong className="text-foreground">
+                Martes y viernes dejan de estar bloqueados en /semana.
+              </strong>{" "}
+              Los bloques fijos del negocio (compras, producción, servicio,
+              planificación, reunión) se marcan con{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                bloquea: true
+              </code>{" "}
+              y eso cerraba la columna del{" "}
+              <strong>día entero</strong> en /semana: el botón «+ Añadir
+              tarea» quedaba deshabilitado y no se podía arrastrar ninguna
+              tarea a ese día. El martes tenía el bloque 🛒 «Compras · Sol
+              de Nit» y el viernes los 🍽️ «Servicio · Sol de Nit», así que
+              ambos días estaban cerrados. Ahora{" "}
+              <strong>martes y viernes son días normales</strong>: se pueden
+              añadir y arrastrar tareas, y el bloque fijo sigue apareciendo
+              como contexto (🔒). Siguen bloqueados{" "}
+              <strong>jueves, sábado y domingo</strong>. Sin migración ni
+              cambios en la base de datos: el bloqueo vive en{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                src/lib/semana.ts
+              </code>{" "}
+              (constante{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                BLOQUES_FIJOS
+              </code>
+              ). Test nuevo:{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                src/lib/semana.test.mjs
+              </code>
+              . Actualizadas la sección del ritual semanal, la fila de{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                /semana
+              </code>{" "}
+              del índice de features y este registro.
+            </span>
+          </li>
 
           <li className="flex gap-3 rounded-lg border border-teal-500/20 bg-background/40 p-3">
             <span className="shrink-0 font-mono text-xs font-bold text-teal-700 dark:text-teal-300 sm:text-sm">
