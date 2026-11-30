@@ -2142,7 +2142,15 @@ export default function DocsPage() {
 
               <strong>Bloques de tiempo (Calendario)</strong>: Define cuándo harás los 4 bloques
 
-              de foco y cuándo procesarás las tareas operativas [14].
+              de foco y cuándo procesarás las tareas operativas [14]. La semana se puede{" "}
+
+              <strong>descargar en PDF</strong> (botón «PDF» en{" "}
+
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">/calendario</code>
+
+              ): la vista previa del documento con un apartado por día y los 4 bloques, que
+
+              se guarda con el «Guardar como PDF» del navegador.
 
             </span>
 
@@ -4248,6 +4256,38 @@ export default function DocsPage() {
             </span>
             <span className="text-muted-foreground">
               <strong className="text-foreground">
+                La semana del calendario se descarga en PDF.
+              </strong>{" "}
+              En{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                /calendario
+              </code>{" "}
+              hay un botón <strong>«PDF»</strong>: abre la vista previa del
+              documento de la semana —un apartado por día (lunes a domingo)
+              con los 4 bloques y lo que hay en cada uno: la tarea asignada,
+              las micro-tareas del bloque de operativas o el bloque fijo del
+              sistema— y el botón «Guardar PDF» usa el diálogo de imprimir
+              del navegador (elija «Guardar como PDF»). Cero librerías
+              externas: es el mismo truco que el informe del ritual semanal
+              y el reporte de proyecto, con el CSS de impresión de{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                src/app/globals.css
+              </code>{" "}
+              en A4. Sirve para tener la semana en papel (o pegarla en una
+              nota) sin que la app tenga que saber de PDFs. FEATURES (fila{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                /calendario
+              </code>
+              ) y la ayuda de la pantalla actualizadas.
+            </span>
+          </li>
+
+          <li className="flex gap-3 rounded-lg border border-teal-500/20 bg-background/40 p-3">
+            <span className="shrink-0 font-mono text-xs font-bold text-teal-700 dark:text-teal-300 sm:text-sm">
+              2026-11-30
+            </span>
+            <span className="text-muted-foreground">
+              <strong className="text-foreground">
                 Martes y viernes dejan de estar bloqueados en /semana.
               </strong>{" "}
               Los bloques fijos del negocio (compras, producción, servicio,
@@ -4282,6 +4322,7 @@ export default function DocsPage() {
                 /semana
               </code>{" "}
               del índice de features y este registro.
+
             </span>
           </li>
 

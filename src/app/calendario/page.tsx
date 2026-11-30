@@ -18,8 +18,9 @@
 //   • `calendario_bloques` (migration 0017) + tareas activas via JOIN.
 // ============================================================================
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import {
   fetchCalendarioSemana,
   fetchTareas,
@@ -48,6 +49,7 @@ import {
   IconBolt,
   IconCalendar,
   IconCheck,
+  IconFile,
   IconFlag,
   IconPlus,
   IconSearch,
@@ -56,6 +58,7 @@ import {
 } from "@/components/icons";
 import type { CalendarioBloqueConTarea, Tarea } from "@/lib/types";
 import { HelpDrawer, AYUDA_POR_RUTA } from "@/components/HelpDrawer";
+import CalendarioSemanaDoc from "@/components/CalendarioSemanaDoc";
 import { errorMessage } from "@/lib/errors";
 
 const BLOQUES: Array<1 | 2 | 3 | 4> = [1, 2, 3, 4];
@@ -96,6 +99,30 @@ export default function CalendarioPage() {
   const [semanaIso, setSemanaIso] = useState(
     () => getCurrentISOWeek().semana_iso,
   );
+
+  // Vista previa del PDF: el documento de la semana listo para imprimir.
+  // El portal solo se monta al pulsar el botón (nada en el servidor).
+  const [pdfAbierto, setPdfAbierto] = useState(false);
+
+  // Al imprimir sale SOLO el documento: se marca el <body> y el CSS de
+  // impresión (src/app/globals.css) oculta el chrome de la app.
+  useEffect(() => {
+    if (!pdfAbierto) return;
+    document.body.dataset.print = "calendario";
+    return () => {
+      delete document.body.dataset.print;
+    };
+  }, [pdfAbierto]);
+
+  function imprimirSemana() {
+    // Doble rAF: asegura que el navegador ya pintó el documento antes
+    // de entrar al modo print (mismo truco que el informe del ritual).
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        window.print();
+      });
+    });
+  }
 
   const lunes = useMemo(() => isoWeekToMonday(anio, semanaIso), [anio, semanaIso]);
   const domingo = useMemo(() => {
@@ -151,6 +178,18 @@ export default function CalendarioPage() {
       };
     });
   }, [lunes]);
+
+  // Rango y fecha de generación para la portada del documento PDF.
+  const rangoSemana = useMemo(() => {
+    const fmt = (d: Date) =>
+      d.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+    return `${fmt(lunes)} – ${fmt(domingo)}`;
+  }, [lunes, domingo]);
+
+  const generado = useMemo(
+    () => new Date().toLocaleDateString("es-ES", { dateStyle: "long" }),
+    [],
+  );
 
   // Estado del popover "asignar"
   const [popover, setPopover] = useState<
@@ -269,6 +308,15 @@ export default function CalendarioPage() {
         <div className="flex flex-wrap items-center gap-2">
           <HelpDrawer title="Calendario" items={AYUDA_POR_RUTA["/calendario"]?.items ?? []} />
           <button
+            type="button"
+            onClick={() => setPdfAbierto(true)}
+            className="inline-flex items-center justify-center min-h-10 gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-accent"
+            aria-label="Descargar la semana en PDF"
+          >
+            <IconFile className="h-4 w-4" />
+            PDF
+          </button>
+          <button
             onClick={() => ir(-1)}
             className="rounded-md border border-border bg-card p-2 text-sm hover:bg-accent"
             aria-label="Semana anterior"
@@ -346,6 +394,57 @@ export default function CalendarioPage() {
           ))}
         </div>
       </section>
+
+      {/* Vista previa del documento de la semana (se imprime en PDF). */}
+      {pdfAbierto &&
+        createPortal(
+          <div
+            className="calendario-print-portal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Documento de la semana, listo para guardar en PDF"
+          >
+            <div className="calendario-print-portal__toolbar">
+              <p className="text-sm font-medium">
+                Semana {semanaIso} · {formatISOWeek(anio, semanaIso)}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={imprimirSemana}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+                >
+                  <IconFile className="h-4 w-4" />
+                  Guardar PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPdfAbierto(false)}
+                  className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label="Cerrar vista previa"
+                >
+                  <IconX className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            <div className="calendario-print-portal__scroll">
+              <div className="calendario-print-portal__sheet">
+                <CalendarioSemanaDoc
+                  dias={dias.map((d) => ({
+                    id: d.id,
+                    nombre: d.nombre,
+                    fecha: d.fecha,
+                  }))}
+                  mapaBloques={mapaBloques}
+                  rango={rangoSemana}
+                  etiqueta={`${anio} · semana ${semanaIso}`}
+                  generado={generado}
+                />
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {/* Popover de asignación */}
       {popover && (
