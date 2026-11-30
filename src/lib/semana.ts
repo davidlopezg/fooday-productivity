@@ -163,7 +163,7 @@ export const BLOQUES_FIJOS: readonly BloqueFijo[] = [
     numeroBloque: 2,
     emoji: "🛒",
     titulo: "Compras · Sol de Nit",
-    bloquea: true,
+    bloquea: false,
   },
   // ─── Jueves ───
   // Bloques 1, 2 y 3: producción. Bloque 4: creatividad.
@@ -192,7 +192,7 @@ export const BLOQUES_FIJOS: readonly BloqueFijo[] = [
     numeroBloque: n,
     emoji: "🍽️",
     titulo: "Servicio · Sol de Nit",
-    bloquea: true,
+    bloquea: false,
   })),
   // ─── Sábado ───
   // Bloques 3 y 4: servicio.
@@ -250,7 +250,7 @@ export function bloqueFijoDe(
 /**
  * Un día está BLOQUEADO si tiene algún bloque fijo con `bloquea: true`.
  * En días bloqueados no se pueden arrastrar tareas ni usar el botón "+ Añadir".
- * (L: no — M: sí — X: no — J: sí — V: sí — S: sí — D: sí).
+ * (L: no — M: no — X: no — J: sí — V: no — S: sí — D: sí).
  */
 export function esDiaBloqueado(dia: DiaSemana): boolean {
   return BLOQUES_FIJOS.some((f) => f.dia === dia && f.bloquea);
