@@ -44,6 +44,16 @@ alter table public.preparation_steps
 comment on column public.preparation_steps.step_type is
   'ai_work | human_action | info_needed. Null = se deduce de responsible.';
 
+-- 0.1b Tipos de artefacto: el flujo usa markdown | table | checklist | draft |
+--      code | other. Se admiten también los del repo (text, json, tabla, csv).
+--      El CHECK se recrea para que quede la lista completa.
+alter table public.preparation_artifacts
+  drop constraint if exists preparation_artifacts_artifact_type_check;
+alter table public.preparation_artifacts
+  add constraint preparation_artifacts_artifact_type_check
+  check (artifact_type is null or artifact_type in
+    ('markdown','text','json','tabla','csv','table','checklist','draft','code','other'));
+
 -- 0.2 Estados excluidos por defecto (D11). El CHECK real de tareas.estado en
 --     producción admite 'cancelada' y 'en_espera' además de los de aquí: los
 --     dos son estados "no se puede trabajar" y también se excluyen.
@@ -97,6 +107,42 @@ end $$;
 
 comment on function public.prep_partes_texto(text, integer) is
   'Parte un texto en trozos de <= limite_bytes. Se usa para fragmentar entregables (D12).';
+
+-- ----------------------------------------------------------------------------
+-- 0.4. SHA-256 portable (pgcrypto vive en `extensions` en Supabase y en
+--     `public` en otros Postgres): se resuelve el esquema real una vez y se
+--     expone una función propia. El HASH se calcula AQUÍ, en el repo y con
+--     una sola implementación: si lo calculara también el flujo, ambos
+--     tendrían que coincidir byte a byte o la idempotencia se rompería sola.
+-- ----------------------------------------------------------------------------
+do $$
+declare v_schema text;
+begin
+  select n.nspname into v_schema
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where p.proname = 'digest'
+   limit 1;
+
+  if v_schema is null then
+    create extension if not exists pgcrypto;
+    select n.nspname into v_schema
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where p.proname = 'digest'
+     limit 1;
+  end if;
+
+  if v_schema is null then
+    raise exception 'prep_sha256: no se encuentra pgcrypto (digest)';
+  end if;
+
+  execute format(
+    'create or replace function public.prep_sha256(p_txt text) returns text
+       language sql immutable as $fn$ select encode(%I.digest(p_txt, ''sha256''), ''hex'') $fn$',
+    v_schema);
+end $$;
+
+comment on function public.prep_sha256(text) is
+  'SHA-256 en hexadecimal del texto. Es el hash de idempotencia del módulo.';
 
 -- ----------------------------------------------------------------------------
 -- 1. Quién preparar hoy: usuarios activos + su configuración (D8)
@@ -205,7 +251,19 @@ begin
            b.numero_bloque, b.nota as nota_bloque,
            (select coalesce(string_agg(s2.descripcion || coalesce('|' || s2.hecho::text, ''), ';' order by s2.orden), '')
               from public.tareas_subtareas s2
-             where s2.tarea_id = t.id) as subtareas_texto
+             where s2.tarea_id = t.id) as subtareas_texto,
+           -- Cadena canónica del contenido de la tarea. NO incluye el estado ni
+           -- la fecha de modificación: si el usuario mueve la tarea de
+           -- "pendiente" a "en progreso", la preparación sigue valiendo.
+           concat_ws('|',
+             t.codigo, t.titulo, coalesce(t.descripcion, ''), coalesce(t.prioridad, ''),
+             coalesce(t.deadline, ''), coalesce(t.notas, ''),
+             coalesce(t.criterio_terminacion, ''), coalesce(t.proyecto_id::text, ''),
+             coalesce(t.meta_id::text, ''), coalesce(t.ambito, ''),
+             coalesce(array_to_string(t.tags, ','), ''), coalesce(t.recurrencia_tipo, ''),
+             coalesce((select string_agg(s2.descripcion || coalesce('|' || s2.hecho::text, ''), ';' order by s2.orden)
+                         from public.tareas_subtareas s2 where s2.tarea_id = t.id), ''),
+             coalesce(b.nota, '')) as hash_input
       from public.tareas t
       join bloques b on b.tarea_id = t.id
      where t.owner_id = p_owner
@@ -214,13 +272,8 @@ begin
   )
   select coalesce(jsonb_agg(
            to_jsonb(x) || jsonb_build_object(
-             'hash_input', concat_ws('|',
-                x.codigo, x.titulo, coalesce(x.descripcion, ''), coalesce(x.prioridad, ''),
-                coalesce(x.deadline, ''), coalesce(x.notas, ''),
-                coalesce(x.criterio_terminacion, ''), coalesce(x.proyecto_id::text, ''),
-                coalesce(x.meta_id::text, ''), coalesce(x.ambito, ''),
-                coalesce(array_to_string(x.tags, ','), ''), coalesce(x.recurrencia_tipo, ''),
-                coalesce(x.subtareas_texto, ''), coalesce(x.nota_bloque, '')),
+             -- El hash que se guarda en task_preparations.source_task_hash.
+             'source_task_hash', public.prep_sha256(x.hash_input),
              'existing', (select to_jsonb(e) from (
                               select tp.id, tp.status, tp.source_task_hash, tp.skill_version,
                                      tp.task_type, tp.preparation_summary
@@ -341,6 +394,7 @@ declare
   v_skill     text := coalesce(p->>'skill_version', 'desconocida');
   v_estado_previo text;
   v_artefacto jsonb;
+  v_contenido text;
   v_partes    text[];
   v_total     int;
   v_orden     int := 0;
@@ -434,7 +488,10 @@ begin
 
     for v_artefacto in select * from jsonb_array_elements(coalesce(p->'artifacts', '[]'::jsonb)) loop
     v_orden := v_orden + 1;
-    v_partes := public.prep_partes_texto(v_artefacto->>'contenido', 200000);
+    -- El contenido puede venir en 'contenido' o dentro de 'metadata.content'
+    -- (así lo envía el flujo): se aceptan las dos formas.
+    v_contenido := coalesce(v_artefacto->>'contenido', v_artefacto->'metadata'->>'content');
+    v_partes := public.prep_partes_texto(v_contenido, 200000);
     v_total := greatest(coalesce(array_length(v_partes, 1), 0), 1);
 
     if v_total > 0 then
@@ -453,7 +510,7 @@ begin
         (preparation_id, task_id, owner_id, name, artifact_type, contenido, contenido_json,
          orden, parte, partes_total, metadata)
       values (v_id, v_task, v_owner, v_artefacto->>'name',
-              coalesce(v_artefacto->>'artifact_type', 'json'), null,
+              coalesce(v_artefacto->>'artifact_type', 'markdown'), null,
               v_artefacto->'contenido_json',
               v_orden, 1, 1, coalesce(v_artefacto->'metadata', '{}'::jsonb));
     end if;
@@ -475,12 +532,14 @@ comment on function public.prep_guardar(jsonb) is
 -- ----------------------------------------------------------------------------
 -- La app NO llama a estas funciones: lee las tablas con la anon key y su JWT
 -- (y las políticas own_* de 0051 filtran por owner_id).
+revoke all on function public.prep_sha256(text) from public, anon, authenticated;
 revoke all on function public.prep_partes_texto(text, integer) from public, anon, authenticated;
 revoke all on function public.prep_owners_del_dia(date, uuid) from public, anon, authenticated;
 revoke all on function public.prep_tareas_del_dia(uuid, date, uuid) from public, anon, authenticated;
 revoke all on function public.prep_contexto_tarea(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.prep_guardar(jsonb) from public, anon, authenticated;
 
+grant execute on function public.prep_sha256(text) to service_role;
 grant execute on function public.prep_partes_texto(text, integer) to service_role;
 grant execute on function public.prep_owners_del_dia(date, uuid) to service_role;
 grant execute on function public.prep_tareas_del_dia(uuid, date, uuid) to service_role;

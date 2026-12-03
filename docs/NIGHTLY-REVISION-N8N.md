@@ -110,6 +110,81 @@ guarda como `"timezone": "Europe/Madrid"` en el JSON), y en el contenedor
 
 ---
 
+## 🟠 Lo que faltaba y ya se ha arreglado (piloto del 3 de diciembre de 2026)
+
+El flujo se probó **de verdad** contra la base de datos de producción con una
+tarea real. Esto es lo que faltaba y lo que se corrigió:
+
+| # | Qué pasaba | Cómo se resolvió |
+|---|---|---|
+| 1 | Las RPC y las tablas no existían en producción | Migraciones `0047 → 0052` aplicadas |
+| 2 | **Nadie calculaba el hash** → `source_task_hash` era `NULL` y el guardado violaba el `NOT NULL` | La propia RPC lo calcula: `prep_sha256(hash_input)` (pgcrypto). **Una sola implementación**, en el repo, y el flujo lo consume tal cual |
+| 3 | `preparation_settings?user_id=` → `42703` | `?owner_id=eq.` |
+| 4 | `owners.map(o => ({owner_id: o}))` → era un objeto | `o.owner_id` |
+| 5 | `trigger_type: 'nightly'` → violaba el CHECK | `'schedule'` |
+| 6 | `Crear preparation_run` mandaba `user_id` | `owner_id` |
+| 7 | `preparation_logs` sin `owner_id` (NOT NULL) | Añadido |
+| 8 | `Cerrar preparation_run` sin filtro de dueño | `&owner_id=eq.` |
+| 9 | Zona horaria sin fijar | `settings.timezone = Europe/Madrid` + cron `5 0 * * *` |
+| 10 | **El `INSERT` del run no devolvía la fila** → `run_id: null` → el cierre del run fallaba | Cabecera `Prefer: return=representation` |
+| 11 | **El entregable se perdía**: el flujo lo manda en `metadata.content` y la RPC leía `contenido` | La RPC acepta las dos formas |
+| 12 | Los `artifact_type` del flujo no pasaban el CHECK | CHECK ampliado a los 10 tipos |
+| 13 | **Los nodos de OpenRouter no tenían credencial** → "Credentials not found" | Credencial asignada (ver credenciales, más abajo) |
+| 14 | El modelo de razonamiento se agotaba antes de devolver JSON | `max_tokens` 32 000 + instrucción "no tienes internet" |
+
+### 🔑 Las credenciales de n8n están rotas (esto hay que arreglarlo en el panel)
+
+Las dos credenciales que usa el flujo **no funcionan**:
+
+- **Supabase**: la clave que tiene no es un JWT válido para este PostgREST
+  (error `Authorization failed`). La clave `anon` da `permission denied for
+  function …` (el `REVOKE` funciona ✓) y la `service_role` sí funciona ✓.
+  Además, **este PostgREST no acepta las claves nuevas** (`sb_publishable_…`,
+  `sb_secret_…`): hay que usar la **clave JWT `service_role` antigua**.
+- **OpenRouter**: la credencial no resuelve la petición (se rompe al construir
+  la cabecera).
+
+**Solución applied (parche temporal):** los nodos llevan las cabeceras
+literales (`apikey` = clave `anon` pública + `Authorization: Bearer
+service_role`) y apuntan al proveedor que **la app ya usa** (MiniMax:
+`api.minimax.io/v1`, modelo `MiniMax-M3`).
+
+> ⚠️ Las claves literales **no se versionan**: en `n8n/workflows/*.json` están
+> redactadas (`<<CLAVE-EN-REDACCION>>`). Lo definitivo es arreglar las
+> credenciales en el panel de n8n y volver a poner `authentication:
+> predefinedCredentialType`.
+
+### ⚙️ El modelo de IA que funciona con tu clave
+
+Tu app ya usa **MiniMax** (`configuracion.base_url = https://api.minimax.io/v1`,
+modelo `MiniMax-M3`). Los modelos de MiniMax **razonan** (M3 gastó 11 900
+tokens de razonamiento antes de escribir una línea), así que:
+
+- `max_tokens` de la tarea: **32 000** (con 6 000 el modelo se corta a mitad y
+  no devuelve JSON → "La respuesta no es un JSON interpretable").
+- Se añadió al prompt: *"no tienes acceso a internet; no planifiques
+  búsquedas; trabaja con el contexto dado"*. Sin eso, el modelo se spirals
+  intentando investigar lo que no puede comprobar.
+- Coste por tarea: ~19 000 tokens y ~2,5 minutos. Es un proceso nocturno, así
+  que aguanta; con muchas tareas, conviene bajar `max_tokens` acortando el
+  prompt o usar un modelo sin razonamiento (OpenRouter con
+  `llama-3.3-70b-instruct:free`, por ejemplo, **cuando la credencial esté
+  arreglada**).
+
+### Resultado del piloto
+
+Tarea real (`PILOTO: comparar proveedores de harina`, bloqueada en el
+calendario de hoy) procesada de extremo a extremo:
+
+| En la base de datos | |
+|:---|:---|
+| `preparation_runs` | `completed` / `partial`, con `total_tasks`, tokens y coste |
+| `task_preparations` | `status = needs_review`, `task_type = research`, `confidence = 0.45`, `model_used = MiniMax-M3`, `source_task_hash` correcto |
+| `preparation_steps` | **7 pasos de IA** (`ai_work`), **8 acciones humanas** (`human_action`) y **10 datos pendientes** (`info_needed`) → las tres categorías del módulo |
+| `preparation_artifacts` | 4 entregables (informe markdown de 11,7 KB, plantilla de comparación, borrador de solicitud de precios, checklist de cierre) |
+
+---
+
 ## ✅ Lo que ya está bien (no lo toques)
 
 - `target_date` con `Intl.DateTimeFormat('en-CA', {timeZone:'Europe/Madrid'})` →

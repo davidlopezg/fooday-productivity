@@ -53,16 +53,33 @@ test("no usa tareas.subtareas (esa columna la borra la migración 0010)", () => 
   assert.match(sql, /from public\.tareas_subtareas s2/);
 });
 
-test("el hash lo calcula n8n: la función devuelve hash_input canónico", () => {
-  assert.match(sql, /'hash_input', concat_ws\(/);
+test("el hash lo calcula la RPC (una sola implementación) y es estable", () => {
+  // La cadena canónica se construye en la RPC y se devuelve como hash_input;
+  // el hash es el SHA-256 de esa cadena. El flujo lo usa tal cual.
+  assert.match(sql, /'source_task_hash', public\.prep_sha256\(x\.hash_input\)/);
+  assert.match(sql, /as hash_input/);
   // El estado y la fecha de modificación NO entran en el hash: si cambian,
   // la tarea no debería regenerarse sola.
-  const bloque = sql.match(/'hash_input', concat_ws\('\|',([\s\S]*?)\)\)/);
+  const bloque = sql.match(/concat_ws\('\|',([\s\S]*?)\)\s*as hash_input/);
   assert.ok(bloque);
-  assert.doesNotMatch(bloque[1], /x\.estado/);
-  assert.doesNotMatch(bloque[1], /x\.updated_at/);
-  assert.match(bloque[1], /x\.titulo/);
-  assert.match(bloque[1], /x\.criterio_terminacion/);
+  assert.doesNotMatch(bloque[1], /t\.estado/);
+  assert.doesNotMatch(bloque[1], /t\.updated_at/);
+  assert.match(bloque[1], /t\.titulo/);
+  assert.match(bloque[1], /t\.criterio_terminacion/);
+});
+
+test("prep_sha256 usa pgcrypto y es portable entre esquemas", () => {
+  assert.match(sql, /create or replace function public\.prep_sha256\(p_txt text\) returns text/);
+  assert.match(sql, /digest\(p_txt, ''sha256''\)/);
+  assert.match(sql, /revoke all on function public\.prep_sha256\(text\) from public, anon, authenticated/);
+});
+
+test("el contenido del artefacto puede venir en 'contenido' o en metadata.content", () => {
+  assert.match(sql, /coalesce\(v_artefacto->>'contenido', v_artefacto->'metadata'->>'content'\)/);
+});
+
+test("los tipos de artefacto que usa el flujo están admitidos", () => {
+  assert.match(sql, /'markdown','text','json','tabla','csv','table','checklist','draft','code','other'/);
 });
 
 test("los estados excluidos vienen de la configuración e incluyen bloqueada (D11)", () => {
@@ -92,7 +109,7 @@ test("solo service_role puede ejecutar las funciones", () => {
 });
 
 test("los entregables se fragmentan a 200 KiB (D12) y no se borran sin querer", () => {
-  assert.match(sql, /prep_partes_texto\(v_artefacto->>'contenido', 200000\)/);
+  assert.match(sql, /prep_partes_texto\(v_contenido, 200000\)/);
   assert.match(sql, /partes_total/);
   assert.match(sql, /if p \? 'artifacts' then/);
 });
