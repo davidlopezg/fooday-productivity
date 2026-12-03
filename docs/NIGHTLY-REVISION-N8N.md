@@ -310,3 +310,46 @@ Disparo manual por WF-09 (`force_regenerate: true`) sobre la tarea piloto:
   `failed_tasks`; falta un log `task_failed` con el motivo real.
 - `usage.cost` siempre es `null` (MiniMax no lo devuelve en ese endpoint):
   no se puede medir el coste por tarea.
+
+### Fase 5 · Modelo por defecto: MiniMax-M3.1-Flash (2026-12-03)
+
+`cfg.models` (WF-01 · *Configuración y fecha objetivo*) es el **único** sitio
+donde se decide qué modelo se usa… siempre que los nodos HTTP apunten al mismo
+proveedor. Los ids que había puestos eran:
+
+```js
+light: 'MiniMax-M3',
+medium: 'MiniMax-M3',
+advanced: 'meta-llama/llama-3.3-70b-instruct:free'   // ← id de OpenRouter en un flujo que llama a MiniMax
+```
+
+El `advanced` estaba **mal desde el principio**: era un id de OpenRouter en un
+flujo que llama a `api.minimax.io`. Si una tarea se classificaba como
+`profunda`/`advanced`, la petición a MiniMax habría fallado con "model not
+found".
+
+Modelos disponibles en la cuenta (los devuelve `GET /v1/models`):
+
+```
+MiniMax-M4 · MiniMax-M3.1-Flash · MiniMax-M3 · MiniMax-M2.7 ·
+MiniMax-M2.7-highspeed · MiniMax-M2.5 · MiniMax-M2.5-highspeed · …
+```
+
+Queda:
+
+```js
+light: 'MiniMax-M3.1-Flash',
+medium: 'MiniMax-M3.1-Flash',
+advanced: 'MiniMax-M4'
+```
+
+Verificado en producción (2026-12-03) con un disparo manual por WF-09 sobre la
+tarea piloto: `status=completed`, 1 tarea completada, 0 fallidas, log
+`preparation_saved` con `model: MiniMax-M3.1-Flash` en clasificador y
+preparador, 6 pasos de IA y 17 pasos humanos generados.
+
+> Ojo con los **modelos free de OpenRouter**: no admiten el plugin `web` que el
+> flujo añade cuando el clasificador dice `use_web: true`, y tienen cupos
+> muy bajos (~20 req/min, ~50 req/día). Si se cambia de proveedor, hay que
+> cambiar **a la vez**: la URL del nodo HTTP, la cabecera de autenticación y
+> los ids de `cfg.models`; y forzar `use_web: false`.
