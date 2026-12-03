@@ -382,18 +382,18 @@ create table if not exists public.preparation_settings (
 
 ---
 
-## 5. Decisiones nuevas que abre esta fase
+## 5. Decisiones de esta fase — **TODAS CERRADAS**
 
-| # | Decisión | Propuesta | Bloquea |
-|---|---|---|:---|
-| **D8** | Cómo descubre n8n a los usuarios a preparar | `preparation_settings` como índice de usuarios activos; la app hace upsert de su fila al entrar | Fase 2 |
-| **D9** | Versionado de los workflows | Exportar los JSON de n8n al repo (`n8n/workflows/*.json`) y revisarlos en el PR | Fase 2 |
-| **D10** | Dónde vive la lógica de los nodos `Code` | Ficheros `n8n/code/*.js` en el repo, con tests en el harness existente, importados/pegados en n8n | Fase 2 |
-| **D11** | Estados excluidos por defecto | Excluir también `bloqueada` (configurable) | Fase 2 |
-| **D12** | Tope de tamaño de entregable | 200 KB por artefacto; a partir de ahí, troceado | Fase 1 |
+| # | Decisión final | Consecuencia práctica |
+|---|---|---|
+| **D8** | `preparation_settings` = registro de usuarios activos | La app hace upsert de su fila al entrar; n8n lee `where enabled` → itera. Sin filas → run con `total_tasks = 0` |
+| **D9** | Workflows versionados en GitHub | Se exportan a `n8n/workflows/*.json` y se revisan en el PR |
+| **D10** | Código JS externo, testeado y sincronizado | Los snippets de los nodos `Code` viven en `n8n/code/*.js`, con tests en `npm test`, y se importan en n8n |
+| **D11** | Excluir `bloqueada` por defecto | `excluded_states = ['hecha','descartada','archivada','bloqueada']` (configurable) |
+| **D12** | 200 KiB por artefacto + fragmentación automática | `preparation_artifacts.parte / partes_total / orden` |
 
-Las de D1–D7 siguen como están (issue #120, §15). Las de D5–D7 siguen esperando tu
-OK (`endpoint propio → cola` vs `webhook n8n`, multiusuario, web pública).
+D1–D7 ya estaban cerradas (issue #120, §15). Con esto, **la fase 1 puede empezar**
+sin decisiones pendientes.
 
 ---
 
@@ -415,7 +415,8 @@ Para que el flujo funcione a la perfección, el contenedor debe cumplir esto:
 ## 7. Checklist de datos (para el piloto)
 
 - [ ] La migración `0051` aplicada en Supabase (`npm run db:push` o SQL Editor).
-- [ ] La app crea la fila de `preparation_settings` del usuario (D8).
+- [ ] La app crea la fila de `preparation_settings` del usuario (D8) — se hace en la
+      fase 6 (pantalla) o antes, en cuanto haya un punto de entrada en la app.
 - [ ] Una tarea real bloqueada en `/calendario` **para la fecha del piloto**
       (el flujo solo prepara tareas con bloque; una tarea sin bloque no se prepara).
 - [ ] `tareas.estado` de esa tarea = `pendiente` o `en_progreso` (no `bloqueada`).
