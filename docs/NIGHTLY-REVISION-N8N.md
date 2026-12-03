@@ -226,3 +226,87 @@ Cuando se cambie un workflow hay que: exportarlo de n8n → pegarlo en
 `n8n/workflows/<nombre>.json` → commit. Si además hay lógica en nodos Code,
 esa lógica va en `n8n/code/*.js` **con test** (así funciona
 [`hash-tarea.js`](../n8n/code/hash-tarea.js)).
+
+---
+
+## Fase 4 · El parser no entendía la respuesta del modelo (2026-12-03)
+
+### Qué pasaba
+
+El flujo marcaba tareas como **fallidas** de forma aleatoria (3 de 7 ejecuciones
+el 3 de diciembre). El log decía:
+
+```
+regeneration_failed → "Resultado no válido tras la corrección:
+                       La respuesta no es un JSON interpretable"
+```
+
+La causa está en la respuesta real de MiniMax-M3 (ejecución `381093`):
+
+| Dato | Valor |
+|---|---|
+| `message.content.length` | 77.190 caracteres |
+| `content.indexOf('</think>')` | 36.574 |
+| `usage.completion_tokens` | 17.576 (`reasoning_tokens`: 8.089) |
+
+El modelo **mete su razonamiento dentro de `content`**, envuelto en
+`<think>…</think>`, y **después** viene el JSON bueno. El helper `parseJson`
+de los workflows hacía:
+
+```js
+try { return JSON.parse(s); } catch (e) {}                    // falla: empieza por "<think>"
+const a = s.indexOf('{'), b = s.lastIndexOf('}');             // recorta del primer { al último }
+try { return JSON.parse(s.slice(a, b + 1)); } catch (e) {}    // …incluyendo el razonamiento
+```
+
+O sea: el recorte "*del primer `{` al último `}`*" se tragaba el bloque de
+razonamiento y el JSON se perdía. Cuando el razonamiento **no** contenía
+llaves, el recorte acertaba y la ejecución pasaba: por eso el fallo era
+aleatorio (dependía de cuánto pensara el modelo ese día).
+
+### El arreglo
+
+`parseJson` (idéntico en los 12 nodos Code de WF-02…WF-07) ahora:
+
+1. Quita los bloques `<think>…</think>` cerrados.
+2. Si el `<think>` se quedó **sin cerrar** (respuesta truncada), busca el
+   **último** objeto JSON de primer nivel del texto (el bueno es el último;
+   el del razonamiento suele ser el primero).
+3. Si no, devuelve el **primer** objeto JSON de primer nivel, balanceado
+   (respeta llaves anidadas, comillas y escapes).
+
+Además se añade un test propio (`src/lib/n8nParseJson.test.mjs`, 22 casos)
+que **extrae el parser de los JSON de `n8n/workflows/` y lo evalúa**: lo que
+se prueba es exactamente el código que se despliega en n8n, no una copia.
+
+### Verificación en producción (2026-12-03)
+
+Disparo manual por WF-09 (`force_regenerate: true`) sobre la tarea piloto:
+
+| Antes del arreglo | Después del arreglo |
+|---|---|
+| `status=failed`, 1 tarea fallida | `status=completed`, 1 tarea completada, **0 fallidas** |
+| sin log `preparation_saved` | log `preparation_saved` con `usage.classifier` **y** `usage.preparer` |
+| `task_preparations.updated_at` = 13:02 (sin cambios) | `updated_at` = 15:23:55, `confidence` 0.45 → **0.79** |
+| `preparation_steps`: 0 | 5 pasos de IA + 7 pasos humanos con `estimated_minutes` |
+
+### Lo que también se arregló de paso
+
+- **WF-09 no tenía credencial** (`headerAuth` sin `credentials`): el webhook
+  manual era inusable. Se creó la credencial `httpHeaderAuth`
+  "Fooday prep webhook" (cabecera `X-Fooday-Prep-Key`) y se le asignó al nodo.
+- **El workflow `ZZ-TEST-CREDENCIALES (temporal)`** disparaba cada minuto
+  contra `prep_owners_del_dia`: estaba **desactivado** (consumía ejecuciones
+  sin hacer nada).
+- WF-01…WF-07 y WF-09 han quedado **publicados** en n8n. Con el cron
+  `5 0 * * *` y `timezone: Europe/Madrid`, WF-01 dispara a las **00:05 de
+  Madrid**.
+
+### Lo que sigue pendiente (no bloquea, pero conviene)
+
+- `preparation_runs.started_at` sigue a `null` → no se puede medir duración
+  ni detectar runs colgados.
+- No existe WF-08: cuando una tarea falla solo se ve el contador
+  `failed_tasks`; falta un log `task_failed` con el motivo real.
+- `usage.cost` siempre es `null` (MiniMax no lo devuelve en ese endpoint):
+  no se puede medir el coste por tarea.

@@ -58,6 +58,7 @@ const TESTS = [
   "src/lib/agentes/mvp-schema.test.mjs",
   "src/lib/preparacionesEsquema.test.mjs",
   "src/lib/preparacionesRpc.test.mjs",
+  "src/lib/n8nParseJson.test.mjs",
 ]
 
 // Los tests importan código .ts de la app → necesita type-stripping nativo.
