@@ -340,7 +340,7 @@ Queda:
 ```js
 light: 'MiniMax-M3.1-Flash',
 medium: 'MiniMax-M3.1-Flash',
-advanced: 'MiniMax-M4'
+advanced: 'MiniMax-M3.1-Flash'
 ```
 
 Verificado en producción (2026-12-03) con un disparo manual por WF-09 sobre la
