@@ -117,6 +117,7 @@ Ambos comandos corren en CI (`.github/workflows/test.yml`) en cada push a
 - [`docs/CONFIGURACION.md`](docs/CONFIGURACION.md) — Supabase paso a paso
 - [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md) — publicar en GitHub Pages + app móvil (PWA)
 - [`docs/CAPACITOR.md`](docs/CAPACITOR.md) — APK / IPA nativos con Capacitor
+- [`docs/NIGHTLY-PREPARACION-FASE0.md`](docs/NIGHTLY-PREPARACION-FASE0.md) — auditoría técnica del asistente nocturno de preparación de tareas (issue #120)
 
 ---
 
