@@ -1,0 +1,110 @@
+{
+  "name": "WF-02 Task Collector",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "d423013e-f652-421c-a769-e5d5e922abb4",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.cfg.supabase_url }}/rest/v1/rpc/prep_tareas_del_dia",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_owner: $json.owner_id, p_date: $json.target_date, p_task: $json.task_id || null }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "deb7eb4c-c909-41ef-8dee-b883fb3770f7",
+      "name": "Tareas del día",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        272,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "supabaseApi": {
+          "id": "lzqLipUcOAJRcjU8",
+          "name": "Supabase account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const errMsg = (e) => typeof e === 'string' ? e : ((e && (e.message || e.description)) || JSON.stringify(e));\nconst parseJson = (txt) => {\n  if (typeof txt !== 'string') return null;\n  const s = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  try { return JSON.parse(s); } catch (e) {}\n  const a = s.indexOf('{'), b = s.lastIndexOf('}');\n  if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch (e) {} }\n  return null;\n};\nconst usageOf = (r, model) => ({ model: (r && r.model) || model, prompt_tokens: r?.usage?.prompt_tokens ?? null, completion_tokens: r?.usage?.completion_tokens ?? null, cost: r?.usage?.cost ?? null });\nconst taskView = (env) => {\n  const t = env.task || {}, c = env.context || {};\n  return {\n    fecha_objetivo: env.target_date,\n    tarea: { codigo: t.codigo, titulo: t.titulo, descripcion: t.descripcion, prioridad: t.prioridad, esfuerzo: t.esfuerzo, deadline: t.deadline, importe: t.importe, estado: t.estado, notas: t.notas, criterio_terminacion: t.criterio_terminacion, etiquetas: t.tags, ambito: t.ambito, recurrencia: t.recurrencia_tipo, bloque: t.numero_bloque, nota_del_bloque: t.nota_bloque, subtareas_json: t.subtareas },\n    proyecto: c.proyecto, meta: c.meta, area: c.area, subtareas: c.subtareas,\n    comentarios_recientes: c.comentarios, adjuntos: c.adjuntos,\n    preparaciones_anteriores: c.preparaciones_anteriores, perfil_usuario: c.perfil_usuario\n  };\n};\n\nconst base = $('Entrada').first().json;\nconst res = $input.first().json || {};\nif (res.error || !Array.isArray(res.tasks)) {\n  return [{ json: { ...base, skip: true, reason: 'No se pudieron leer las tareas: ' + errMsg(res.error || 'respuesta inesperada') } }];\n}\nconst cfg = base.cfg;\nconst excl = (cfg.tags_excluidos || []).map(s => String(s).toLowerCase());\nconst okStates = ['ready', 'needs_review', 'blocked'];\nconst out = [];\nlet omitidas = 0;\nfor (const t of res.tasks) {\n  const tags = (t.tags || []).map(x => String(x).toLowerCase());\n  if (tags.some(x => excl.includes(x))) { omitidas++; continue; }\n  const ex = t.existing;\n  const vigente = ex && okStates.includes(ex.status) && ex.source_task_hash === t.source_task_hash && ex.skill_version === cfg.skills_version;\n  if (vigente && !base.force_regenerate) { omitidas++; continue; }\n  out.push({ json: { ...base, task: t, source_task_hash: t.source_task_hash, error: null } });\n}\nconst cap = cfg.max_tareas_por_ejecucion || 25;\nif (!out.length) return [{ json: { ...base, skip: true, reason: `Sin tareas pendientes de preparar (${omitidas} omitidas por duplicado, etiqueta o preparación vigente)` } }];\nreturn out.slice(0, cap);\n"
+      },
+      "id": "befac3f2-5a48-4946-87cc-5aee98b00eb7",
+      "name": "Elegibles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**WF-02 Task Collector** (sub-workflow)\nRecibe el usuario, la fecha y el `run_id`. Devuelve un item por tarea elegible, o un único item con `skip: true` si no hay nada que preparar.\n\nIdempotencia: omite tareas con preparación vigente (mismo hash de contenido y misma versión de skills) salvo `force_regenerate`.",
+        "width": 700
+      },
+      "id": "9e80f28f-2d4b-4031-88d5-3273e2f0c426",
+      "name": "Nota d315",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Tareas del día",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tareas del día": {
+      "main": [
+        [
+          {
+            "node": "Elegibles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "pinData": {},
+  "meta": null,
+  "tags": []
+}

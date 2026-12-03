@@ -1,0 +1,131 @@
+{
+  "name": "WF-07 Result Saver",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "6c264a23-0b1a-4977-b564-588069cc7a26",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const errMsg = (e) => typeof e === 'string' ? e : ((e && (e.message || e.description)) || JSON.stringify(e));\nconst parseJson = (txt) => {\n  if (typeof txt !== 'string') return null;\n  const s = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  try { return JSON.parse(s); } catch (e) {}\n  const a = s.indexOf('{'), b = s.lastIndexOf('}');\n  if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch (e) {} }\n  return null;\n};\nconst usageOf = (r, model) => ({ model: (r && r.model) || model, prompt_tokens: r?.usage?.prompt_tokens ?? null, completion_tokens: r?.usage?.completion_tokens ?? null, cost: r?.usage?.cost ?? null });\nconst taskView = (env) => {\n  const t = env.task || {}, c = env.context || {};\n  return {\n    fecha_objetivo: env.target_date,\n    tarea: { codigo: t.codigo, titulo: t.titulo, descripcion: t.descripcion, prioridad: t.prioridad, esfuerzo: t.esfuerzo, deadline: t.deadline, importe: t.importe, estado: t.estado, notas: t.notas, criterio_terminacion: t.criterio_terminacion, etiquetas: t.tags, ambito: t.ambito, recurrencia: t.recurrencia_tipo, bloque: t.numero_bloque, nota_del_bloque: t.nota_bloque, subtareas_json: t.subtareas },\n    proyecto: c.proyecto, meta: c.meta, area: c.area, subtareas: c.subtareas,\n    comentarios_recientes: c.comentarios, adjuntos: c.adjuntos,\n    preparaciones_anteriores: c.preparaciones_anteriores, perfil_usuario: c.perfil_usuario\n  };\n};\n\nconst env = $json;\nconst res = env.result || {};\nconst status = env.final_status || 'failed';\nconst failed = status === 'failed';\nlet seq = 0;\nconst steps = [];\nconst pending = [];\nif (!failed) {\n  for (const wk of (res.work_completed || [])) steps.push({ title: wk.title, description: wk.description, responsible: 'ai', step_type: 'ai_work', status: 'completed', sequence: ++seq, dependencies: [] });\n  for (const m of (res.missing_information || [])) {\n    const s = { title: 'Facilitar: ' + m.item, description: m.why, responsible: 'human', step_type: 'info_needed', status: 'pending', sequence: ++seq, dependencies: [], estimated_minutes: 5, completion_criteria: 'Dato proporcionado', required_input: { item: m.item, how_to_provide: m.how_to_provide }, reason: m.why, instructions: m.how_to_provide };\n    steps.push(s); pending.push({ type: 'info_needed', title: s.title, sequence: s.sequence });\n  }\n  const off = seq;\n  for (const h of (res.human_steps || [])) {\n    const s = { title: h.title, description: h.description, responsible: 'human', step_type: 'human_action', status: 'pending', sequence: off + h.sequence, dependencies: (h.dependencies || []).map(d => off + d), estimated_minutes: Math.round(Number(h.estimated_minutes)) || null, completion_criteria: h.completion_criteria, reason: h.reason, instructions: [h.instructions, h.expected_result ? 'Resultado esperado: ' + h.expected_result : ''].filter(Boolean).join('\\n\\n') };\n    steps.push(s); pending.push({ type: 'human_action', title: s.title, sequence: s.sequence, estimated_minutes: s.estimated_minutes });\n  }\n}\nconst payload = {\n  task_id: env.task?.id, run_id: env.run_id || null, user_id: env.owner_id, target_date: env.target_date,\n  task_type: res.task_type || env.classification?.skills?.[0] || null,\n  status,\n  preparation_summary: failed ? ('Error técnico: ' + (env.error || 'desconocido')) : res.summary,\n  result: failed ? { error: env.error || null } : res,\n  pending_actions: pending,\n  confidence: failed ? null : res.confidence,\n  source_task_hash: env.source_task_hash, skill_version: env.cfg?.skills_version,\n  model_used: env.model_used || null, usage: env.usage || null,\n  steps,\n  artifacts: failed ? [] : (res.deliverables || []).map(d => ({ name: d.name, artifact_type: d.artifact_type || 'markdown', metadata: { content: d.content } }))\n};\nreturn { json: { ...env, payload } };\n"
+      },
+      "id": "5d6a70fd-adf5-42b3-853b-f83ab17c2def",
+      "name": "Construir payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.cfg?.supabase_url }}/rest/v1/rpc/prep_guardar",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p: $json.payload }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "31d9bbf0-5b17-4586-a883-abc8410ff8f6",
+      "name": "Guardar preparación (RPC)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const errMsg = (e) => typeof e === 'string' ? e : ((e && (e.message || e.description)) || JSON.stringify(e));\nconst parseJson = (txt) => {\n  if (typeof txt !== 'string') return null;\n  const s = txt.trim().replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\n  try { return JSON.parse(s); } catch (e) {}\n  const a = s.indexOf('{'), b = s.lastIndexOf('}');\n  if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch (e) {} }\n  return null;\n};\nconst usageOf = (r, model) => ({ model: (r && r.model) || model, prompt_tokens: r?.usage?.prompt_tokens ?? null, completion_tokens: r?.usage?.completion_tokens ?? null, cost: r?.usage?.cost ?? null });\nconst taskView = (env) => {\n  const t = env.task || {}, c = env.context || {};\n  return {\n    fecha_objetivo: env.target_date,\n    tarea: { codigo: t.codigo, titulo: t.titulo, descripcion: t.descripcion, prioridad: t.prioridad, esfuerzo: t.esfuerzo, deadline: t.deadline, importe: t.importe, estado: t.estado, notas: t.notas, criterio_terminacion: t.criterio_terminacion, etiquetas: t.tags, ambito: t.ambito, recurrencia: t.recurrencia_tipo, bloque: t.numero_bloque, nota_del_bloque: t.nota_bloque, subtareas_json: t.subtareas },\n    proyecto: c.proyecto, meta: c.meta, area: c.area, subtareas: c.subtareas,\n    comentarios_recientes: c.comentarios, adjuntos: c.adjuntos,\n    preparaciones_anteriores: c.preparaciones_anteriores, perfil_usuario: c.perfil_usuario\n  };\n};\n\nconst env = $('Construir payload').item.json;\nconst r = $json;\nconst saved = !r.error && !!r.preparation_id;\nreturn { json: {\n  run_id: env.run_id, owner_id: env.owner_id, task_id: env.task?.id, task_title: env.task?.titulo,\n  final_status: saved ? env.final_status : 'failed', saved, preparation_id: r.preparation_id || null,\n  error: saved ? (env.error || null) : ('Guardado: ' + errMsg(r.error || 'sin confirmación')),\n  usage: env.usage || {}, model_used: env.model_used || null\n} };\n"
+      },
+      "id": "6f9a4f47-06d4-4615-a060-9c90119d738b",
+      "name": "Confirmar persistencia",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "**WF-07 Result Saver** (sub-workflow, un item por tarea)\nUna sola llamada transaccional a `prep_guardar`: upsert de la preparación (clave `task_id + target_date`), pasos IA/humanos, entregables y log. Idempotente: repetirlo no duplica nada y una regeneración fallida no pisa una preparación buena.\n\nLos entregables se guardan como markdown en `preparation_artifacts.metadata.content` (la subida a Storage queda para una fase posterior).",
+        "height": 190,
+        "width": 760
+      },
+      "id": "321e5a62-41ca-4ef2-8cf0-6db9d1dc5a14",
+      "name": "Nota fd4e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Construir payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construir payload": {
+      "main": [
+        [
+          {
+            "node": "Guardar preparación (RPC)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar preparación (RPC)": {
+      "main": [
+        [
+          {
+            "node": "Confirmar persistencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "pinData": {},
+  "meta": null,
+  "tags": []
+}
