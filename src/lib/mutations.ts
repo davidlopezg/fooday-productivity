@@ -3052,3 +3052,24 @@ export async function reordenarTareasDeKr(idsEnOrden: string[]): Promise<number>
   }
   return ids.length;
 }
+
+// ============================================================================
+// PREPARACIÓN NOCTURNA (issue #120 / #132)
+// ============================================================================
+/**
+ * Marca un paso de la preparación como hecho / pendiente.
+ *
+ * `preparation_steps` tiene RLS `own_update` (owner_id = auth.uid()), así
+ * que la app puede actualizar sus propios pasos. La app NO toca el resultado
+ * de la IA: solo el estado de los pasos humanos.
+ */
+export async function actualizarEstadoPasoPreparacion(
+  pasoId: string,
+  estado: "pending" | "in_progress" | "completed" | "blocked" | "skipped",
+): Promise<void> {
+  const { error } = await createClient()
+    .from("preparation_steps")
+    .update({ status: estado })
+    .eq("id", pasoId);
+  if (error) throw new Error(`No se pudo actualizar el paso: ${error.message}`);
+}
