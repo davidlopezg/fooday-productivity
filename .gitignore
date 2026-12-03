@@ -63,3 +63,7 @@ supabase/seed/
 # Notas locales de debugging (no se commitean)
 /.notes/
 
+# Backups temporales del agente (pueden contener claves)
+/.tmp-*
+/.tmp-backup/
+

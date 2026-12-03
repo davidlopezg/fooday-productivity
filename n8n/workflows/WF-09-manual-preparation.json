@@ -1,0 +1,212 @@
+{
+  "name": "WF-09 Manual Preparation",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fooday-preparar",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "87a07cd8-7b8a-4c39-b50f-1bbdd76f881d",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        480
+      ],
+      "webhookId": "852cd8fd-8e05-4228-873e-74ca1a608387"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const b = $json.body || {};\nconst uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\nconst errors = [];\nif (!uuidRe.test(String(b.task_id || ''))) errors.push('task_id debe ser un UUID válido');\nif (b.target_date && !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(b.target_date))) errors.push('target_date debe tener formato YYYY-MM-DD');\nif (b.preparation_depth && !['rapida', 'normal', 'profunda'].includes(b.preparation_depth)) errors.push('preparation_depth debe ser rapida, normal o profunda');\nconst hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nreturn { json: {\n  valid: errors.length === 0, errors,\n  trigger_type: 'manual', task_id: b.task_id || null, target_date: b.target_date || hoy,\n  force_regenerate: b.force_regenerate !== false, depth: b.preparation_depth || 'normal'\n} };\n"
+      },
+      "id": "8ac9f8c4-8172-4155-bbef-ff7c0e87ff21",
+      "name": "Validar entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "a2effcd6-636b-437c-9df1-a07f12330f32",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e87041f6-9b76-4eb1-912b-0b8ae23684d1",
+      "name": "¿Entrada válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        528,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ accepted: true, task_id: $json.task_id, target_date: $json.target_date }) }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "f1e501d9-551f-4fc3-9aa0-acfc21c81387",
+      "name": "Responder 202",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ accepted: false, errors: $json.errors }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "94794a40-02eb-4076-a525-77a96638e7a2",
+      "name": "Responder 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "neSuaZuRQnoU6MO4",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/neSuaZuRQnoU6MO4",
+          "cachedResultName": "WF-01 Daily Orchestrator"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "9af9f2c1-04ee-4dd0-a67d-df62b6675530",
+      "name": "Llamar WF-01 Daily Orchestrator",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        384
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "**WF-09 Manual Preparation**\n`POST /webhook/fooday-preparar` con cabecera de autenticación y cuerpo:\n`{ \"task_id\": \"<uuid>\", \"target_date\": \"2026-12-03\", \"force_regenerate\": true, \"preparation_depth\": \"normal\" }`\n\nResponde 202 de inmediato y procesa con el mismo motor nocturno (WF-01). Hay que **elegir WF-01 en el nodo de llamada**. La app debe comprobar que la tarea es del usuario antes de llamar al webhook (el webhook usa credenciales de servidor y no conoce al usuario).\n\nCredencial *Header Auth* del webhook: p. ej. nombre `X-Fooday-Key`, valor = un secreto largo.",
+        "height": 230,
+        "width": 800
+      },
+      "id": "6b1e1a74-ac36-47c7-89cb-d4540734065a",
+      "name": "Nota a2f1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar entrada": {
+      "main": [
+        [
+          {
+            "node": "¿Entrada válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Entrada válida?": {
+      "main": [
+        [
+          {
+            "node": "Responder 202",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder 202": {
+      "main": [
+        [
+          {
+            "node": "Llamar WF-01 Daily Orchestrator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": null,
+  "tags": []
+}

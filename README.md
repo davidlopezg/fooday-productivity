@@ -119,6 +119,8 @@ Ambos comandos corren en CI (`.github/workflows/test.yml`) en cada push a
 - [`docs/CAPACITOR.md`](docs/CAPACITOR.md) — APK / IPA nativos con Capacitor
 - [`docs/NIGHTLY-PREPARACION-FASE0.md`](docs/NIGHTLY-PREPARACION-FASE0.md) — auditoría técnica del asistente nocturno de preparación de tareas (issue #120)
 - [`docs/NIGHTLY-N8N-RPC.md`](docs/NIGHTLY-N8N-RPC.md) — contrato de las funciones RPC que llama el flujo de n8n
+- [`docs/NIGHTLY-REVISION-N8N.md`](docs/NIGHTLY-REVISION-N8N.md) — revisión de los workflows de n8n y qué hay que arreglar antes de activarlos
+- [`n8n/workflows/`](n8n/workflows/) — copia versionada de los workflows de n8n (D9)
 
 ---
 

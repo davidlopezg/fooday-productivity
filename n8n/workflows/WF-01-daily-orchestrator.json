@@ -1,0 +1,846 @@
+{
+  "name": "WF-01 Daily Orchestrator",
+  "active": false,
+  "nodes": [
+    {
+      "id": "e42ea8e8-424b-4122-9337-d3a988f9797c",
+      "name": "Schedule 00:05",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        608
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "5 0 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "eefae476-b071-4588-a8b3-7544e3b5cda5",
+      "name": "Desde WF-09 (manual)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        800
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "a72e61d9-69b9-4e85-93b0-d5b088ef17b3",
+      "name": "Configuración y fecha objetivo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        752
+      ],
+      "parameters": {
+        "jsCode": "const inp = $input.first().json || {};\nconst cfg = {\n  supabase_url: 'https://ulawigfrvfezyiisrdzw.supabase.co',   // <-- EDITAR\n  skills_version: '1.0.0',                            // subir al cambiar instrucciones de skills\n  models: {                                           // ids de OpenRouter; ajustar a los modelos que quieras\n    light: 'MiniMax-M3',\n    medium: 'MiniMax-M3',\n    advanced: 'meta-llama/llama-3.3-70b-instruct:free'\n  },\n  max_tokens_clasificador: 1200,\n  max_tokens_por_tarea: 32000,\n  max_tareas_por_ejecucion: 25,\n  tags_excluidos: ['evento', 'sin_preparacion'],\n  openrouter_referer: 'https://fooday.app'\n};\nconst manual = inp.trigger_type === 'manual';\n// Fecha local de Madrid calculada de forma explícita (sin conversiones implícitas UTC)\nconst hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst fecha = /^\\d{4}-\\d{2}-\\d{2}$/.test(inp.target_date || '') ? inp.target_date : hoy;\nreturn [{ json: {\n  trigger_type: manual ? 'manual' : 'schedule',\n  target_date: fecha,\n  force_regenerate: !!inp.force_regenerate,\n  task_id: inp.task_id || null,\n  depth: ['rapida', 'normal', 'profunda'].includes(inp.depth) ? inp.depth : 'normal',\n  cfg\n} }];\n"
+      }
+    },
+    {
+      "id": "0143a161-3b39-47d1-acf0-844fc22ca0dd",
+      "name": "Usuarios con tareas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        448,
+        752
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.cfg.supabase_url }}/rest/v1/rpc/prep_owners_del_dia",
+        "authentication": "none",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ p_date: $json.target_date, p_task: $json.task_id }) }}",
+        "options": {
+          "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "<<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e3c6b91b-0d29-49aa-8726-f9d536b404c1",
+      "name": "Un item por usuario",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        752
+      ],
+      "parameters": {
+        "jsCode": "const base = $('Configuración y fecha objetivo').first().json;\nconst owners = $input.first().json.owners || [];\nreturn owners.map(o => ({ json: { ...base, owner_id: o.owner_id, settings: o.settings || null, error: null } }));\n"
+      }
+    },
+    {
+      "id": "2c1fbefe-e969-4cf6-a4ba-a8e065489eb6",
+      "name": "Recorrer usuarios",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        896,
+        752
+      ],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "816490f1-7bfa-4a7a-9927-d0eeac2f54d3",
+      "name": "Ajustes del usuario",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1120,
+        528
+      ],
+      "parameters": {
+        "url": "={{ $json.cfg.supabase_url }}/rest/v1/preparation_settings?owner_id=eq.{{ $json.owner_id }}&select=*",
+        "authentication": "none",
+        "nodeCredentialType": "httpHeaderAuth",
+        "options": {
+          "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "<<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5a9a8bfb-0240-4fb3-b7fc-39284cc3648d",
+      "name": "Aplicar ajustes del usuario",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        528
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const env = $('Recorrer usuarios').first().json;\nconst s = (Array.isArray($json) ? $json[0] : $json) || {};\nconst hasRow = !!s.owner_id;\nconst cfg = JSON.parse(JSON.stringify(env.cfg));\nif (hasRow) {\n  if (s.model_settings && typeof s.model_settings === 'object') cfg.models = { ...cfg.models, ...s.model_settings };\n  if (s.max_tokens_per_task) cfg.max_tokens_por_tarea = s.max_tokens_per_task;\n}\nconst depth = (env.trigger_type !== 'manual' && hasRow && ['rapida', 'normal', 'profunda'].includes(s.depth_level)) ? s.depth_level : env.depth;\nreturn { json: { ...env, cfg, depth, enabled: hasRow ? s.enabled !== false : true, enabled_types: hasRow ? (s.enabled_types || null) : null } };\n"
+      }
+    },
+    {
+      "id": "24a894df-6569-4ef8-b240-5b18a4630bb5",
+      "name": "¿Usuario habilitado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        528
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "a71123a8-68e6-4b41-b080-6f04257c5cd4",
+              "leftValue": "={{ $json.enabled }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0a8e0230-3025-4acc-9330-59359b293004",
+      "name": "Crear preparation_run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        1792,
+        528
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.cfg.supabase_url }}/rest/v1/preparation_runs",
+        "authentication": "none",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            },
+            {
+              "name": "apikey",
+              "value": "<<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ owner_id: $json.owner_id, target_date: $json.target_date, trigger_type: $json.trigger_type, status: 'running', metadata: { task_id: $json.task_id, depth: $json.depth, force_regenerate: $json.force_regenerate, skills_version: $json.cfg.skills_version } }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "86dd6d45-3a6a-4a31-9e36-87766ab6133e",
+      "name": "Armar entrada WF-02",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        528
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const env = $('Aplicar ajustes del usuario').first().json;\nconst row = Array.isArray($json) ? $json[0] : $json;\nreturn { json: { ...env, run_id: (row && row.id) || null } };\n"
+      }
+    },
+    {
+      "id": "268fec2b-1282-48b4-9b76-3635e7c9df73",
+      "name": "Llamar WF-02 Task Collector",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2240,
+        528
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "0PM4H8kIpOfzezKI",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/0PM4H8kIpOfzezKI",
+          "cachedResultName": "WF-02 Task Collector"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "d3f86113-2101-435f-87af-08a97f7e0630",
+      "name": "¿Sin tareas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        528
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "805be486-967f-4bce-99af-120fe87258fe",
+              "leftValue": "={{ !!$json.skip }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "13f245c6-04ae-4063-9a03-8dcf5fe9b119",
+      "name": "Llamar WF-03 Context Builder",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2688,
+        608
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "hDzo7v4d8EuhsAEf",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/hDzo7v4d8EuhsAEf",
+          "cachedResultName": "WF-03 Context Builder"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "068b467e-0a54-42f2-b3b6-fdafd9313824",
+      "name": "Llamar WF-04 Task Classifier",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        2912,
+        608
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "eZ91G6HT0YisFQgm",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/eZ91G6HT0YisFQgm",
+          "cachedResultName": "WF-04 Task Classifier"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "4bf33dc1-d8ca-492b-87f7-c841b6d2be68",
+      "name": "Llamar WF-05 Task Preparer",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        3136,
+        608
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ZIUxWRuDNi3pkLNA",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ZIUxWRuDNi3pkLNA",
+          "cachedResultName": "WF-05 Task Preparer"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "ad25b797-bdd3-43c8-ba9d-54d4c37e0b85",
+      "name": "Llamar WF-06 Result Validator",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        3360,
+        608
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "gQJ13nWk5sgo2JKn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/gQJ13nWk5sgo2JKn",
+          "cachedResultName": "WF-06 Result Validator"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "5685991c-5787-4589-8e36-05efef849bf1",
+      "name": "Llamar WF-07 Result Saver",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "onError": "continueRegularOutput",
+      "position": [
+        3584,
+        608
+      ],
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "G0iOfkKCSraNkXX5",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/G0iOfkKCSraNkXX5",
+          "cachedResultName": "WF-07 Result Saver"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "c468490e-7ba9-4dcb-bd25-c5c491d41aaa",
+      "name": "Resumen del run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3808,
+        528
+      ],
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst base = $('Armar entrada WF-02').first().json;\nconst skip = items.find(i => i.skip);\nconst real = items.filter(i => !i.skip);\nconst c = { ready: 0, needs_review: 0, blocked: 0, failed: 0 };\nlet pt = 0, ct = 0, cost = 0;\nfor (const i of real) {\n  const st = (i.saved === false || !i.final_status) ? 'failed' : i.final_status;\n  c[st] = (c[st] || 0) + 1;\n  for (const u of Object.values(i.usage || {})) { pt += u?.prompt_tokens || 0; ct += u?.completion_tokens || 0; cost += Number(u?.cost) || 0; }\n}\nconst total = real.length;\nconst completed = c.ready + c.needs_review + c.blocked;\nconst status = c.failed === 0 ? 'completed' : (completed === 0 ? 'failed' : 'partial');\nconst metadata = { counts: c, usage: { prompt_tokens: pt, completion_tokens: ct, cost: cost || null }, note: skip ? skip.reason : null };\nreturn [{ json: {\n  run_id: base.run_id, owner_id: base.owner_id, supabase_url: base.cfg.supabase_url,\n  patch: { status, total_tasks: total, completed_tasks: completed, failed_tasks: c.failed, finished_at: new Date().toISOString(), metadata },\n  log: { run_id: base.run_id, owner_id: base.owner_id, event: 'run_finished', message: `${status}: ${total} tareas (${c.ready} listas, ${c.needs_review} a revisar, ${c.blocked} bloqueadas, ${c.failed} fallidas)`, metadata }\n} }];\n"
+      }
+    },
+    {
+      "id": "46f8e80b-dbb3-4305-b0c0-b694f2cc643b",
+      "name": "Cerrar preparation_run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        4032,
+        528
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $json.supabase_url }}/rest/v1/preparation_runs?id=eq.{{ $json.run_id }}&owner_id=eq.{{ $json.owner_id }}",
+        "authentication": "none",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "<<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.patch) }}",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "a154b78b-a1de-4bdb-b54d-07cf4aa7150b",
+      "name": "Registrar fin del run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        4256,
+        608
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Resumen del run').first().json.supabase_url }}/rest/v1/preparation_logs",
+        "authentication": "none",
+        "nodeCredentialType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "<<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer <<CLAVE-EN-REDACCION:-configurarla-en-n8n>>"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Resumen del run').first().json.log) }}",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "03900a75-d1f6-444c-bc16-b77133f29d7b",
+      "name": "Nota 1da0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        0
+      ],
+      "parameters": {
+        "content": "**WF-01 Daily Orchestrator**\nSchedule 00:05 (zona Europe/Madrid) + entrada desde WF-09. Recorre los usuarios con tareas en la fecha objetivo, crea un `preparation_run` y encadena los sub-workflows por cada tarea.\n\n**Después de importar (una vez):**\n1. Edita `supabase_url` (y modelos si quieres) en *Configuración y fecha objetivo*.\n2. En cada nodo *Llamar WF-0X* elige el workflow correspondiente (From list).\n3. Asigna las credenciales *Supabase Fooday* y *OpenRouter* a los nodos HTTP si no se asignan solas.\n4. Settings → Error Workflow → WF-08.\n5. Activa el workflow (los sub-workflows no necesitan activarse).",
+        "height": 260,
+        "width": 900
+      }
+    }
+  ],
+  "connections": {
+    "Schedule 00:05": {
+      "main": [
+        [
+          {
+            "node": "Configuración y fecha objetivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Desde WF-09 (manual)": {
+      "main": [
+        [
+          {
+            "node": "Configuración y fecha objetivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configuración y fecha objetivo": {
+      "main": [
+        [
+          {
+            "node": "Usuarios con tareas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Usuarios con tareas": {
+      "main": [
+        [
+          {
+            "node": "Un item por usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un item por usuario": {
+      "main": [
+        [
+          {
+            "node": "Recorrer usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recorrer usuarios": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Ajustes del usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajustes del usuario": {
+      "main": [
+        [
+          {
+            "node": "Aplicar ajustes del usuario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aplicar ajustes del usuario": {
+      "main": [
+        [
+          {
+            "node": "¿Usuario habilitado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Usuario habilitado?": {
+      "main": [
+        [
+          {
+            "node": "Crear preparation_run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recorrer usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear preparation_run": {
+      "main": [
+        [
+          {
+            "node": "Armar entrada WF-02",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar entrada WF-02": {
+      "main": [
+        [
+          {
+            "node": "Llamar WF-02 Task Collector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar WF-02 Task Collector": {
+      "main": [
+        [
+          {
+            "node": "¿Sin tareas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Sin tareas?": {
+      "main": [
+        [
+          {
+            "node": "Resumen del run",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Llamar WF-03 Context Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar WF-03 Context Builder": {
+      "main": [
+        [
+          {
+            "node": "Llamar WF-04 Task Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar WF-04 Task Classifier": {
+      "main": [
+        [
+          {
+            "node": "Llamar WF-05 Task Preparer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar WF-05 Task Preparer": {
+      "main": [
+        [
+          {
+            "node": "Llamar WF-06 Result Validator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar WF-06 Result Validator": {
+      "main": [
+        [
+          {
+            "node": "Llamar WF-07 Result Saver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar WF-07 Result Saver": {
+      "main": [
+        [
+          {
+            "node": "Resumen del run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen del run": {
+      "main": [
+        [
+          {
+            "node": "Cerrar preparation_run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cerrar preparation_run": {
+      "main": [
+        [
+          {
+            "node": "Registrar fin del run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar fin del run": {
+      "main": [
+        [
+          {
+            "node": "Recorrer usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timezone": "Europe/Madrid"
+  },
+  "meta": null,
+  "tags": []
+}
