@@ -4365,7 +4365,7 @@ export default function DocsPage() {
 
           materia prima el trabajo preparado es concreto; sin ella, es una
 
-          plantilla (y por eso la app dice "requiere revisión" en vez de
+          plantilla (y por eso la app dice «requiere revisión» en vez de
 
           disimular).
 
