@@ -72,6 +72,34 @@ tarea → meta → OKR/área → propósito
 
 Sin ese vínculo, la app es una lista. Con él, es un **sistema de mando**.
 
+## Módulo "Nightly Task Preparation" (issue #120)
+
+Migración [`0051_preparaciones.sql`](../supabase/migrations/0051_preparaciones.sql).
+6 tablas **propias** del asistente nocturno. **No modifica ninguna tabla
+existente**: las tareas y los bloques del calendario solo se leen.
+
+| Tabla | Función | Clave natural (idempotencia) |
+|:---|:---|:---|
+| `preparation_runs` | Una ejecución del asistente (nocturna o manual encolada) | — |
+| `task_preparations` | El resultado de preparar **una** tarea del calendario | `owner_id + task_id + target_date + source_task_hash + skill_version` (UNIQUE) |
+| `preparation_steps` | Los pasos: `responsible='ai'` (hecho) y `'human'` (pendiente), con dependencias y tiempos | — |
+| `preparation_artifacts` | Los entregables. **Sin Storage**: el contenido va en la fila, fragmentado si supera 200 KiB | — |
+| `preparation_logs` | Traza append-only de cada ejecución | — |
+| `preparation_settings` | Configuración y **registro de usuarios activos** (una fila por usuario) | `owner_id` (UNIQUE) |
+
+Enumerados nuevos:
+
+- **estado preparación:** `queued · preparing · ready · needs_review · blocked · failed`
+- **estado paso:** `pending · in_progress · completed · blocked · skipped`
+- **responsable del paso:** `ai · human`
+- **tipo de disparo:** `schedule · manual`
+
+Notas:
+
+- Un paso `completed` **no** completa la tarea original.
+- `excluded_states` (por usuario) excluye por defecto `hecha, descartada, archivada, bloqueada`.
+- La base de datos hace cumplir el tope de 200 KiB por artefacto (`artifacts_contenido_tope`).
+
 ## RLS
 
 Cada tabla: 4 políticas (`select/insert/update/delete`) con `owner_id = auth.uid()`.
