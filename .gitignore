@@ -70,3 +70,6 @@ supabase/seed/
 
 # temporales de sesion (n8n, volcados con credenciales)
 .tmp/
+
+# temporales de sesion (n8n, volcados con credenciales)
+.tmp/

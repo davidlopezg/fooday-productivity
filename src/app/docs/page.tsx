@@ -4202,6 +4202,179 @@ export default function DocsPage() {
 
       {/* =====================================================================
 
+          Ritual · La preparación nocturna
+
+          El asistente que prepara la tarea antes de que la hagas (issue #120,
+          #132). Es la parte "Rituales de uso" que ocurre mientras duermes.
+
+         ===================================================================== */}
+
+      <section
+
+        id="preparacion-nocturna"
+
+        className="scroll-mt-20 rounded-2xl border-2 border-violet-500/30 bg-gradient-to-br from-violet-500/5 to-indigo-500/5 p-6 sm:p-8"
+
+      >
+
+        <header>
+
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300">
+
+            Ritual · Antes de empezar
+
+          </div>
+
+          <h2 className="mt-1 text-2xl font-bold tracking-tight">
+
+            🌙 La preparación nocturna
+
+          </h2>
+
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+
+            La app no espera a que te sientes a trabajar: cada noche, a las{" "}
+
+            <strong className="text-foreground">00:05</strong> (hora de Madrid),
+
+            un proceso automático <strong className="text-foreground">prepara
+
+            las tareas que tienes bloqueadas en el calendario de ese día</strong>{" "}
+
+            y deja el trabajo previo hecho: la investigación, los borradores, la
+
+            tabla comparativa, el checklist. Cuando abres la tarea, ya está
+
+            preparada.
+
+          </p>
+
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+
+            La regla que lo gobierna es la del{" "}
+
+            <strong className="text-foreground">Pilar 2</strong>:{" "}
+
+            <em>la IA prepara, la persona decide</em>. El asistente nunca envía
+
+            un correo, llama, paga ni modifica tu calendario. Todo eso queda
+
+            como un paso humano, con su criterio de finalización y su tiempo
+
+            estimado. Si falta información, la pide: no la inventa.
+
+          </p>
+
+        </header>
+
+        <hr className="my-6 border-border" />
+
+        <h3 className="text-base font-semibold">Dónde se ve</h3>
+
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+
+          En el <strong className="text-foreground">detalle de la tarea</strong>{" "}
+
+          (el mismo modal que abres desde{" "}
+
+          <code className="rounded bg-muted px-1 py-0.5 text-xs">/tareas</code>,{" "}
+
+          <code className="rounded bg-muted px-1 py-0.5 text-xs">/calendario</code>{" "}
+
+          y <code className="rounded bg-muted px-1 py-0.5 text-xs">/semana</code>),
+
+          en el bloque <strong className="text-foreground">«Preparación
+
+          nocturna»</strong>: el estado (lista / requiere revisión /
+
+          bloqueada), el resumen, lo que ya está preparado, lo que te falta
+
+          (marcable, con minutos) y los entregables completos.
+
+        </p>
+
+        <h3 className="mt-5 text-base font-semibold">Las tres reglas</h3>
+
+        <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+
+          <li>
+
+            <strong className="text-foreground">Solo las tareas del día, y solo
+
+            las que has bloqueado.</strong> Si una tarea no tiene un bloque en{" "}
+
+            <code className="rounded bg-muted px-1 py-0.5 text-xs">
+
+              /calendario
+
+            </code>{" "}
+
+            para ese día, no se prepara: no se inventa trabajo que no has
+
+           planificado.
+
+          </li>
+
+          <li>
+
+            <strong className="text-foreground">No se repite trabajo.</strong>{" "}
+
+            Si la tarea no ha cambiado desde la última preparación, se conserva
+
+            la anterior. Si ha cambiado, se regenera, y una regeneración que
+
+            falle <em>no</em> pisa una preparación buena: se conserva la que
+
+            había.
+
+          </li>
+
+          <li>
+
+            <strong className="text-foreground">Lo que falta también se
+
+            escribe.</strong> Si el asistente no puede verificar algo (un
+
+            precio, una oferta, un dato que necesita internet), lo declara y lo
+
+            convierte en un paso humano con su motivo. La app muestra el
+
+            estado <em>«Requiere revisión»</em> en lugar de fingir que está
+
+            listo.
+
+          </li>
+
+        </ul>
+
+        <h3 className="mt-5 text-base font-semibold">El contexto que recibe</h3>
+
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+
+          La preparación es tan buena como el contexto que recibe. El
+
+          asistente lee de la tarea su título, descripción, notas, criterio de
+
+          terminación, prioridad, esfuerzo, deadline, importe, etiquetas,
+
+          ámbito y subtareas; y de su entorno, el proyecto, la meta (con su
+
+          contexto y su situación actual), el área, los comentarios recientes,
+
+          los adjuntos, tus preparaciones anteriores y tu perfil. Con esa
+
+          materia prima el trabajo preparado es concreto; sin ella, es una
+
+          plantilla (y por eso la app dice «requiere revisión» en vez de
+
+          disimular).
+
+        </p>
+
+      </section>
+
+      {/* =====================================================================
+
           Meta · Registro de cambios de esta página
 
           Historial manual, en orden inverso. No se borran entradas.
@@ -4249,6 +4422,42 @@ export default function DocsPage() {
 
 
         <ul className="mt-5 space-y-3 text-sm leading-relaxed">
+
+          <li className="flex gap-3 rounded-lg border border-teal-500/20 bg-background/40 p-3">
+            <span className="shrink-0 font-mono text-xs font-bold text-teal-700 dark:text-teal-300 sm:text-sm">
+              2026-12-03
+            </span>
+            <span className="text-muted-foreground">
+              <strong className="text-foreground">
+                La preparación nocturna se ve en el detalle de la tarea.
+              </strong>{" "}
+              El asistente nocturno (issue #120) ya preparaba las tareas del
+              día, pero la app no leía nada de lo que preparaba: había que
+              pedirlo por SQL. Ahora el detalle de la tarea —el mismo modal de{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                /tareas
+              </code>
+              ,{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                /calendario
+              </code>{" "}
+              y{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                /semana
+              </code>
+              — tiene un bloque{" "}
+              <strong className="text-foreground">«Preparación nocturna»</strong>:
+              el estado (lista / requiere revisión / bloqueada), el resumen, lo
+              que ya está preparado, lo que te falta (marcable, con minutos
+              estimados) y los entregables completos. Nueva sección{" "}
+              <strong className="text-foreground">«Ritual · La preparación
+              nocturna»</strong> y FEATURES (fila{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                /tareas
+              </code>
+              ) actualizada.
+            </span>
+          </li>
 
           <li className="flex gap-3 rounded-lg border border-teal-500/20 bg-background/40 p-3">
             <span className="shrink-0 font-mono text-xs font-bold text-teal-700 dark:text-teal-300 sm:text-sm">

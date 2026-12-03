@@ -39,6 +39,7 @@ import { desgranarTareaIA, generarCriterioTerminacionIA } from "@/lib/plan";
 import { metaPerteneceAProyecto, metaSigueTrasCambiarProyecto } from "@/lib/proyectos";
 import { useData } from "@/lib/useData";
 import { ComentariosTarea } from "@/components/ComentariosTarea";
+import { PreparacionTarea } from "@/components/PreparacionTarea";
 import type { MetaConPlan, Proyecto, RecurrenciaTipo, Subtarea, Tarea, TareaAdjunto } from "@/lib/types";
 import { IconRepeat } from "@/components/icons";
 import { errorMessage } from "@/lib/errors";
@@ -1502,6 +1503,12 @@ export function EditarModal({
           <AdjuntosEditor tareaId={tarea.id} cola={[]} setCola={() => {}} onUpload={() => {}} />
 
           <ComentariosTarea tareaId={tarea.id} />
+
+          {/* Issue #132: lo que el asistente nocturno preparó para esta
+              tarea (resumen, pasos ya hechos, pasos que te faltan y
+              entregables). Antes de esto el flujo ERA ciego: preparaba y no
+              se veía en ninguna pantalla. */}
+          <PreparacionTarea tareaId={tarea.id} />
         </div>
 
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-5 py-4">

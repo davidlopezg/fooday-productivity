@@ -6,6 +6,14 @@ import { proyectoEfectivoDeTarea } from "@/lib/proyectos";
 import { CLAVE_FASES_META, fasesDisponibles } from "@/lib/ritualSemanal";
 import { ordenarPorEjecucion, type ContextoEjecucion } from "@/lib/orden";
 import type { TareaCandidata } from "@/lib/planBloques";
+import {
+  ordenarPasos,
+  reensamblarArtefactos,
+  type Preparacion,
+  type PreparacionArtefactoFila,
+  type PreparacionCompleta,
+  type PreparacionPaso,
+} from "@/lib/preparaciones";
 import type {
   Area,
   CalendarioBloque,
@@ -2235,4 +2243,67 @@ export async function fetchConfigLista(clave: string): Promise<string[]> {
 export async function fetchFasesMeta(usadas?: string[]): Promise<string[]> {
   const configuradas = await fetchConfigLista(CLAVE_FASES_META);
   return fasesDisponibles(configuradas, usadas ?? []);
+}
+
+// ============================================================================
+// PREPARACIÓN NOCTURNA (issue #120 / #132)
+// ============================================================================
+// El flujo de n8n prepara las tareas del día y deja el resultado en
+// `task_preparations` + `preparation_steps` + `preparation_artifacts`.
+// La app solo LEE (decisión D5 de #120: la app nunca llama al LLM) y puede
+// marcar un paso humano como hecho.
+//
+// RLS: las tres tablas tienen `own_select` con `owner_id = auth.uid()`, así
+// que el cliente de la app (anon key + JWT del usuario) puede leerlas.
+
+/**
+ * La preparación de una tarea para una fecha concreta.
+ *
+ * Si hay varias (cambió el contenido de la tarea y se regeneró), se queda con
+ * la más reciente por `target_date` y `updated_at`.
+ */
+export async function fetchPreparacionDeTarea(
+  taskId: string,
+  fecha?: string,
+): Promise<PreparacionCompleta | null> {
+  const client = createClient();
+
+  let q = client
+    .from("task_preparations")
+    .select(
+      "id,task_id,run_id,target_date,task_type,status,preparation_summary,confidence,model_used,skill_version,updated_at",
+    )
+    .eq("task_id", taskId)
+    .order("target_date", { ascending: false })
+    .order("updated_at", { ascending: false })
+    .limit(1);
+  if (fecha) q = q.eq("target_date", fecha);
+
+  const { data: prep, error } = await q;
+  if (error) throw error;
+  const preparacion = (prep as unknown as Preparacion[] | null)?.[0];
+  if (!preparacion) return null;
+
+  const [{ data: pasos }, { data: artefactos }] = await Promise.all([
+    client
+      .from("preparation_steps")
+      .select(
+        "id,preparation_id,title,description,reason,instructions,responsible,status,sequence,dependencies,estimated_minutes,completion_criteria",
+      )
+      .eq("preparation_id", preparacion.id),
+    client
+      .from("preparation_artifacts")
+      .select("id,name,artifact_type,orden,parte,partes_total,contenido,contenido_json")
+      .eq("preparation_id", preparacion.id)
+      .order("orden", { ascending: true })
+      .order("parte", { ascending: true }),
+  ]);
+
+  return {
+    preparacion,
+    pasos: ordenarPasos((pasos ?? []) as unknown as PreparacionPaso[]),
+    artefactos: reensamblarArtefactos(
+      (artefactos ?? []) as unknown as PreparacionArtefactoFila[],
+    ),
+  };
 }
