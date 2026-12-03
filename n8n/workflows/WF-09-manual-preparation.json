@@ -18,7 +18,13 @@
         0,
         480
       ],
-      "webhookId": "852cd8fd-8e05-4228-873e-74ca1a608387"
+      "webhookId": "852cd8fd-8e05-4228-873e-74ca1a608387",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "cOW80b4E9AbQimme",
+          "name": "Fooday prep webhook"
+        }
+      }
     },
     {
       "parameters": {
