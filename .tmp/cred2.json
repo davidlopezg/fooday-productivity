@@ -1,0 +1,1 @@
+{"name": "Fooday prep webhook", "type": "httpHeaderAuth", "data": {"name": "X-Fooday-Prep-Key", "value": "pmXBgq0foPzqLBTIKnxPEcvF"}}
