@@ -67,3 +67,6 @@ supabase/seed/
 /.tmp-*
 /.tmp-backup/
 
+
+# temporales de sesion (n8n, volcados con credenciales)
+.tmp/
