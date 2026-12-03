@@ -118,6 +118,7 @@ Ambos comandos corren en CI (`.github/workflows/test.yml`) en cada push a
 - [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md) — publicar en GitHub Pages + app móvil (PWA)
 - [`docs/CAPACITOR.md`](docs/CAPACITOR.md) — APK / IPA nativos con Capacitor
 - [`docs/NIGHTLY-PREPARACION-FASE0.md`](docs/NIGHTLY-PREPARACION-FASE0.md) — auditoría técnica del asistente nocturno de preparación de tareas (issue #120)
+- [`docs/NIGHTLY-N8N-RPC.md`](docs/NIGHTLY-N8N-RPC.md) — contrato de las funciones RPC que llama el flujo de n8n
 
 ---
 
