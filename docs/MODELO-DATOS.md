@@ -97,7 +97,9 @@ Enumerados nuevos:
 Notas:
 
 - Un paso `completed` **no** completa la tarea original.
-- `excluded_states` (por usuario) excluye por defecto `hecha, descartada, archivada, bloqueada`.
+- `excluded_states` (por usuario) excluye por defecto `hecha, descartada, archivada, cancelada, bloqueada, en_espera`.
+- `preparation_steps.step_type` (`ai_work · human_action · info_needed`) distingue las tres categorías: trabajo hecho por la IA, acción pendiente del usuario e información que falta. Lo añade la migración `0052`.
+- Las funciones que usa n8n (`prep_owners_del_dia`, `prep_tareas_del_dia`, `prep_contexto_tarea`, `prep_guardar`) están en [`0052_preparaciones_rpc.sql`](../supabase/migrations/0052_preparaciones_rpc.sql); su contrato está en [`NIGHTLY-N8N-RPC.md`](NIGHTLY-N8N-RPC.md).
 - La base de datos hace cumplir el tope de 200 KiB por artefacto (`artifacts_contenido_tope`).
 
 ## RLS
