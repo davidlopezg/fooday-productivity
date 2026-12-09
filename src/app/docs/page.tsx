@@ -4425,6 +4425,46 @@ export default function DocsPage() {
 
           <li className="flex gap-3 rounded-lg border border-teal-500/20 bg-background/40 p-3">
             <span className="shrink-0 font-mono text-xs font-bold text-teal-700 dark:text-teal-300 sm:text-sm">
+              2026-12-09
+            </span>
+            <span className="text-muted-foreground">
+              <strong className="text-foreground">
+                Las etiquetas de cada tarea ya caben en la tarjeta del móvil.
+              </strong>{" "}
+              Issue #135: en{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
+                /tareas
+              </code>{" "}
+              , al adaptarse la pantalla al móvil, los chips de cada tarjeta
+              (proyecto, meta, KR, estado, prioridad, tags) se salían por la
+              derecha: no se ajustaban al ancho de la tarjeta. La causa era el
+              mismo bug que ya se arregló en{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                /proyectos
+              </code>{" "}
+              (issue #45): los items flex tienen{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                min-width: auto
+              </code>{" "}
+              , así que el navegador les daba el ancho del texto entero y no
+              podían encogerse. Ahora cada etiqueta lleva{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                max-w-full
+              </code>{" "}
+              +{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">
+                min-w-0
+              </code>{" "}
+              y su texto se recorta con puntos suspensivos, así que ninguna
+              etiqueta se sale de la tarjeta. El texto completo de cada chip
+              sigue en su{" "}
+              <code className="rounded bg-muted px-1 py-0.5 text-xs">title</code>
+              . Sin cambios de datos ni de metodología.
+            </span>
+          </li>
+
+          <li className="flex gap-3 rounded-lg border border-teal-500/20 bg-background/40 p-3">
+            <span className="shrink-0 font-mono text-xs font-bold text-teal-700 dark:text-teal-300 sm:text-sm">
               2026-12-03
             </span>
             <span className="text-muted-foreground">
@@ -11519,6 +11559,7 @@ function AplicacionEnApp({ pilar }: { pilar: 1 | 2 | 3 | 4 | 5 }) {
       "Las tarjetas de /proyectos caben en el móvil (issue #45): el título se recorta con puntos suspensivos, las barras de progreso pueden partirse en dos líneas y las metas sin proyecto también se cortan, así que ningún panel se sale de la pantalla en el teléfono",
 
       "Los filtros de /krs y /metas caben en el móvil (issue #52): el desplegable de proyecto ya no se dimensiona con la opción más larga (que lo sacaba de la pantalla en el teléfono), sino que ocupa el ancho disponible en móvil y vuelve a su tamaño natural en escritorio",
+      "Las etiquetas de cada tarea caben en la tarjeta del móvil (issue #135): en /tareas, los chips de proyecto, meta y KR (y los de estado, prioridad, tags) se ajustan al ancho de la tarjeta y se recortan con puntos suspensivos en vez de salirse por la derecha. El texto completo sigue en el tooltip de cada chip",
 
       "/krs aguanta que la base de datos vaya por detrás (issue #54): si falta la migration 0038 (la del WIG de KR), los KRs se leen igual, sale un aviso diciendo qué migración falta y el botón 🎯 queda deshabilitado en vez de tumbar la página entera",
 

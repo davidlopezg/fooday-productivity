@@ -79,10 +79,14 @@ type FiltroAmbit = "todas" | "personal" | "profesional";
 
 function Badge({ tone, children }: { tone: string; children: React.ReactNode }) {
   return (
+    // Issue #135: `max-w-full` + `min-w-0` para que la etiqueta se ajuste al
+    // ancho de la tarjeta. Sin `min-w-0`, el `min-width:auto` de los items
+    // flex les da el ancho del texto entero y la etiqueta se sale por la
+    // derecha en el móvil.
     <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`}
+      className={`inline-flex max-w-full min-w-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`}
     >
-      {children}
+      <span className="min-w-0 truncate">{children}</span>
     </span>
   );
 }
@@ -129,36 +133,41 @@ function JerarquiaChips({
   if (!proyecto && !meta && !kr) return null;
 
   // Chips normalizados.
+  // Issue #135: cada chip se acota al ancho disponible (`max-w-full`) y su
+  // texto se recorta (`min-w-0` + `truncate`). Sin `min-w-0`, el
+  // `min-width:auto` de los items flex les da el ancho del texto entero:
+  // en el móvil las etiquetas (proyecto, meta, KR) se salían por la derecha
+  // de la tarjeta en vez de ajustarse a ella.
   const proyectoChip = proyecto ? (
     <span
       key="proyecto"
-      className="inline-flex items-center gap-0.5 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium"
+      className="inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium"
       style={{
         backgroundColor: `${proyecto.color ?? "#64748b"}1A`,
         color: proyecto.color ?? undefined,
       }}
       title={proyecto.nombre}
     >
-      📁 {proyecto.nombre}
+      📁 <span className="min-w-0 truncate">{proyecto.nombre}</span>
     </span>
   ) : meta ? (
     <span
       key="huerfano"
-      className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300"
+      className="inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300"
       title="Meta huérfana · asígnale un proyecto en /metas"
     >
-      🔓 huérfana
+      🔓 <span className="min-w-0 truncate">huérfana</span>
     </span>
   ) : null;
 
   const metaChip = meta ? (
     <span
       key="meta"
-      className="inline-flex items-center gap-0.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-medium text-violet-700 dark:text-violet-300"
+      className="inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-medium text-violet-700 dark:text-violet-300"
       title={meta.codigo ? `${meta.codigo} · ${meta.titulo}` : meta.titulo}
     >
       🎯 {meta.codigo ? `${meta.codigo} ` : ""}
-      <span className="truncate">{meta.titulo}</span>
+      <span className="min-w-0 truncate">{meta.titulo}</span>
     </span>
   ) : null;
 
@@ -171,10 +180,10 @@ function JerarquiaChips({
     <Link
       key="kr"
       href={`/tareas?kr=${kr.id}`}
-      className="inline-flex items-center gap-0.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
+      className="inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
       title={`Ver todas las tareas del KR «${kr.titulo}»`}
     >
-      🪟 {kr.titulo}
+      🪟 <span className="min-w-0 truncate">{kr.titulo}</span>
     </Link>
   ) : null;
 
@@ -647,7 +656,7 @@ export function TasksTable({
           return (
             <li
               key={t.id}
-              className={`rounded-xl border bg-card p-3 ${
+              className={`min-w-0 rounded-xl border bg-card p-3 ${
                 t.es_wig ? "border-violet-500/40" : "border-border"
               }`}
             >
@@ -703,7 +712,11 @@ export function TasksTable({
                       <IconClock className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {/* Issue #135: fila de etiquetas. `min-w-0` para que la fila
+                      pueda encogerse al ancho de la tarjeta y cada chip
+                      (`max-w-full` + `truncate`) se recorte en vez de salirse
+                      por la derecha en el móvil. */}
+                  <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-1.5">
                     <Badge tone={TONO_ESTADO[t.estado] ?? TONO_ESTADO.pendiente}>
                       {t.estado.replace("_", " ")}
                     </Badge>
@@ -718,13 +731,13 @@ export function TasksTable({
                       </Badge>
                     )}
                     {t.es_wig && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-violet-500/40 bg-violet-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300">
-                        🎯 WIG #{t.wig_orden ?? "?"}
+                      <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-full border border-violet-500/40 bg-violet-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:text-violet-300">
+                        🎯 <span className="min-w-0 truncate">WIG #{t.wig_orden ?? "?"}</span>
                       </span>
                     )}
                     {t.pendiente_respuesta && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                        ⏳ Pendiente respuesta
+                      <span className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                        ⏳ <span className="min-w-0 truncate">Pendiente respuesta</span>
                       </span>
                     )}
                     {/* Cascada jerárquica proyecto › meta › kr (migration 0024 + 0015) */}
@@ -735,8 +748,8 @@ export function TasksTable({
                       resultadoById={resultadoById}
                     />
                     {t.recurrencia_tipo && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full border border-border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                        🔁 {t.recurrencia_tipo}
+                      <span className="inline-flex max-w-full min-w-0 items-center gap-0.5 rounded-full border border-border bg-background px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                        🔁 <span className="min-w-0 truncate">{t.recurrencia_tipo}</span>
                       </span>
                     )}
                     {t.capa && (
@@ -761,9 +774,10 @@ export function TasksTable({
                     {(t.tags ?? []).map((tg) => (
                       <span
                         key={tg}
-                        className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                        title={`#${tg}`}
+                        className="inline-flex max-w-full min-w-0 items-center rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground"
                       >
-                        #{tg}
+                        <span className="min-w-0 truncate">#{tg}</span>
                       </span>
                     ))}
                   </div>
@@ -880,9 +894,10 @@ export function TasksTable({
                         {(t.tags ?? []).map((tg) => (
                           <span
                             key={tg}
-                            className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px]"
+                            title={`#${tg}`}
+                            className="inline-flex max-w-full min-w-0 items-center rounded-full border border-border bg-muted px-1.5 py-0.5 text-[10px]"
                           >
-                            #{tg}
+                            <span className="min-w-0 truncate">#{tg}</span>
                           </span>
                         ))}
                         {/* Cascada jerárquica proyecto › meta › kr */}
