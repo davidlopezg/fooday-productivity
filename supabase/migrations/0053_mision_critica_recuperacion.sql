@@ -18,6 +18,10 @@ create trigger trg_recuperacion_misiones_dia_updated
   before update on public.recuperacion_misiones_dia
   for each row execute function public.set_updated_at();
 
+-- Supabase ya no expone automáticamente las tablas nuevas en public.
+-- Concedemos solo los permisos que necesita el cliente autenticado.
+grant select, insert, update, delete on table public.recuperacion_misiones_dia to authenticated;
+
 alter table public.recuperacion_misiones_dia enable row level security;
 
 drop policy if exists "own_select" on public.recuperacion_misiones_dia;
@@ -26,13 +30,15 @@ drop policy if exists "own_update" on public.recuperacion_misiones_dia;
 drop policy if exists "own_delete" on public.recuperacion_misiones_dia;
 
 create policy "own_select" on public.recuperacion_misiones_dia
-  for select using (owner_id = auth.uid());
+  for select to authenticated using ((select auth.uid()) = owner_id);
 create policy "own_insert" on public.recuperacion_misiones_dia
-  for insert with check (owner_id = auth.uid());
+  for insert to authenticated with check ((select auth.uid()) = owner_id);
 create policy "own_update" on public.recuperacion_misiones_dia
-  for update using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+  for update to authenticated
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
 create policy "own_delete" on public.recuperacion_misiones_dia
-  for delete using (owner_id = auth.uid());
+  for delete to authenticated using ((select auth.uid()) = owner_id);
 
 comment on table public.recuperacion_misiones_dia is
   'Elección manual de la misión crítica del Modo Recuperación por usuario y fecha. No modifica la prioridad permanente de la tarea.';
