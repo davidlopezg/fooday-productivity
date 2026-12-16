@@ -65,7 +65,7 @@ Estados:
 | Preparación de tarea | `PreparacionTarea`, `preparaciones.ts`, migraciones 0051/0052 | Hoy / detalle tarea | Conservar | Mantener runs, pasos IA/humanos, artefactos, logs, settings y RPC; mostrar pasos humanos pendientes. |
 | Ritual semanal (5 pasos) | `WizardRitual`, PasoProyectos/Metas/WigMetas/Krs/Tareas, draft v3 | Semana | Riesgo alto | Mantener borrador recuperable, navegación, temporizadores, decisiones, cobertura, IA, cierre e informe. |
 | Historial/informe ritual | rutas historial/informe, `ritual/informe.ts` | Revisión | Conservar | Mantener históricos y documento imprimible/descargable. |
-| Áreas y proyectos | páginas y mutaciones CRUD, conteos y asociación opcional área | Dirección | Conservar | Preservar proyectos sin área, orden, estados, comentarios y vínculos. |
+| Áreas y proyectos | /areas, /proyectos; CRUD, conteos, asociaciones, edición modal, archivado en cascada, exportación ProyectoReport/PDF, orden de metas hijas y vínculos a tareas | Dirección → inventarios completos | Pendiente de verificar paridad | Conservar el inventario de activos y archivados, alta/edición, tareas filtradas, progreso separado de metas y tareas, orden de ejecución, PDF, archivado/eliminación con sus efectos explicados y metas huérfanas. No sustituir por tarjetas de resumen. |
 | Metas, KRs, WIGs, fases y planes | `/metas/**`, `/krs`, `plan.ts`, modales y editores | Dirección | Conservar | Mantener generación IA, preview, aplicación, auditoría, orden, fases, periodos y estados. |
 | Escenarios | `/escenarios`, `escenarios/*` | Dirección | Pendiente de especificar | Mantener hipótesis, análisis, comparaciones y persistencia. |
 | Estatus diario / hábitos | `EstatusForm`, `/estatus/**`, `estatusRevision`, `estatus.ts` | Revisión | Conservar | Una entrada por día, editar/ver/eliminar, comidas, score, rachas, auditoría, cierre y patrones. |
@@ -95,6 +95,24 @@ Por tanto, el texto de producto «una única propuesta efectiva» es una buena d
 - qué significa aceptar, regenerar, sustituir, posponer y completar;
 - cómo se sincronizan tareas fuente, filas del plan y compromisos del ritual;
 - qué pasa con planes históricos y feedback.
+
+### 4.1.1 Dirección: el inventario de proyectos tiene más profundidad de la que muestra el prototipo v1
+
+La revisión de src/app/proyectos/page.tsx confirma que la vista actual contiene operaciones que no aparecen en la tarjeta-resumen de la maqueta. La paridad mínima debe incluir:
+
+- Listado de proyectos y marca de archivado; no limitar el inventario a los proyectos destacados.
+- Crear proyecto (nombre, color, descripción y área opcional) y editarlo mediante EditarProyectoModal.
+- Acceso directo a /tareas?proyecto={id}.
+- Conteos de tareas activas/hechas/totales y dos progresos distintos: metas hijas (resultado) y tareas (actividad).
+- Metas hijas con estado y orden de ejecución persistido mediante reordenarMetasDeProyecto y ListaOrdenable.
+- Vista previa del informe ProyectoReport y acción «Imprimir / Guardar PDF», usando cargarDatosProyectoParaReporte.
+- Archivado en cascada sobre metas y tareas, con recuento previo del impacto.
+- Eliminación del proyecto con explicación de que metas y tareas se desvinculan y permanecen; no deben desaparecer por accidente.
+- Sección de metas sin proyecto y ayuda contextual de la ruta.
+
+**Matiz que requiere prueba:** en el código inspeccionado, archivar ejecuta archivarProyectoEnCascada(p.id, true), mientras que desarchivar llama a archivarProyecto(p.id, false) únicamente sobre el proyecto. Por tanto, no se debe describir la operación como una reversión completa de la cascada hasta comprobar el comportamiento de metas y tareas archivadas. Es un criterio de aceptación explícito.
+
+El prototipo v1 solo enseña una jerarquía resumida; no representa este inventario ni sus herramientas. Esa omisión es una limitación del prototipo, no una decisión de producto ni una autorización para retirar funciones.
 
 ### 4.2 Escrituras atómicas y funciones PostgreSQL
 
@@ -137,7 +155,7 @@ Orden sugerido; no crear tickets duplicados si ya existe uno equivalente.
 4. **P1 — Contrato de Focus global.** Definir el ownership del Pomodoro provider, tarea activa, pre-flight, post-focus y navegación entre vistas.
 5. **P1 — Paridad de tareas y Bandeja.** Matriz por acción/estado: captura vs tarea, subtareas, recurrencia, comentarios, adjuntos, dedupe, sugerencias y pendientes de respuesta.
 6. **P1 — Paridad de agentes e IA.** Flujos de chat, contexto, skills, asignaciones, propuestas, aprobación y trazabilidad.
-7. **P1 — Paridad de Dirección y planificación de metas.** Áreas/proyectos/metas/KRs/WIG/fases/escenarios/auditoría/planes y exportaciones.
+7. **P1 — Paridad de Dirección y planificación de metas.** Contrastar cada ruta especializada y mantener el inventario completo de proyectos: CRUD, tareas filtradas, contadores y progresos diferenciados, orden de metas hijas, PDF, archivado en cascada, eliminación sin pérdida de metas/tareas y entidades sin padre. Verificar también áreas, metas, KRs/WIG/fases, escenarios, auditoría, planes y sus exportaciones.
 8. **P1 — Paridad de Revisión y bienestar.** Estatus, hábitos, comidas, dashboard emocional, días malos, informes e históricos.
 9. **P1 — Pruebas de RLS, offline, sincronización y responsive.** Pruebas reproducibles en escritorio/móvil y recuperación de errores.
 10. **P2 — Inventario de UX transversal.** Ayuda contextual, tema, configuración, accesibilidad, estados de error/vacío/cargando y confirmaciones/deshacer.
