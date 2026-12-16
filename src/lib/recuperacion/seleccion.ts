@@ -1031,6 +1031,24 @@ export function seleccionarPlan(args: SeleccionarPlanArgs): ResultadoSeleccion {
   );
 
   const principal = deTrabajo[0] ?? null;
+
+  // Solo se abre un frente crítico al día. Los demás riesgos/compromisos
+  // siguen visibles en reserva para que la persona pueda cambiar la misión,
+  // pero no se convierten en una segunda tarea crítica sugerida.
+  const esFrenteCritico = (s: TareaSeleccionada) =>
+    s.motivo.regla === "riesgo_financiero" ||
+    s.motivo.regla === "compromiso_inamovible" ||
+    s.motivo.regla === "riesgo_operativo";
+  const otrosFrentesCriticos = deTrabajo.slice(1).filter(esFrenteCritico);
+  for (const s of otrosFrentesCriticos) {
+    descartables.push({
+      tarea: s.tarea,
+      motivo: "Otro frente crítico: mantenerlo en reserva y no abrir dos prioridades críticas hoy.",
+      regla: s.motivo.regla,
+    });
+  }
+  const candidatasSecundarias = deTrabajo.slice(1).filter((s) => !esFrenteCritico(s));
+
   // El mantenimiento también ocupa capacidad: cuenta dentro del máximo diario.
   const maxSec = Math.max(0, MAX_SECUNDARIAS[nivel] - (mantenimiento ? 1 : 0));
 
@@ -1042,7 +1060,7 @@ export function seleccionarPlan(args: SeleccionarPlanArgs): ResultadoSeleccion {
   // las candidatas que NO comparten pago con la principal.
   const pagoDePrincipal = principal?.motivo.pagoId;
   const secundariasSinRepetir: TareaSeleccionada[] = [];
-  for (const s of deTrabajo.slice(1)) {
+  for (const s of candidatasSecundarias) {
     if (secundariasSinRepetir.length >= maxSec) break;
     const pagoId = s.motivo.pagoId;
     if (pagoId && pagoId === pagoDePrincipal) continue;
