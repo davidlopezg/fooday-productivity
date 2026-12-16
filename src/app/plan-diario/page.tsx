@@ -230,7 +230,7 @@ export default function PlanDiarioPage() {
   // Sólo LEE y PROPONE. No escribe nada en la BD: ni estados, ni fechas,
   // ni descartes. La propuesta se recalcula en cada render a partir de los
   // datos actuales, así que si cambias una tarea, la ves al instante.
-  const [shadowActivo, setShadowActivo] = useState(false);
+  const [shadowActivo] = useState(true);
   const [shadow, setShadow] = useState<PropuestaShadow | null>(null);
   const [shadowError, setShadowError] = useState<string | null>(null);
 
@@ -803,17 +803,7 @@ export default function PlanDiarioPage() {
         </div>
       </header>
 
-      {/* La misión del día y la ayuda para ejecutarla viven en el Plan Diario. */}
-      <PlanRecuperacion
-        propuesta={propuesta}
-        cargando={propCargando}
-        error={propError}
-        aviso={propAviso}
-        onCambio={() => {
-          void propRecargar();
-          tareasQ.reload();
-        }}
-      />
+
 
       {!config.data.minimax_api_key && !config.loading && (
         <div className="rounded-md border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-600 dark:text-amber-400">
@@ -833,33 +823,7 @@ export default function PlanDiarioPage() {
         </div>
       )}
 
-      {/* =========================================================================
-          MODO SOMBRA — la propuesta del sistema, sin escribir nada.
-          Toggle manual: por defecto está apagado para noDistraer. Cuando
-          se abre, sólo LEE y PROPONE (ninguna escritura en la BD).
-      ========================================================================= */}
-      <div>
-        <button
-          onClick={() => setShadowActivo((v) => !v)}
-          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-            shadowActivo
-              ? "border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300"
-              : "border-border text-muted-foreground hover:bg-muted"
-          }`}
-          aria-expanded={shadowActivo}
-        >
-          <IconSparkles className="h-3.5 w-3.5" />
-          {shadowActivo ? "Ocultar propuesta" : "¿Qué propondría el sistema?"}
-        </button>
-      </div>
 
-      {shadowActivo && (
-        <PlanShadow
-          propuesta={shadow}
-          cargando={tareasQ.loading || metasQ.loading || pagosQ.loading}
-          error={shadowError}
-        />
-      )}
 
       {/* =========================================================================
           PARTE 1 — INPUT (se oculta cuando hay un plan abierto: el plan es
@@ -902,6 +866,31 @@ export default function PlanDiarioPage() {
               </select>
             </label>
           ))}
+        </div>
+
+        {/* La propuesta usa las cinco dimensiones y se recalcula al cambiarlas. */}
+        <div className="mt-5 space-y-3">
+          <PlanShadow
+            propuesta={shadow}
+            cargando={tareasQ.loading || metasQ.loading || pagosQ.loading}
+            error={shadowError}
+          />
+          <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+            La recomendación orienta la carga: 1 tarea con capacidad mínima,
+            2 con capacidad media o hasta 3 con capacidad alta. La prioridad
+            depende de la importancia y las consecuencias, no solo de tu energía.
+            Tú decides qué tareas aceptar.
+          </p>
+          <PlanRecuperacion
+            propuesta={propuesta}
+            cargando={propCargando}
+            error={propError}
+            aviso={propAviso}
+            onCambio={() => {
+              void propRecargar();
+              tareasQ.reload();
+            }}
+          />
         </div>
 
         {/* 1B — Reflexión opcional (desahogo) */}
