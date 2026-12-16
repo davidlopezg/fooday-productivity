@@ -22,7 +22,15 @@ const PLAN_SEMANAL = path.join(ROOT, "supabase/migrations/0009_plan_semanal_tare
 const TRES_DIA = path.join(ROOT, "supabase/migrations/0045_ritual_tareas_dia.sql");
 
 function pg(args, db = DB, allowFailure = false) {
-  const r = spawnSync("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "-t", "-A", "-d", db, ...args], { encoding: "utf8" });
+  const env = { ...process.env };
+  try {
+    const u = new URL(process.env.PGURL || "postgres://postgres:postgres@localhost:5432/postgres");
+    if (u.hostname) env.PGHOST = u.hostname;
+    if (u.port) env.PGPORT = u.port;
+    if (u.username) env.PGUSER = decodeURIComponent(u.username);
+    if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
+  } catch {}
+  const r = spawnSync("psql", ["-X", "-q", "-v", "ON_ERROR_STOP=1", "-t", "-A", "-d", db, ...args], { encoding: "utf8", env });
   if (r.error) throw r.error;
   if (!allowFailure && r.status !== 0) throw new Error((r.stderr || r.stdout).trim());
   if (allowFailure && r.status === 0) throw new Error("Se esperaba que SQL fallara y fue aceptado.");
