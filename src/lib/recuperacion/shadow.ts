@@ -70,6 +70,8 @@ export function derivarCapacidad(args: {
     despertar?: string | null;
     rueda?: string | null;
     necesidad?: string | null;
+    mente?: string | null;
+    cuerpo?: string | null;
   } | null;
 }): {
   capacidad: Capacidad;
@@ -90,10 +92,13 @@ export function derivarCapacidad(args: {
   const despertar = (estado?.despertar ?? "").trim();
   const rueda = (estado?.rueda ?? "").trim();
   const necesidad = (estado?.necesidad ?? "").trim();
+  const mente = (estado?.mente ?? "").trim();
+  const cuerpo = (estado?.cuerpo ?? "").trim();
 
+  // La carga mínima se reserva para agotamiento o desbordamiento total.
+  // La saturación parcial no equivale a incapacidad.
   if (
     despertar === "Agotado" ||
-    rueda === "Sí, todo me arrastra" ||
     rueda === "Totalmente sobrepasado"
   ) {
     return {
@@ -106,7 +111,14 @@ export function derivarCapacidad(args: {
   if (
     despertar === "Cansado pero estable" ||
     despertar === "Ansioso" ||
-    necesidad === "Contención"
+    rueda === "Sí, todo me arrastra" ||
+    necesidad === "Contención" ||
+    mente === "Acelerada" ||
+    mente === "Nublada" ||
+    mente === "Oscura" ||
+    cuerpo === "Tenso" ||
+    cuerpo === "Dolorido" ||
+    cuerpo === "Me cuesta habitarlo"
   ) {
     return {
       capacidad: "amarillo",
@@ -201,6 +213,8 @@ export function calcularPropuestaShadow(args: {
     despertar?: string | null;
     rueda?: string | null;
     necesidad?: string | null;
+    mente?: string | null;
+    cuerpo?: string | null;
   } | null;
   /** Fecha de hoy en formato YYYY-MM-DD (local). */
   hoy: string;
