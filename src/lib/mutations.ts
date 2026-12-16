@@ -1625,14 +1625,16 @@ export async function signedUrlAdjunto(adj: TareaAdjunto, expiresIn = 3600): Pro
  * Coloca una tarea en un día de la semana. Si ya estaba planificada esa
  * semana (en otro día o en el mismo), actualiza `dia_semana` y `orden`.
  */
-export async function asignarTareaADia(payload: {
-  anio: number;
-  semana_iso: number;
-  tarea_id: string;
-  dia_semana: number;
-  orden?: number;
-}): Promise<void> {
-  const supabase = createClient();
+export async function asignarTareaADia(
+  payload: {
+    anio: number;
+    semana_iso: number;
+    tarea_id: string;
+    dia_semana: number;
+    orden?: number;
+  },
+  supabase: ReturnType<typeof createClient> = createClient(),
+): Promise<void> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.user) throw new Error("No autenticado");
   const user = session.user;
@@ -1673,13 +1675,15 @@ export async function quitarTareaDeSemana(payload: {
  * No borra lo que ya había: AÑADE (lo que ya estuviera en otro día se sobreescribe
  * porque la PK compuesta es (owner, anio, semana, tarea)).
  */
-export async function aplicarPropuestaIA(payload: {
-  anio: number;
-  semana_iso: number;
-  /** Ej: { 1: ["uuid1","uuid2"], 3: ["uuid3"], ... }. Días fuera de [1..7] se ignoran. */
-  propuesta: Record<number, string[]>;
-}): Promise<number> {
-  const supabase = createClient();
+export async function aplicarPropuestaIA(
+  payload: {
+    anio: number;
+    semana_iso: number;
+    /** Ej: { 1: ["uuid1","uuid2"], 3: ["uuid3"], ... }. Días fuera de [1..7] se ignoran. */
+    propuesta: Record<number, string[]>;
+  },
+  supabase: ReturnType<typeof createClient> = createClient(),
+): Promise<number> {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.user) throw new Error("No autenticado");
   const user = session.user;
@@ -2871,16 +2875,18 @@ export async function guardarInformeSemanal(
  * lista se queda fuera. El cap de 3 lo impone el trigger de la BD; aquí
  * solo se escribe lo que el usuario ha elegido.
  */
-export async function guardarTresDelDia(payload: {
-  anio: number;
-  semana_iso: number;
-  dia_semana: number;
-  /** La fecha concreta del día (YYYY-MM-DD). */
-  fecha: string;
-  /** Ids de las tareas, en orden (máx 3). */
-  tarea_ids: string[];
-}): Promise<void> {
-  const supabase = createClient();
+export async function guardarTresDelDia(
+  payload: {
+    anio: number;
+    semana_iso: number;
+    dia_semana: number;
+    /** La fecha concreta del día (YYYY-MM-DD). */
+    fecha: string;
+    /** Ids de las tareas, en orden (máx 3). */
+    tarea_ids: string[];
+  },
+  supabase: ReturnType<typeof createClient> = createClient(),
+): Promise<void> {
   const ids = payload.tarea_ids.filter(Boolean).slice(0, 3);
 
   const { error: errDel } = await supabase
@@ -2940,8 +2946,10 @@ export async function guardarConfigLista(
  * actuales y luego se asignan las nuevas con su posición. El cap de 3 lo
  * sigue imponiendo el índice único parcial (migration 0018).
  */
-export async function guardarWigsMeta(ids: string[]): Promise<void> {
-  const supabase = createClient();
+export async function guardarWigsMeta(
+  ids: string[],
+  supabase: ReturnType<typeof createClient> = createClient(),
+): Promise<void> {
   const unicas = [...new Set(ids.filter(Boolean))].slice(0, 3);
   const { error: eClear } = await supabase
     .from("metas")
