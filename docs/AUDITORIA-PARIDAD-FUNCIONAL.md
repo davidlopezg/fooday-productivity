@@ -112,7 +112,7 @@ La revisión de src/app/proyectos/page.tsx confirma que la vista actual contiene
 
 **Matiz que requiere prueba:** en el código inspeccionado, archivar ejecuta archivarProyectoEnCascada(p.id, true), mientras que desarchivar llama a archivarProyecto(p.id, false) únicamente sobre el proyecto. Por tanto, no se debe describir la operación como una reversión completa de la cascada hasta comprobar el comportamiento de metas y tareas archivadas. Es un criterio de aceptación explícito.
 
-El prototipo v1 solo enseña una jerarquía resumida; no representa este inventario ni sus herramientas. Esa omisión es una limitación del prototipo, no una decisión de producto ni una autorización para retirar funciones.
+El prototipo v1 es una demostración visual de la navegación, no una réplica ejecutable de todas las pantallas. Incluye recorridos representativos de Proyectos, alta de Meta con revisión de plan IA y alta de Pago con tabs; los formularios actúan solo localmente y sus datos son ficticios. No conecta a Supabase, no procesa PDF ni llama a la IA real. Esa omisión es una limitación del prototipo, no una decisión de producto ni una autorización para retirar funciones.
 
 ### 4.1.2 Metas: alta, planificación y detalle no son una sola pantalla
 
