@@ -19,6 +19,7 @@ import { ThemeProvider } from "@/lib/themeStore";
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const isUxPreview = pathname.endsWith("/ux-preview") || pathname.endsWith("/ux-preview/");
   const router = useRouter();
   const isLogin = pathname.replace(/\/$/, "") === "/login";
   const [ready, setReady] = useState(false);
@@ -94,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       return (
         <ConfigProvider>
           <div className="flex min-h-screen">
-            {pathname !== "/ux-preview" && <Sidebar />}
+            {!isUxPreview && <Sidebar />}
             <main className="min-w-0 flex-1">
               <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-10">
                 <div className="space-y-4">
@@ -146,9 +147,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           )}
-          {pathname !== "/ux-preview" && <Sidebar />}
+          {!isUxPreview && <Sidebar />}
           <main className="app-main safe-b min-w-0 flex-1">
-            <div className={pathname === "/ux-preview" ? "w-full min-w-0" : "mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-10"}>
+            <div className={isUxPreview ? "w-full min-w-0" : "mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-10"}>
               {children}
             </div>
           </main>
