@@ -157,17 +157,41 @@ La clasificación automática puede proponer una categoría, pero debe permitir 
 
 ### 6.3 Flujo de Dirección
 
+**Dirección es un área de trabajo completa, no una única pantalla-resumen.** La nueva portada sirve para entender el rumbo y llegar rápido al nivel adecuado. No sustituye los inventarios ni las herramientas especializadas que existen actualmente.
+
 La jerarquía debe poder leerse de arriba abajo:
 
-\`\`\`text
 Área → Proyecto → Meta → Resultado medible → Tarea
-\`\`\`
 
-- El área agrupa ámbitos de responsabilidad.
-- El proyecto agrupa trabajo relacionado.
-- La meta expresa un cambio que se quiere conseguir.
-- El resultado medible explica cómo se sabrá si se consiguió.
-- La tarea es una acción concreta.
+La experiencia tendrá dos niveles:
+
+1. **Resumen de Dirección:** visión global de áreas, proyectos activos, metas prioritarias, alertas y próximos resultados. Debe permitir entrar en cada entidad; no pretende mostrar ni editarlo todo.
+2. **Espacios de trabajo completos:** inventarios y pantallas especializadas para Áreas, Proyectos, Metas, KRs, Planes, Escenarios y Auditoría. Deben conservar las operaciones y el nivel de detalle de sus pantallas actuales.
+
+#### El inventario de Proyectos no se puede reducir a las tarjetas del resumen
+
+La ruta actual /proyectos debe seguir disponible como una vista completa y accesible directamente desde Dirección. Como mínimo, hay que preservar:
+
+- Listado de todos los proyectos, incluidos los archivados, con identificación clara de su estado.
+- Alta de proyecto con nombre, color, descripción y asociación opcional a un área; edición posterior.
+- Acceso directo a las tareas filtradas por proyecto.
+- Contadores y progreso diferenciados: avance de metas (resultado) y avance de tareas (actividad). No mezclarlos en un único porcentaje.
+- Metas hijas de cada proyecto, con su estado y orden de ejecución modificable.
+- Exportación de cada proyecto a un informe con vista previa e impresión/guardado en PDF.
+- Archivado con vista previa del alcance de la cascada sobre metas y tareas; operación de desarchivado y eliminación con explicación de sus efectos.
+- Tratamiento visible de metas que no tienen proyecto, para que no queden ocultas ni se pierdan.
+- Ayuda contextual y estados de carga, error y guardado.
+
+Las tarjetas del resumen pueden mostrar una selección y un indicador compacto, pero siempre deben ofrecer **«Ver todos los proyectos»** y acceso a la ficha o a las acciones completas. No se debe esconder la exportación PDF ni las operaciones de gestión dentro de un menú difícil de descubrir.
+
+#### Criterio general para el resto de Dirección
+
+- **Áreas:** conservar el inventario, alta, edición, color, eliminación y visualización de proyectos asociados, incluidos los proyectos sin área.
+- **Metas y KRs:** conservar sus inventarios, filtros, vistas de detalle, fases, periodos, medición, WIGs, planes, auditoría y ayudas IA con revisión antes de aplicar.
+- **Planes y escenarios:** mantener sus flujos especializados, historial, análisis y persistencia; no convertirlos en simples indicadores del resumen.
+- **Vínculos y datos huérfanos:** cualquier entidad sin padre asignado debe seguir siendo localizable y recuperable.
+
+El área agrupa ámbitos de responsabilidad; el proyecto agrupa trabajo relacionado; la meta expresa un cambio que se quiere conseguir; el resultado medible explica cómo se sabrá si se consiguió; y la tarea es una acción concreta.
 
 No se deben presentar todos los campos de todos los niveles al crear un elemento. El formulario comienza por lo mínimo y revela campos avanzados cuando aportan valor.
 
@@ -219,16 +243,19 @@ Elementos:
 - Acciones contextuales por tipo de elemento.
 - Contador de pendientes y estado vacío que indique el siguiente paso.
 
-### 7.3 Dirección — mantener el rumbo
+### 7.3 Dirección — mantener el rumbo sin perder herramientas
 
-**Objetivo:** comprobar si el trabajo diario está conectado con resultados relevantes.
+**Objetivo:** comprender el rumbo y, desde ahí, acceder a toda la gestión estratégica y de proyectos.
 
-Elementos:
-- Resumen de áreas y proyectos activos.
-- Metas agrupadas por proyecto.
-- Resultados medibles dentro de cada meta.
-- Progreso y siguiente acción asociada.
-- Vistas avanzadas de auditoría, escenarios y plan trimestral en segundo nivel.
+La portada de Dirección debe incluir:
+- Resumen de áreas, proyectos activos y archivados relevantes, metas prioritarias y alertas.
+- Jerarquía navegable de área → proyecto → meta → resultado medible → tarea.
+- Indicadores que distingan progreso de metas y actividad de tareas.
+- Acceso visible y directo a «Todos los proyectos», «Áreas», «Metas», «Todos los KRs», «Planes», «Escenarios» y «Auditoría».
+
+Al entrar en «Todos los proyectos» se conserva una pantalla de inventario completa, no una versión simplificada del resumen. Debe mantener alta/edición, acceso a tareas por proyecto, indicadores separados de metas y tareas, orden de metas hijas, PDF con vista previa, archivado/eliminación con explicación de consecuencias y localización de metas sin proyecto.
+
+Las capacidades avanzadas no se trasladan a un cajón genérico de «Más» si pertenecen al trabajo habitual de Dirección. Se organizan dentro de Dirección mediante subnavegación clara y rutas específicas. El resumen prioriza la lectura; las pantallas especializadas conservan la profundidad operativa.
 
 ### 7.4 Semana — decidir y proteger
 
