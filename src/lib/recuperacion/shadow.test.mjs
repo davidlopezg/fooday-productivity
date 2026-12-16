@@ -175,6 +175,21 @@ test("sin plan, 'todo me arrastra' → carga MEDIA (no mínima)", () => {
   );
 });
 
+test("mente y cuerpo forman parte de la estimación de capacidad", () => {
+  eq(
+    derivarCapacidad({
+      estado: { despertar: "Con energía", mente: "Nublada" },
+    }).nivel,
+    "media",
+  );
+  eq(
+    derivarCapacidad({
+      estado: { despertar: "Con energía", cuerpo: "Dolorido" },
+    }).nivel,
+    "media",
+  );
+});
+
 test("sin plan, 'Cansado pero estable' → media (estimado)", () => {
   eq(
     derivarCapacidad({ estado: { despertar: "Cansado pero estable" } }).nivel,
