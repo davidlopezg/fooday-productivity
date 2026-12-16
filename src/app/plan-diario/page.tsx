@@ -135,6 +135,7 @@ export default function PlanDiarioPage() {
     recargar: propRecargar,
   } = usePropuestaRecuperacion(true);
   const tareasQ = useData<Tarea[]>(() => fetchTareas("pendiente"), []);
+  const tareasEnProgresoQ = useData<Tarea[]>(() => fetchTareas("en_progreso"), []);
   const historialQ = useData<PlanDiario[]>(() => fetchHistorialEmocional(7), []);
 
   // ── Semana actual + día de hoy (ISO 1=lun..7=dom) ──
@@ -255,7 +256,7 @@ export default function PlanDiarioPage() {
     try {
       setShadowError(null);
       const propuesta = calcularPropuestaShadow({
-        tareas: tareasQ.data,
+        tareas: [...tareasEnProgresoQ.data, ...tareasQ.data],
         metas: metasQ.data,
         pagos: pagosQ.data,
         planActual: planHoyQ.data,
@@ -267,7 +268,7 @@ export default function PlanDiarioPage() {
       console.error("[plan-diario] shadow falló:", e);
       setShadowError(e instanceof Error ? e.message : String(e));
     }
-  }, [tareasQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado]);
+  }, [tareasQ.data, tareasEnProgresoQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado]);
 
   // Recalcular siempre que cambien las tareas, pagos o cualquiera de las cinco dimensiones.
   useEffect(() => {
@@ -871,7 +872,7 @@ export default function PlanDiarioPage() {
           </p>
           <PlanRecuperacion
             propuesta={shadow}
-            cargando={tareasQ.loading || metasQ.loading || pagosQ.loading}
+            cargando={tareasQ.loading || tareasEnProgresoQ.loading || metasQ.loading || pagosQ.loading}
             error={shadowError}
             aviso={propAviso}
             onCambio={() => {
