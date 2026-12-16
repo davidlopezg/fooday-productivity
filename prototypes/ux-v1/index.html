@@ -252,23 +252,105 @@
         </section>
 
         <section class="view" id="view-direction">
-          <div class="section-head"><div><h1>Dirección</h1><p class="sub">Conecta el trabajo diario con los resultados que importan.</p></div><button class="btn" data-toast="Se abriría el formulario de alta contextual.">＋ Nuevo</button></div>
-          <div class="stats" style="margin-bottom:15px">
-            <div class="stat"><strong>3</strong><span>Áreas activas</span></div>
-            <div class="stat"><strong>4</strong><span>Proyectos vivos</span></div>
-            <div class="stat"><strong>3</strong><span>Metas prioritarias</span></div>
+          <div class="section-head"><div><h1>Dirección</h1><p class="sub">Una entrada común; cada área conserva su espacio de trabajo completo.</p></div><button class="btn" data-toast="Se abriría el formulario correspondiente a la sección activa.">＋ Nuevo</button></div>
+          <div class="tabs" role="tablist" aria-label="Vistas de Dirección">
+            <button class="tab active" data-direction-tab="overview">Resumen</button>
+            <button class="tab" data-direction-tab="projects">Todos los proyectos</button>
           </div>
-          <article class="card">
-            <div class="section-head"><h2>Jerarquía de trabajo</h2><button class="btn smallbtn" data-toast="Se abrirían los filtros de Dirección.">Filtrar</button></div>
-            <div class="hierarchy">
-              <div class="hierarchy-node"><div class="row between"><div><span class="eyebrow">Área · Profesional</span><h3 style="margin-top:4px">Negocio y rentabilidad</h3></div><span class="pill green">Activa</span></div><p class="tiny muted" style="margin-top:5px">Responsabilidad continua</p></div>
-              <div class="hierarchy-node child"><div class="row between"><div><span class="eyebrow">Proyecto</span><h3 style="margin-top:4px">Mejora operativa</h3></div><span class="pill violet">En curso</span></div><p class="tiny muted" style="margin-top:5px">Organiza iniciativas relacionadas.</p></div>
-              <div class="hierarchy-node grandchild"><div class="row between"><div><span class="eyebrow">Meta prioritaria</span><h3 style="margin-top:4px">Aumentar el margen operativo</h3></div><span class="pill">Q1</span></div><div class="progress"><i style="width:62%"></i></div><p class="tiny muted" style="margin-top:6px">62% de avance ilustrativo</p></div>
-              <div class="hierarchy-node grandchild" style="margin-left:72px"><span class="eyebrow">Resultado medible</span><h3 style="margin-top:4px">Reducir el coste directo en 3 puntos</h3><div class="row between" style="margin-top:7px"><span class="tiny muted">1,5 / 3 puntos</span><span class="pill green">En foco</span></div></div>
-              <div class="hierarchy-node grandchild" style="margin-left:72px"><span class="eyebrow">Siguiente acción</span><h3 style="margin-top:4px">Revisar escandallos principales</h3><p class="tiny muted" style="margin-top:5px">La tarea concreta que impulsa el resultado.</p></div>
+
+          <div id="direction-overview" class="direction-panel">
+            <div class="stats" style="margin-bottom:15px">
+              <div class="stat"><strong>3</strong><span>Áreas activas</span></div>
+              <div class="stat"><strong>4</strong><span>Proyectos vivos</span></div>
+              <div class="stat"><strong>3</strong><span>Metas prioritarias</span></div>
             </div>
-          </article>
-          <div class="footnote">Se mantienen las entidades y los vínculos actuales. La jerarquía es una representación de lectura, no una nueva estructura de base de datos.</div>
+            <article class="card">
+              <div class="section-head"><h2>Jerarquía de trabajo</h2><button class="btn smallbtn" data-toast="Se abrirían los filtros de Dirección.">Filtrar</button></div>
+              <div class="hierarchy">
+                <div class="hierarchy-node"><div class="row between"><div><span class="eyebrow">Área · Profesional</span><h3 style="margin-top:4px">Negocio y rentabilidad</h3></div><span class="pill green">Activa</span></div><p class="tiny muted" style="margin-top:5px">Responsabilidad continua</p></div>
+                <div class="hierarchy-node child"><div class="row between"><div><span class="eyebrow">Proyecto</span><h3 style="margin-top:4px">Mejora operativa</h3></div><span class="pill violet">En curso</span></div><p class="tiny muted" style="margin-top:5px">Organiza iniciativas relacionadas.</p></div>
+                <div class="hierarchy-node grandchild"><div class="row between"><div><span class="eyebrow">Meta prioritaria</span><h3 style="margin-top:4px">Aumentar el margen operativo</h3></div><span class="pill">Q1</span></div><div class="progress"><i style="width:62%"></i></div><p class="tiny muted" style="margin-top:6px">62% de avance ilustrativo</p></div>
+                <div class="hierarchy-node grandchild" style="margin-left:72px"><span class="eyebrow">Resultado medible</span><h3 style="margin-top:4px">Reducir el coste directo en 3 puntos</h3><div class="row between" style="margin-top:7px"><span class="tiny muted">1,5 / 3 puntos</span><span class="pill green">En foco</span></div></div>
+                <div class="hierarchy-node grandchild" style="margin-left:72px"><span class="eyebrow">Siguiente acción</span><h3 style="margin-top:4px">Revisar escandallos principales</h3><p class="tiny muted" style="margin-top:5px">La tarea concreta que impulsa el resultado.</p></div>
+              </div>
+            </article>
+            <div class="grid cols-2" style="margin-top:15px">
+              <article class="card">
+                <h2>Espacios de trabajo</h2>
+                <p class="small muted" style="margin-top:5px">La portada no sustituye las herramientas especializadas.</p>
+                <div class="row" style="flex-wrap:wrap;margin-top:12px">
+                  <button class="btn smallbtn" data-toast="Se abriría el inventario completo de Áreas.">Áreas</button>
+                  <button class="btn smallbtn" data-direction-tab-open="projects">Proyectos</button>
+                  <button class="btn smallbtn" data-toast="Se abriría el inventario completo de Metas.">Metas</button>
+                  <button class="btn smallbtn" data-toast="Se abriría el inventario completo de KRs.">KRs</button>
+                  <button class="btn smallbtn" data-toast="Se abrirían los planes trimestrales.">Planes</button>
+                  <button class="btn smallbtn" data-toast="Se abrirían los escenarios de proyecto.">Escenarios</button>
+                  <button class="btn smallbtn" data-toast="Se abriría la auditoría estratégica.">Auditoría</button>
+                </div>
+              </article>
+              <article class="card soft">
+                <h2>Regla del rediseño</h2>
+                <p class="small muted" style="margin-top:6px">El resumen orienta. Las pantallas completas conservan todos los campos, operaciones, historiales, exportaciones y utilidades que ya existen.</p>
+              </article>
+            </div>
+          </div>
+
+          <div id="direction-projects" class="direction-panel" style="display:none">
+            <div class="section-head">
+              <div><h2>Todos los proyectos</h2><p class="sub">Inventario completo · activos y archivados · datos ficticios</p></div>
+              <button class="btn primary" data-toast="Se abriría el formulario completo de nuevo proyecto: nombre, color, descripción y área opcional.">＋ Nuevo proyecto</button>
+            </div>
+            <div class="grid cols-2">
+              <article class="card">
+                <div class="row between"><h3>Mejora operativa</h3><span class="pill green">En curso</span></div>
+                <p class="tiny muted" style="margin-top:5px">Área: Negocio y rentabilidad</p>
+                <div class="row between" style="margin-top:12px"><span class="tiny muted">Avance de metas · resultado</span><strong>62%</strong></div>
+                <div class="progress"><i style="width:62%"></i></div>
+                <div class="row between" style="margin-top:10px"><span class="tiny muted">Tareas completadas · actividad</span><strong>7/12</strong></div>
+                <div class="progress"><i style="width:58%"></i></div>
+                <p class="eyebrow" style="margin-top:14px">Metas hijas · orden de ejecución</p>
+                <div class="task"><span class="pill green">1</span><div class="task-title">Reducir coste directo</div><span class="tiny muted">▲ ▼</span></div>
+                <div class="task"><span class="pill">2</span><div class="task-title">Estandarizar operaciones</div><span class="tiny muted">▲ ▼</span></div>
+                <div class="task"><span class="pill">3</span><div class="task-title">Mejorar control de compras</div><span class="tiny muted">▲ ▼</span></div>
+                <div class="row" style="flex-wrap:wrap;margin-top:14px">
+                  <button class="btn smallbtn" data-toast="Abriría las tareas filtradas de este proyecto.">Ver tareas</button>
+                  <button class="btn smallbtn" data-toast="Abriría EditarProyectoModal.">Editar</button>
+                  <button class="btn smallbtn" data-toast="Abriría la vista previa del informe ProyectoReport para imprimir o guardar en PDF.">PDF</button>
+                  <button class="btn smallbtn" data-toast="Solicitaría confirmación y mostraría el impacto de archivar metas y tareas.">Archivar</button>
+                  <button class="btn smallbtn" data-toast="Mostraría qué metas y tareas quedarían desvinculadas antes de eliminar.">Eliminar</button>
+                </div>
+              </article>
+              <article class="card">
+                <div class="row between"><h3>Fooday Agent Framework</h3><span class="pill violet">En curso</span></div>
+                <p class="tiny muted" style="margin-top:5px">Sin área asignada</p>
+                <div class="row between" style="margin-top:12px"><span class="tiny muted">Avance de metas · resultado</span><strong>35%</strong></div>
+                <div class="progress"><i style="width:35%"></i></div>
+                <div class="row between" style="margin-top:10px"><span class="tiny muted">Tareas completadas · actividad</span><strong>5/18</strong></div>
+                <div class="progress"><i style="width:28%"></i></div>
+                <p class="eyebrow" style="margin-top:14px">Metas hijas · orden de ejecución</p>
+                <div class="task"><span class="pill green">1</span><div class="task-title">Estabilizar el motor</div><span class="tiny muted">▲ ▼</span></div>
+                <div class="task"><span class="pill">2</span><div class="task-title">Memoria general</div><span class="tiny muted">▲ ▼</span></div>
+                <div class="row" style="flex-wrap:wrap;margin-top:14px">
+                  <button class="btn smallbtn" data-toast="Abriría las tareas filtradas de este proyecto.">Ver tareas</button>
+                  <button class="btn smallbtn" data-toast="Abriría EditarProyectoModal.">Editar</button>
+                  <button class="btn smallbtn" data-toast="Abriría la vista previa del informe ProyectoReport para imprimir o guardar en PDF.">PDF</button>
+                  <button class="btn smallbtn" data-toast="Solicitaría confirmación y mostraría el impacto de archivar metas y tareas.">Archivar</button>
+                  <button class="btn smallbtn" data-toast="Mostraría qué metas y tareas quedarían desvinculadas antes de eliminar.">Eliminar</button>
+                </div>
+              </article>
+              <article class="card soft">
+                <div class="row between"><h3>Proyecto archivado</h3><span class="pill">Archivado</span></div>
+                <p class="small muted" style="margin-top:6px">Los proyectos archivados siguen localizables en el inventario.</p>
+                <button class="btn smallbtn" style="margin-top:10px" data-toast="La aplicación mostraría la operación de desarchivado y su alcance real.">Desarchivar</button>
+              </article>
+            </div>
+            <article class="card" style="margin-top:15px">
+              <h3>Metas sin proyecto</h3>
+              <p class="small muted" style="margin-top:5px">Las metas que no tienen proyecto asignado siguen visibles y se pueden recuperar desde su espacio de trabajo; no desaparecen del inventario.</p>
+            </article>
+            <div class="footnote">La aplicación real mantiene los flujos y sus confirmaciones. Aquí las acciones solo ilustran los destinos; las cifras y nombres son ficticios. La reversión del archivado en cascada debe verificarse.</div>
+          </div>
+          <div class="footnote">La jerarquía es una representación de lectura, no una nueva estructura de base de datos. El resumen no reemplaza los inventarios completos de Dirección.</div>
         </section>
 
         <section class="view" id="view-week">
@@ -354,6 +436,17 @@
     document.querySelectorAll("[data-check]").forEach(b => b.addEventListener("click", () => {
       b.classList.toggle("done");
       b.textContent = b.classList.contains("done") ? "✓" : "";
+    }));
+    document.querySelectorAll("[data-direction-tab]").forEach(b => b.addEventListener("click", () => {
+      const target = b.dataset.directionTab;
+      document.querySelectorAll("[data-direction-tab]").forEach(x => x.classList.toggle("active", x === b));
+      document.getElementById("direction-overview").style.display = target === "overview" ? "block" : "none";
+      document.getElementById("direction-projects").style.display = target === "projects" ? "block" : "none";
+    }));
+    document.querySelectorAll("[data-direction-tab-open]").forEach(b => b.addEventListener("click", () => {
+      const target = b.dataset.directionTabOpen;
+      const tab = document.querySelector('[data-direction-tab="' + target + '"]');
+      if (tab) tab.click();
     }));
     document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("active", x === b));
