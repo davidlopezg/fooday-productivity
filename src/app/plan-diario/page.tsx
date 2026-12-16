@@ -261,6 +261,7 @@ export default function PlanDiarioPage() {
         pagos: pagosQ.data,
         planActual: planHoyQ.data,
         estado,
+        priorizarEstado: true,
         hoy: HOY(),
       });
       setShadow(propuesta);
