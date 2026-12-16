@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fa">
+  <title>FOODAY Productivity · Prototipo UX v1</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg:#f4f6fa; --panel:#fff; --panel2:#f8f9fc; --ink:#192338;
+      --muted:#68758a; --line:#e4e8f0; --accent:#4d5bd4; --accent-soft:#eef0ff;
+      --green:#16835c; --green-soft:#eaf7f1; --amber:#a96813; --amber-soft:#fff5e7;
+      --red:#b54444; --shadow:0 12px 35px rgba(27,39,68,.07);
+      --radius:18px;
+    }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+    button,input { font:inherit }
+    button { cursor:pointer }
+    .app { display:grid; grid-template-columns:244px minmax(0,1fr); min-height:100vh }
+    aside { position:sticky; top:0; height:100vh; padding:24px 16px; background:#fff; border-right:1px solid var(--line); display:flex; flex-direction:column; gap:26px }
+    .brand { display:flex; align-items:center; gap:10px; padding:0 10px; font-weight:800; letter-spacing:-.03em }
+    .brand-mark { width:32px;height:32px;border-radius:11px;background:#202b48;color:#fff;display:grid;place-items:center;font-size:15px }
+    .brand small { display:block;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase }
+    nav { display:grid; gap:5px }
+    .nav-label { padding:8px 11px 5px;color:#97a0af;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase }
+    .nav-btn { width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-radius:11px;background:transparent;color:#536078;text-align:left;font-weight:650;font-size:13px }
+    .nav-btn:hover { background:#f4f5f9 }
+    .nav-btn.active { background:var(--accent-soft);color:var(--accent) }
+    .nav-icon { width:20px;text-align:center;font-size:16px }
+    .nav-count { margin-left:auto;border-radius:20px;background:#eef0f5;padding:1px 7px;font-size:10px;color:#67738a }
+    .aside-bottom { margin-top:auto;padding:13px 10px;border-top:1px solid var(--line);color:var(--muted);font-size:11px }
+    main { min-width:0;padding:30px clamp(18px,4vw,54px) 70px }
+    .content { max-width:1100px;margin:0 auto }
+    .topline { display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px }
+    .crumb { color:var(--muted);font-size:12px }
+    .demo { display:inline-flex;align-items:center;gap:7px;border:1px solid #f0dfc0;background:#fff7e9;color:#8b5a16;padding:7px 10px;border-radius:30px;font-size:11px;font-weight:700 }
+    h1 { margin:0;font-size:30px;line-height:1.15;letter-spacing:-.04em }
+    h2 { margin:0;font-size:17px;letter-spacing:-.02em }
+    h3 { margin:0;font-size:14px }
+    p { margin:0 }
+    .sub { margin-top:7px;color:var(--muted);font-size:13px }
+    .view { display:none;animation:fade .18s ease }
+    .view.active { display:block }
+    @keyframes fade { from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none} }
+    .grid { display:grid;gap:16px }
+    .cols-2 { grid-template-columns:1.2fr .8fr }
+    .cols-3 { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .card { background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:19px;box-shadow:0 3px 14px rgba(27,39,68,.025) }
+    .card.soft { background:var(--panel2);box-shadow:none }
+    .eyebrow { color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase }
+    .row { display:flex;align-items:center;gap:10px }
+    .between { justify-content:space-between }
+    .gap8 { gap:8px }
+    .stack { display:grid;gap:12px }
+    .muted { color:var(--muted) }
+    .small { font-size:12px }
+    .tiny { font-size:10px }
+    .pill { display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:30px;background:#f0f2f7;color:#5e6a80;font-size:10px;font-weight:700 }
+    .pill.green { background:var(--green-soft);color:var(--green) }
+    .pill.amber { background:var(--amber-soft);color:var(--amber) }
+    .pill.violet { background:var(--accent-soft);color:var(--accent) }
+    .btn { display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:9px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-weight:700;font-size:12px }
+    .btn:hover { background:#f8f9fc }
+    .btn.primary { background:var(--accent);border-color:var(--accent);color:#fff }
+    .btn.primary:hover { background:#3f4dc2 }
+    .btn.ghost { border-color:transparent;background:transparent;color:var(--muted) }
+    .btn.smallbtn { min-height:32px;padding:6px 9px;font-size:11px }
+    .task { display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid var(--line) }
+    .task:last-child { border-bottom:0;padding-bottom:0 }
+    .check { flex:none;width:19px;height:19px;border:1.5px solid #c7cedb;border-radius:6px;background:#fff;margin-top:1px }
+    .check.done { background:var(--green);border-color:var(--green);color:white }
+    .task-title { font-size:13px;font-weight:700;line-height:1.35 }
+    .task-meta { color:var(--muted);font-size:10px;margin-top:4px }
+    .primary-task { border:1px solid #dfe2ff;background:linear-gradient(135deg,#fff 15%,#f3f4ff 100%);padding:22px }
+    .primary-task h2 { margin:9px 0 7px;font-size:23px;max-width:620px;line-height:1.2 }
+    .reason { margin:13px 0 17px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.75);color:#536078;font-size:12px }
+    .stats { display:grid;grid-template-columns:repeat(3,1fr);gap:10px }
+    .stat { border:1px solid var(--line);border-radius:13px;background:#fff;padding:13px }
+    .stat strong { display:block;font-size:23px;letter-spacing:-.04em }
+    .stat span { font-size:10px;color:var(--muted) }
+    .section-head { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px }
+    .quick { display:flex;gap:8px;margin-top:12px }
+    .quick input { flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:11px;outline:none;background:#fff }
+    input:focus { border-color:#8e98ee;box-shadow:0 0 0 3px #4d5bd41a }
+    .tabs { display:flex;gap:5px;flex-wrap:wrap;padding:5px;background:#f0f2f7;border-radius:12px }
+    .tab { border:0;background:transparent;color:var(--muted);border-radius:9px;padding:9px 12px;font-size:11px;font-weight:750 }
+    .tab.active { background:#fff;color:var(--accent);box-shadow:0 1px 5px #1b27440e }
+    .capture-item { display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff }
+    .capture-item strong { display:block;font-size:12px }
+    .capture-item span { display:block;color:var(--muted);font-size:10px;margin-top:3px }
+    .hierarchy { display:grid;gap:10px }
+    .hierarchy-node { border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff }
+    .hierarchy-node.child { margin-left:25px;border-left:3px solid #d9ddff }
+    .hierarchy-node.grandchild { margin-left:50px;border-left:3px solid #d5eee3 }
+    .progress { height:6px;border-radius:9px;background:#eef0f4;overflow:hidden;margin-top:9px }
+    .progress i { display:block;height:100%;background:#6876de;border-radius:9px }
+    .day { border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff;min-width:0 }
+    .day.today { border-color:#939cf0;box-shadow:0 0 0 2px #4d5bd411 }
+    .day-list { display:grid;gap:9px;margin-top:10px }
+    .day-task { display:flex;gap:7px;align-items:flex-start;font-size:11px }
+    .day-task em { width:7px;height:7px;border-radius:50%;background:#8993a8;margin-top:5px;flex:none }
+    .day-task strong { font-weight:650 }
+    .review-bar { display:flex;align-items:center;gap:10px;margin-top:9px }
+    .review-bar span { width:108px;color:var(--muted);font-size:11px }
+    .review-bar .progress { flex:1;margin:0 }
+    .review-bar b { font-size:11px;width:34px;text-align:right }
+    .footnote { margin-top:16px;padding:12px 14px;border:1px dashed #d7dce7;border-radius:12px;color:var(--muted);font-size:10px;line-height:1.5 }
+    .toast { position:fixed;right:22px;bottom:22px;z-index:20;display:none;background:#202b48;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;max-width:320px }
+    .toast.show { display:block }
+    .mobile-nav { display:none }
+    .more-menu { display:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px;position:absolute;right:25px;top:66px;z-index:10;box-shadow:var(--shadow);min-width:180px }
+    .more-menu.show { display:grid;gap:4px }
+    .more-menu button { text-align:left;padding:9px;border:0;background:#fff;border-radius:8px;font-size:12px;color:var(--ink) }
+    .more-menu button:hover { background:var(--panel2) }
+    @media (max-width:850px) {
+      .app { display:block }
+      aside { display:none }
+      main { padding:22px 16px 98px }
+      .mobile-nav { display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:15;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line) }
+      .mobile-nav button { border:0;background:transparent;color:var(--muted);font-size:9px;font-weight:700;display:grid;gap:3px;justify-items:center;padding:5px 1px }
+      .mobile-nav button span:first-child { font-size:17px }
+      .mobile-nav button.active { color:var(--accent) }
+      .cols-2 { grid-template-columns:1fr }
+      .cols-3 { grid-template-columns:1fr }
+      .stats { gap:7px }
+      .stat { padding:11px }
+      .stat strong { font-size:20px }
+      h1 { font-size:26px }
+      .primary-task h2 { font-size:20px }
+      .topline { margin-bottom:18px }
+    }
+    @media (max-width:520px) {
+      .grid { gap:12px }
+      .card { padding:15px;border-radius:15px }
+      .primary-task { padding:17px }
+      .quick { flex-wrap:wrap }
+      .quick input { flex-basis:100% }
+      .day { padding:12px }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand"><div class="brand-mark">f·</div><div>fooday<span style="color:#929aab">·productivity</span><small>Personal operating system</small></div></div>
+      <nav aria-label="Navegación principal">
+        <div class="nav-label">Principal</div>
+        <button class="nav-btn active" data-view="today"><span class="nav-icon">☀</span>Hoy</button>
+        <button class="nav-btn" data-view="inbox"><span class="nav-icon">▣</span>Bandeja <span class="nav-count">7</span></button>
+        <button class="nav-btn" data-view="direction"><span class="nav-icon">◎</span>Dirección</button>
+        <button class="nav-btn" data-view="week"><span class="nav-icon">▦</span>Semana</button>
+        <button class="nav-btn" data-view="review"><span class="nav-icon">⌁</span>Revisión</button>
+        <div class="nav-label" style="margin-top:12px">Más</div>
+        <button class="nav-btn" data-toast="En la aplicación real: Pagos, Agentes, Metodología y Configuración."><span class="nav-icon">···</span>Herramientas avanzadas</button>
+      </nav>
+      <div class="aside-bottom">Prototipo de experiencia · v1<br>Datos ilustrativos, no conectados.</div>
+    </aside>
+    <main>
+      <div class="content">
+        <div class="topline">
+          <div class="crumb">FOODAY / <span id="crumb-current">HOY</span></div>
+          <div class="row gap8">
+            <button class="btn smallbtn" data-toast="El asistente contextual aparecería aquí en el producto.">✦ Asistente</button>
+            <span class="demo">● PROTOTIPO · DATOS FICTICIOS</span>
+            <button class="btn smallbtn" data-toast="Menú Más: pagos, agentes, metodología y configuración.">Más</button>
+          </div>
+        </div>
+
+        <section class="view active" id="view-today">
+          <div class="section-head">
+            <div><h1>Hoy</h1><p class="sub">Miércoles, 16 de diciembre · Una cosa importante cada vez.</p></div>
+            <span class="pill green">● Capacidad normal</span>
+          </div>
+          <div class="grid cols-2">
+            <div class="stack">
+              <article class="card primary-task">
+                <div class="row between"><span class="eyebrow">Tu prioridad principal</span><span class="pill violet">Prioridad 1</span></div>
+                <h2>Revisar el margen real de los productos clave</h2>
+                <p class="muted small">Proyecto: Rentabilidad · Resultado: mejorar el margen operativo.</p>
+                <div class="reason">Por qué ahora: es un compromiso de esta semana y desbloquea una decisión importante. Estimación: 45 min.</div>
+                <div class="row" style="flex-wrap:wrap">
+                  <button class="btn primary" data-toast="En la app real se abriría Focus para esta tarea.">▶ Empezar Focus</button>
+                  <button class="btn" data-toast="Se abriría el detalle de la tarea.">Ver tarea</button>
+                </div>
+              </article>
+              <article class="card">
+                <div class="section-head"><h2>También hoy</h2><span class="muted tiny">2 compromisos</span></div>
+                <div class="task"><button class="check" aria-label="Marcar tarea hecha" data-check></button><div><div class="task-title">Preparar la reunión con el proveedor</div><div class="task-meta">25 min · Proyecto: Operaciones</div></div></div>
+                <div class="task"><button class="check" aria-label="Marcar tarea hecha" data-check></button><div><div class="task-title">Cerrar la revisión de facturas</div><div class="task-meta">15 min · Gestión</div></div></div>
+              </article>
+            </div>
+            <div class="stack">
+              <article class="card">
+                <div class="section-head"><h2>Check-in rápido</h2><span class="pill">Opcional</span></div>
+                <p class="muted small">Ajusta la carga recomendada a cómo estás hoy.</p>
+                <div class="row" style="flex-wrap:wrap;margin-top:13px">
+                  <button class="btn smallbtn" data-energy="Baja">Baja</button>
+                  <button class="btn smallbtn primary" data-energy="Normal">Normal</button>
+                  <button class="btn smallbtn" data-energy="Alta">Alta</button>
+                </div>
+                <p class="tiny muted" style="margin-top:10px">Estado seleccionado: <strong id="energy-value">Normal</strong>. El check-in detallado sigue disponible.</p>
+              </article>
+              <article class="card">
+                <div class="section-head"><h2>Preparación nocturna</h2><span class="pill green">Lista</span></div>
+                <p class="task-title">La revisión de margen ya tiene contexto preparado.</p>
+                <p class="task-meta">1 entregable · 2 pasos humanos · ~20 min pendientes</p>
+                <button class="btn smallbtn" style="margin-top:12px" data-toast="Se abriría el detalle con la preparación y sus entregables.">Ver preparación →</button>
+              </article>
+              <article class="card soft">
+                <div class="eyebrow">Añadir algo a hoy</div>
+                <form class="quick" id="quick-capture"><input id="quick-text" placeholder="Una tarea nueva que ha surgido…" aria-label="Nueva tarea"><button class="btn" type="submit">＋ Añadir</button></form>
+                <p class="tiny muted" style="margin-top:8px">No modifica tus compromisos hasta que lo confirmes.</p>
+              </article>
+            </div>
+          </div>
+          <div class="footnote">Las cifras, nombres y estados de esta pantalla son ficticios. La propuesta real debe leer los datos existentes y explicar cómo selecciona la tarea principal.</div>
+        </section>
+
+        <section class="view" id="view-inbox">
+          <div class="section-head"><div><h1>Bandeja</h1><p class="sub">Todo lo que entra, en un solo lugar para procesarlo.</p></div><span class="pill amber">7 por revisar</span></div>
+          <article class="card">
+            <div class="eyebrow">Captura rápida</div>
+            <form class="quick" id="inbox-capture"><input id="inbox-text" placeholder="Escribe una nota, idea, problema o tarea…" aria-label="Capturar nuevo elemento"><button class="btn primary" type="submit">＋ Capturar</button></form>
+            <p class="tiny muted" style="margin-top:8px">Primero captura. Después eliges qué es y qué hacer con ello.</p>
+          </article>
+          <article class="card" style="margin-top:15px">
+            <div class="tabs" role="tablist" aria-label="Tipos de bandeja">
+              <button class="tab active" data-tab="captures">Capturas <span>3</span></button>
+              <button class="tab" data-tab="tasks">Tareas <span>2</span></button>
+              <button class="tab" data-tab="unfiled">Sin organizar <span>1</span></button>
+              <button class="tab" data-tab="waiting">Esperando <span>1</span></button>
+            </div>
+            <div class="stack" id="tab-captures" style="margin-top:15px">
+              <div class="capture-item"><div><strong>Revisar una propuesta de colaboración</strong><span>Idea · Hace 20 min</span></div><button class="btn smallbtn" data-toast="Se abrirían las opciones de clasificación.">Procesar</button></div>
+              <div class="capture-item"><div><strong>Consultar el cargo del banco</strong><span>Problema · Ayer</span></div><button class="btn smallbtn" data-toast="Se abrirían las opciones de clasificación.">Procesar</button></div>
+              <div class="capture-item"><div><strong>Comprar material para el local</strong><span>Captura · Ayer</span></div><button class="btn smallbtn" data-toast="Se abrirían las opciones de clasificación.">Procesar</button></div>
+            </div>
+            <div class="stack" id="tab-tasks" style="display:none;margin-top:15px">
+              <div class="capture-item"><div><strong>Preparar presupuesto del próximo trimestre</strong><span>Tarea · Sin fecha</span></div><button class="btn smallbtn" data-toast="Se abriría el editor de la tarea.">Abrir</button></div>
+              <div class="capture-item"><div><strong>Confirmar disponibilidad de proveedor</strong><span>Tarea · Prioridad media</span></div><button class="btn smallbtn" data-toast="Se abriría el editor de la tarea.">Abrir</button></div>
+            </div>
+            <div class="stack" id="tab-unfiled" style="display:none;margin-top:15px">
+              <div class="capture-item"><div><strong>Analizar la nueva línea de producto</strong><span>Sin proyecto ni meta asociada</span></div><button class="btn smallbtn" data-toast="Se abriría la asignación a proyecto, meta o resultado.">Organizar</button></div>
+            </div>
+            <div class="stack" id="tab-waiting" style="display:none;margin-top:15px">
+              <div class="capture-item"><div><strong>Esperar respuesta de gestoría</strong><span>Esperando · Hace 4 días</span></div><button class="btn smallbtn" data-toast="Se marcaría la respuesta recibida.">Cerrar espera</button></div>
+            </div>
+          </article>
+          <div class="footnote">Las pestañas son distintas vistas de entidades existentes. Capturas, tareas y pagos no se convierten en una única tabla.</div>
+        </section>
+
+        <section class="view" id="view-direction">
+          <div class="section-head"><div><h1>Dirección</h1><p class="sub">Conecta el trabajo diario con los resultados que importan.</p></div><button class="btn" data-toast="Se abriría el formulario de alta contextual.">＋ Nuevo</button></div>
+          <div class="stats" style="margin-bottom:15px">
+            <div class="stat"><strong>3</strong><span>Áreas activas</span></div>
+            <div class="stat"><strong>4</strong><span>Proyectos vivos</span></div>
+            <div class="stat"><strong>3</strong><span>Metas prioritarias</span></div>
+          </div>
+          <article class="card">
+            <div class="section-head"><h2>Jerarquía de trabajo</h2><button class="btn smallbtn" data-toast="Se abrirían los filtros de Dirección.">Filtrar</button></div>
+            <div class="hierarchy">
+              <div class="hierarchy-node"><div class="row between"><div><span class="eyebrow">Área · Profesional</span><h3 style="margin-top:4px">Negocio y rentabilidad</h3></div><span class="pill green">Activa</span></div><p class="tiny muted" style="margin-top:5px">Responsabilidad continua</p></div>
+              <div class="hierarchy-node child"><div class="row between"><div><span class="eyebrow">Proyecto</span><h3 style="margin-top:4px">Mejora operativa</h3></div><span class="pill violet">En curso</span></div><p class="tiny muted" style="margin-top:5px">Organiza iniciativas relacionadas.</p></div>
+              <div class="hierarchy-node grandchild"><div class="row between"><div><span class="eyebrow">Meta prioritaria</span><h3 style="margin-top:4px">Aumentar el margen operativo</h3></div><span class="pill">Q1</span></div><div class="progress"><i style="width:62%"></i></div><p class="tiny muted" style="margin-top:6px">62% de avance ilustrativo</p></div>
+              <div class="hierarchy-node grandchild" style="margin-left:72px"><span class="eyebrow">Resultado medible</span><h3 style="margin-top:4px">Reducir el coste directo en 3 puntos</h3><div class="row between" style="margin-top:7px"><span class="tiny muted">1,5 / 3 puntos</span><span class="pill green">En foco</span></div></div>
+              <div class="hierarchy-node grandchild" style="margin-left:72px"><span class="eyebrow">Siguiente acción</span><h3 style="margin-top:4px">Revisar escandallos principales</h3><p class="tiny muted" style="margin-top:5px">La tarea concreta que impulsa el resultado.</p></div>
+            </div>
+          </article>
+          <div class="footnote">Se mantienen las entidades y los vínculos actuales. La jerarquía es una representación de lectura, no una nueva estructura de base de datos.</div>
+        </section>
+
+        <section class="view" id="view-week">
+          <div class="section-head"><div><h1>Semana</h1><p class="sub">Elegir compromisos, repartirlos y proteger el tiempo.</p></div><div class="row"><button class="btn smallbtn">←</button><button class="btn smallbtn">16–22 dic</button><button class="btn smallbtn">→</button></div></div>
+          <article class="card" style="margin-bottom:15px">
+            <div class="section-head"><div><span class="eyebrow">Foco de esta semana</span><h2 style="margin-top:4px">Mejorar el margen y cerrar decisiones operativas</h2></div><span class="pill violet">2 resultados</span></div>
+            <p class="small muted">Los resultados elegidos orientan las tareas; no sustituyen los compromisos diarios.</p>
+            <button class="btn smallbtn" style="margin-top:11px" data-toast="Se abriría el ritual para revisar y cambiar el foco.">Revisar compromisos →</button>
+          </article>
+          <div class="grid cols-3">
+            <article class="day"><div class="row between"><h3>Lun · 14</h3><span class="pill">2 tareas</span></div><div class="day-list"><div class="day-task"><em></em><strong>Preparar información financiera</strong></div><div class="day-task"><em></em>Revisar compras</div></div></article>
+            <article class="day"><div class="row between"><h3>Mar · 15</h3><span class="pill">3 tareas</span></div><div class="day-list"><div class="day-task"><em></em><strong>Reunión de operaciones</strong></div><div class="day-task"><em></em>Seguimiento proveedor</div><div class="day-task"><em></em>Revisar documentación</div></div></article>
+            <article class="day today"><div class="row between"><h3>Mié · 16</h3><span class="pill violet">Hoy</span></div><div class="day-list"><div class="day-task"><em></em><strong>Revisar margen real</strong></div><div class="day-task"><em></em>Preparar reunión</div><div class="day-task"><em></em>Revisar facturas</div></div></article>
+            <article class="day"><div class="row between"><h3>Jue · 17</h3><span class="pill">1 tarea</span></div><div class="day-list"><div class="day-task"><em></em>Decisión de compras</div></div></article>
+            <article class="day"><div class="row between"><h3>Vie · 18</h3><span class="pill">2 tareas</span></div><div class="day-list"><div class="day-task"><em></em><strong>Cierre semanal</strong></div><div class="day-task"><em></em>Seguimiento</div></div></article>
+            <article class="day"><div class="row between"><h3>Sáb · 19</h3><span class="pill">Libre</span></div><div class="day-list"><div class="tiny muted">Sin compromisos asignados.</div></div></article>
+          </div>
+          <div class="card soft" style="margin-top:15px"><div class="row between"><div><h3>Bloques de tiempo</h3><p class="tiny muted">La agenda protege tiempo para las tareas ya elegidas.</p></div><button class="btn smallbtn" data-toast="Se abriría el calendario semanal por bloques.">Abrir calendario →</button></div></div>
+          <div class="footnote">Datos ilustrativos. La semana real debe mantener el borrador, las reglas del ritual y la sincronización con el calendario.</div>
+        </section>
+
+        <section class="view" id="view-review">
+          <div class="section-head"><div><h1>Revisión</h1><p class="sub">Progreso real, no solo volumen de actividad.</p></div><span class="pill">Semana 51</span></div>
+          <div class="stats">
+            <div class="stat"><strong>4/5</strong><span>Prioridades principales realizadas</span></div>
+            <div class="stat"><strong>2/3</strong><span>Resultados con avance</span></div>
+            <div class="stat"><strong>6 h</strong><span>Tiempo de foco registrado</span></div>
+          </div>
+          <div class="grid cols-2" style="margin-top:15px">
+            <article class="card">
+              <h2>¿Qué avanzó?</h2>
+              <div class="review-bar"><span>Resultado A</span><div class="progress"><i style="width:74%"></i></div><b>74%</b></div>
+              <div class="review-bar"><span>Resultado B</span><div class="progress"><i style="width:48%"></i></div><b>48%</b></div>
+              <div class="review-bar"><span>Resultado C</span><div class="progress"><i style="width:16%"></i></div><b>16%</b></div>
+              <p class="tiny muted" style="margin-top:12px">Ejemplo visual: el avance debe venir de los KRs y sus reglas de medición, no de una suma arbitraria de tareas.</p>
+            </article>
+            <article class="card">
+              <h2>Aprendizajes</h2>
+              <div class="task"><span class="pill green">Bien</span><div><div class="task-title">La prioridad principal tuvo continuidad.</div><div class="task-meta">4 de 5 días con avance registrado.</div></div></div>
+              <div class="task"><span class="pill amber">Ajustar</span><div><div class="task-title">Hubo demasiadas tareas secundarias el jueves.</div><div class="task-meta">Reducir carga comprometida la próxima semana.</div></div></div>
+              <div class="task"><span class="pill">Decidir</span><div><div class="task-title">Una tarea sigue esperando respuesta.</div><div class="task-meta">Revisar si continúa siendo relevante.</div></div></div>
+            </article>
+          </div>
+          <div class="card" style="margin-top:15px"><div class="section-head"><div><h2>Próximo paso</h2><p class="tiny muted">Una decisión concreta para la siguiente semana.</p></div><button class="btn primary" data-toast="Se abriría el ritual semanal para preparar la próxima semana.">Preparar próxima semana →</button></div></div>
+          <div class="footnote">Las métricas son ficticias y sirven únicamente para mostrar jerarquía visual. No representan datos reales del repositorio.</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Navegación móvil">
+    <button class="active" data-view="today"><span>☀</span>Hoy</button>
+    <button data-view="inbox"><span>▣</span>Bandeja</button>
+    <button data-view="direction"><span>◎</span>Dirección</button>
+    <button data-view="week"><span>▦</span>Semana</button>
+    <button data-view="review"><span>⌁</span>Revisión</button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const labels = { today:"HOY", inbox:"BANDEJA", direction:"DIRECCIÓN", week:"SEMANA", review:"REVISIÓN" };
+    function showView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+      document.getElementById("crumb-current").textContent = labels[name] || name.toUpperCase();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+    document.querySelectorAll("[data-toast]").forEach(b => b.addEventListener("click", () => toast(b.dataset.toast)));
+    document.querySelectorAll("[data-energy]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-energy]").forEach(x => x.classList.remove("primary"));
+      b.classList.add("primary");
+      document.getElementById("energy-value").textContent = b.dataset.energy;
+      toast("Check-in de demostración: " + b.dataset.energy);
+    }));
+    document.querySelectorAll("[data-check]").forEach(b => b.addEventListener("click", () => {
+      b.classList.toggle("done");
+      b.textContent = b.classList.contains("done") ? "✓" : "";
+    }));
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("active", x === b));
+      ["captures","tasks","unfiled","waiting"].forEach(x => {
+        document.getElementById("tab-" + x).style.display = x === b.dataset.tab ? "grid" : "none";
+      });
+    }));
+    function addCapture(inputId) {
+      const input = document.getElementById(inputId);
+      const value = input.value.trim();
+      if (!value) return;
+      toast("Captura de demostración añadida: " + value);
+      input.value = "";
+    }
+    document.getElementById("quick-capture").addEventListener("submit", e => { e.preventDefault(); addCapture("quick-text"); });
+    document.getElementById("inbox-capture").addEventListener("submit", e => { e.preventDefault(); addCapture("inbox-text"); });
+  </script>
+</body>
+</html>
