@@ -210,6 +210,9 @@ export default function PlanDiarioPage() {
     rueda: "Sí, todo me arrastra",
     necesidad: "Claridad",
   });
+  // La propuesta no aparece hasta que la persona confirma el check-in de hoy.
+  // Cambiar cualquier respuesta invalida la confirmación y exige recalcular.
+  const [estadoConfirmado, setEstadoConfirmado] = useState(false);
   const [reflexion, setReflexion] = useState("");
   const [tareaNueva, setTareaNueva] = useState("");
   const [tareasLibres, setTareasLibres] = useState<TareaLibre[]>([]);
@@ -256,6 +259,11 @@ export default function PlanDiarioPage() {
   const planHoyQ = useData(() => fetchPlanHoy(), null);
 
   const calcularShadow = useCallback(() => {
+    if (!estadoConfirmado) {
+      setShadow(null);
+      setShadowError(null);
+      return;
+    }
     try {
       setShadowError(null);
       const calculada = calcularPropuestaShadow({
@@ -304,7 +312,7 @@ export default function PlanDiarioPage() {
       console.error("[plan-diario] shadow falló:", e);
       setShadowError(e instanceof Error ? e.message : String(e));
     }
-  }, [tareasQ.data, tareasEnProgresoQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado, propuestaFiltrada]);
+  }, [tareasQ.data, tareasEnProgresoQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado, estadoConfirmado, propuestaFiltrada]);
 
   // Recalcular siempre que cambien las tareas, pagos o cualquiera de las cinco dimensiones.
   useEffect(() => {
@@ -884,9 +892,10 @@ export default function PlanDiarioPage() {
               <select
                 className={selectCls}
                 value={estado[k]}
-                onChange={(e) =>
-                  setEstado({ ...estado, [k]: e.target.value })
-                }
+                onChange={(e) => {
+                  setEstado({ ...estado, [k]: e.target.value });
+                  setEstadoConfirmado(false);
+                }}
               >
                 {opts.map((o) => (
                   <option key={o} value={o}>
@@ -898,24 +907,45 @@ export default function PlanDiarioPage() {
           ))}
         </div>
 
-        {/* La propuesta usa las cinco dimensiones y se recalcula al cambiarlas. */}
+        {/* La persona confirma el check-in antes de recibir una recomendación. */}
         <div className="mt-5 space-y-3">
           <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-            La recomendación orienta la carga: 1 tarea con capacidad mínima,
-            2 con capacidad media o hasta 3 con capacidad alta. La prioridad
-            depende de la importancia y las consecuencias, no solo de tu energía.
-            Tú decides qué tareas aceptar.
+            Primero registra cómo estás hoy. Después FOODAY te recomendará
+            una carga de 1, 2 o 3 tareas según tu capacidad, el tiempo y las
+            consecuencias de lo pendiente. La recomendación no cambia la
+            prioridad de tus tareas ni decide por ti.
           </p>
-          <PlanRecuperacion
-            propuesta={shadow}
-            cargando={tareasQ.loading || tareasEnProgresoQ.loading || metasQ.loading || pagosQ.loading || propCargando}
-            error={shadowError ?? propError}
-            aviso={propAviso}
-            onCambio={() => {
-              void propRecargar();
-              tareasQ.reload();
-            }}
-          />
+          {!estadoConfirmado ? (
+            <div className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-4">
+              <p className="text-sm font-medium">¿Has terminado de registrar cómo te encuentras?</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Revisa las cinco respuestas y confirma para calcular la carga recomendada.
+              </p>
+              <button
+                type="button"
+                onClick={() => setEstadoConfirmado(true)}
+                className="mt-3 inline-flex min-h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+              >
+                Analizar mi día
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                Check-in confirmado. La propuesta se actualizará si modificas alguna respuesta.
+              </p>
+              <PlanRecuperacion
+                propuesta={shadow}
+                cargando={tareasQ.loading || tareasEnProgresoQ.loading || metasQ.loading || pagosQ.loading || propCargando}
+                error={shadowError ?? propError}
+                aviso={propAviso}
+                onCambio={() => {
+                  void propRecargar();
+                  tareasQ.reload();
+                }}
+              />
+            </>
+          )}
         </div>
 
         {/* 1B — Reflexión opcional (desahogo) */}
