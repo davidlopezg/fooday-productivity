@@ -21,7 +21,7 @@
 //   · No manda correos, no notifica, no toca nada fuera del usuario.
 // ============================================================================
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ETIQUETA_REGLA,
@@ -33,6 +33,8 @@ import type { TareaSeleccionada } from "@/lib/recuperacion/seleccion";
 import { iniciarTarea, registrarFeedback } from "@/lib/recuperacion/feedback";
 import { usePomodoro } from "@/lib/pomodoroStore";
 import { IconAlertTriangle, IconSparkles } from "@/components/icons";
+import { aplicarMisionManual, fetchMisionRecuperacion, guardarMisionRecuperacion } from "@/lib/recuperacion/mision";
+import { localYMD } from "@/lib/semana";
 
 // ============================================================================
 // Tipos
@@ -116,12 +118,14 @@ function TarjetaTarea({
   sel,
   color,
   icono,
+  esMisionManual = false,
   onAccion,
 }: {
   sel: TareaSeleccionada;
   /** Color del borde: principal = rojo, secundaria = ámbar, etc. */
   color: string;
   icono: string;
+  esMisionManual?: boolean;
   onAccion: (accion: "aceptada" | "pospuesta" | "bloqueada" | "no_prioritaria") => void;
 }) {
   const [abierto, setAbierto] = useState(false);
@@ -184,9 +188,11 @@ function TarjetaTarea({
 
           {/* El chip de la regla: por qué entra aquí. */}
           <span
-            className={`mt-1.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-medium ${TONO_REGLA[regla] ?? ""}`}
+            className={esMisionManual
+              ? "mt-1.5 inline-block rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300"
+              : `mt-1.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-medium ${TONO_REGLA[regla] ?? ""}`}
           >
-            {ETIQUETA_REGLA[regla] ?? regla}
+            {esMisionManual ? "★ Tu elección" : ETIQUETA_REGLA[regla] ?? regla}
           </span>
 
           {/* El motivo: la explicación de POR QUÉ. */}
@@ -296,7 +302,58 @@ export function PlanRecuperacion({
   aviso = null,
   onCambio,
 }: PlanRecuperacionProps) {
-  const grupos = agruparDescartables(propuesta?.resultado.descartables ?? []);
+  const [misionManualId, setMisionManualId] = useState<string | null>(null);
+  const [misionBorradorId, setMisionBorradorId] = useState("");
+  const [cargandoMision, setCargandoMision] = useState(true);
+  const [guardandoMision, setGuardandoMision] = useState(false);
+  const [errorMision, setErrorMision] = useState<string | null>(null);
+
+  useEffect(() => {
+    let vigente = true;
+    fetchMisionRecuperacion(localYMD(new Date()))
+      .then((id) => {
+        if (!vigente) return;
+        setMisionManualId(id);
+        setMisionBorradorId(id ?? "");
+      })
+      .catch((e) => {
+        if (vigente) setErrorMision(e instanceof Error ? e.message : "No se pudo leer tu elección.");
+      })
+      .finally(() => {
+        if (vigente) setCargandoMision(false);
+      });
+    return () => { vigente = false; };
+  }, []);
+
+  const opcionesMision = useMemo(() => {
+    if (!propuesta) return [];
+    const porId = new Map<string, string>();
+    for (const s of propuesta.resultado.plan) porId.set(s.tarea.id, s.tarea.titulo);
+    if (propuesta.resultado.bienestar) {
+      const s = propuesta.resultado.bienestar;
+      porId.set(s.tarea.id, s.tarea.titulo);
+    }
+    for (const d of propuesta.resultado.descartables) porId.set(d.tarea.id, d.tarea.titulo);
+    return [...porId.entries()].sort((a, b) => a[1].localeCompare(b[1], "es"));
+  }, [propuesta]);
+
+  async function guardarEleccionManual() {
+    if (guardandoMision) return;
+    setGuardandoMision(true);
+    setErrorMision(null);
+    try {
+      const id = misionBorradorId || null;
+      await guardarMisionRecuperacion(localYMD(new Date()), id);
+      setMisionManualId(id);
+    } catch (e) {
+      setErrorMision(e instanceof Error ? e.message : "No se pudo guardar tu elección.");
+    } finally {
+      setGuardandoMision(false);
+    }
+  }
+
+  const propuestaVisible = propuesta ? aplicarMisionManual(propuesta, misionManualId) : null;
+  const grupos = agruparDescartables(propuestaVisible?.resultado.descartables ?? []);
 
   if (cargando) {
     return (
@@ -319,9 +376,10 @@ export function PlanRecuperacion({
     );
   }
 
-  if (!propuesta) return null;
+  if (!propuestaVisible) return null;
 
-  const { resultado, nivel, resumen, origenCapacidad } = propuesta;
+  const { resultado, nivel, resumen, origenCapacidad } = propuestaVisible;
+  const misionAplicada = !!misionManualId && resultado.principal?.tarea.id === misionManualId;
 
   return (
     <section className="rounded-2xl border-2 border-sky-500/40 bg-gradient-to-br from-sky-500/5 to-cyan-500/5 p-5 sm:p-6">
@@ -345,6 +403,42 @@ export function PlanRecuperacion({
           {origenCapacidad === "estimado" &&
             " La carga está estimada a partir de tu estado emocional de hoy."}
         </p>
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
+          <label htmlFor="mision-critica-hoy" className="block text-sm font-semibold">
+            ¿Qué necesitas sacar adelante hoy?
+          </label>
+          <p className="mt-1 text-xs text-muted-foreground">
+            La propuesta de FOODAY es una sugerencia. Puedes elegir cualquier tarea activa y tu decisión prevalecerá hoy.
+          </p>
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <select
+              id="mision-critica-hoy"
+              value={misionBorradorId}
+              onChange={(e) => setMisionBorradorId(e.target.value)}
+              disabled={cargandoMision || guardandoMision}
+              className="h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="">Automático de FOODAY</option>
+              {opcionesMision.map(([id, titulo]) => (
+                <option key={id} value={id}>{titulo}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => void guardarEleccionManual()}
+              disabled={cargandoMision || guardandoMision || misionBorradorId === (misionManualId ?? "")}
+              className="h-10 shrink-0 rounded-md border border-emerald-600/40 bg-emerald-600/10 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-600/20 disabled:opacity-50 dark:text-emerald-300"
+            >
+              {guardandoMision ? "Guardando…" : "Aplicar mi elección"}
+            </button>
+          </div>
+          {misionAplicada && (
+            <p className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+              Tu elección está guiando la tarea principal de hoy.
+            </p>
+          )}
+          {errorMision && <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">{errorMision}</p>}
+        </div>
         {aviso && (
           <p className="mt-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
             ⚠️ {aviso}
@@ -399,6 +493,7 @@ export function PlanRecuperacion({
               sel={resultado.principal}
               color="border-l-red-500"
               icono="🔴"
+              esMisionManual={misionAplicada}
               onAccion={() => onCambio?.()}
             />
           </ul>
