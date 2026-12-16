@@ -32,7 +32,7 @@ import { generarPlanSimple } from "@/lib/planSimple";
 import { contextoEjecucionVacio, secuenciaEjecucion, type ContextoEjecucion } from "@/lib/orden";
 import type { EstadoEmocional } from "@/lib/plan";
 import { getCurrentISOWeek, BLOQUE_HORARIO, localYMD } from "@/lib/semana";
-import { calcularPropuestaShadow, type PropuestaShadow } from "@/lib/recuperacion/shadow";
+import { calcularPropuestaShadow, construirResumen, type PropuestaShadow } from "@/lib/recuperacion/shadow";
 import { PlanRecuperacion } from "@/components/PlanRecuperacion";
 import { usePropuestaRecuperacion } from "@/lib/recuperacion/usePropuestaRecuperacion";
 import SelectorTareaPlan from "@/components/SelectorTareaPlan";
@@ -131,6 +131,9 @@ type BloqueLocal = PlanGeneradoSimple["tu_dia_optimizado"]["bloques"][number] & 
 export default function PlanDiarioPage() {
   const config = useConfig();
   const {
+    propuesta: propuestaFiltrada,
+    cargando: propCargando,
+    error: propError,
     aviso: propAviso,
     recargar: propRecargar,
   } = usePropuestaRecuperacion(true);
@@ -255,7 +258,7 @@ export default function PlanDiarioPage() {
   const calcularShadow = useCallback(() => {
     try {
       setShadowError(null);
-      const propuesta = calcularPropuestaShadow({
+      const calculada = calcularPropuestaShadow({
         tareas: [...tareasEnProgresoQ.data, ...tareasQ.data],
         metas: metasQ.data,
         pagos: pagosQ.data,
@@ -264,12 +267,40 @@ export default function PlanDiarioPage() {
         priorizarEstado: true,
         hoy: HOY(),
       });
-      setShadow(propuesta);
+
+      // Conserva los bloqueos y aplazamientos del usuario: el hook filtrado
+      // aporta solo los IDs permitidos; la capacidad y el orden salen del check-in actual.
+      if (propuestaFiltrada) {
+        const idsPermitidos = new Set([
+          ...propuestaFiltrada.resultado.plan.map((s) => s.tarea.id),
+          ...(propuestaFiltrada.resultado.bienestar ? [propuestaFiltrada.resultado.bienestar.tarea.id] : []),
+          ...propuestaFiltrada.resultado.descartables.map((d) => d.tarea.id),
+        ]);
+        const permitir = (s: { tarea: { id: string } } | null) =>
+          !!s && idsPermitidos.has(s.tarea.id);
+        const r = calculada.resultado;
+        const resultado = {
+          ...r,
+          principal: permitir(r.principal) ? r.principal : null,
+          secundarias: r.secundarias.filter((s) => permitir(s)),
+          mantenimiento: permitir(r.mantenimiento) ? r.mantenimiento : null,
+          bienestar: permitir(r.bienestar) ? r.bienestar : null,
+          descartables: r.descartables.filter((d) => idsPermitidos.has(d.tarea.id)),
+          plan: r.plan.filter((s) => idsPermitidos.has(s.tarea.id)),
+        };
+        setShadow({
+          ...calculada,
+          resultado,
+          resumen: construirResumen(resultado, calculada.nivel),
+        });
+      } else {
+        setShadow(calculada);
+      }
     } catch (e) {
       console.error("[plan-diario] shadow falló:", e);
       setShadowError(e instanceof Error ? e.message : String(e));
     }
-  }, [tareasQ.data, tareasEnProgresoQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado]);
+  }, [tareasQ.data, tareasEnProgresoQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado, propuestaFiltrada]);
 
   // Recalcular siempre que cambien las tareas, pagos o cualquiera de las cinco dimensiones.
   useEffect(() => {
@@ -873,8 +904,8 @@ export default function PlanDiarioPage() {
           </p>
           <PlanRecuperacion
             propuesta={shadow}
-            cargando={tareasQ.loading || tareasEnProgresoQ.loading || metasQ.loading || pagosQ.loading}
-            error={shadowError}
+            cargando={tareasQ.loading || tareasEnProgresoQ.loading || metasQ.loading || pagosQ.loading || propCargando}
+            error={shadowError ?? propError}
             aviso={propAviso}
             onCambio={() => {
               void propRecargar();
