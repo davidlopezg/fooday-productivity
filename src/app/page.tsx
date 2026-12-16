@@ -194,6 +194,19 @@ export default function HoyPage() {
         </div>
       </header>
 
+      {/* La misión ejecutable aparece antes que los paneles secundarios. */}
+      <PlanRecuperacion
+        propuesta={propuesta}
+        cargando={propCargando}
+        error={propError}
+        aviso={propAviso}
+        onCambio={() => {
+          void propRecargar();
+          void reload();
+        }}
+      />
+
+
       {/* Widget de pagos: lunes o próximos */}
       <PagosWidget />
 
@@ -346,16 +359,6 @@ export default function HoyPage() {
 
       {/* ── Modo Recuperación: lo que el sistema propone hoy, con su porque,
               su primer paso y su pomodoro. Es la home. ── */}
-      <PlanRecuperacion
-        propuesta={propuesta}
-        cargando={propCargando}
-        error={propError}
-        aviso={propAviso}
-        onCambio={() => {
-          void propRecargar();
-          void reload();
-        }}
-      />
 
       {/* Tareas con fecha — ordenadas por deadline ascendente.
           Lo más urgente arriba (vencidas primero, luego HOY, luego futuras). */}
