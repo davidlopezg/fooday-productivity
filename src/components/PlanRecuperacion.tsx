@@ -380,6 +380,9 @@ export function PlanRecuperacion({
 
   const { resultado, nivel, resumen, origenCapacidad } = propuestaVisible;
   const misionAplicada = !!misionManualId && resultado.principal?.tarea.id === misionManualId;
+  const otrosFrentesCriticos = resultado.descartables.filter((d) =>
+    ["riesgo_financiero", "compromiso_inamovible", "riesgo_operativo"].includes(d.regla),
+  );
 
   return (
     <section className="rounded-2xl border-2 border-sky-500/40 bg-gradient-to-br from-sky-500/5 to-cyan-500/5 p-5 sm:p-6">
@@ -524,6 +527,12 @@ export function PlanRecuperacion({
             ))}
           </ul>
         </div>
+      )}
+
+      {otrosFrentesCriticos.length > 0 && (
+        <p className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+          FOODAY detecta {otrosFrentesCriticos.length} otro{otrosFrentesCriticos.length === 1 ? "" : "s"} frente{otrosFrentesCriticos.length === 1 ? "" : "s"} crítico{otrosFrentesCriticos.length === 1 ? "" : "s"}. Los mantiene en reserva para no convertir el día en dos prioridades críticas. Puedes elegir otro como misión principal si decides que debe desplazar al propuesto.
+        </p>
       )}
 
       {/* ── Mantenimiento ── */}
