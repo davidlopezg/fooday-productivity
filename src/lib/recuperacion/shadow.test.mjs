@@ -157,6 +157,22 @@ test("el semáforo del plan manda sobre todo lo demás", () => {
   eq(derivarCapacidad({ semaforo: "verde" }).nivel, "alta");
 });
 
+test("el check-in actual puede prevalecer sobre un semáforo antiguo", () => {
+  eq(
+    derivarCapacidad({
+      semaforo: "rojo",
+      estado: {
+        despertar: "Con energía",
+        mente: "Relativamente clara",
+        cuerpo: "Liviano",
+        rueda: "No, estoy presente",
+      },
+      priorizarEstado: true,
+    }).nivel,
+    "alta",
+  );
+});
+
 test("sin plan, 'Agotado' → carga mínima (estimado)", () => {
   eq(derivarCapacidad({ semaforo: null, estado: { despertar: "Agotado" } }), {
     capacidad: "rojo",
