@@ -6,8 +6,7 @@
 
 import { useEffect, useState } from "react";
 import { usePomodoro } from "@/lib/pomodoroStore";
-import { marcarTareaSubtareaHecha } from "@/lib/mutations";
-import { crearComentario } from "@/lib/mutations";
+import { crearComentario, marcarTareaSubtareaHecha } from "@/lib/mutations";
 import { fetchTareaById } from "@/lib/queries";
 import { EditarModal } from "@/components/TareaModal";
 import {
