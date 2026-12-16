@@ -289,7 +289,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     // descripción), paramos el reloj aquí y dejamos que el PostFocusDialog
     // pregunte al usuario qué hacer (marcar hecha, añadir más, más tiempo).
     // El descanso NO arranca hasta que el usuario decida.
-    if (eraFocus && objetivo && objetivo.tarea_id !== "libre") {
+    if (eraFocus && objetivo?.tarea_id && objetivo.tarea_id !== "libre") {
       setFase("focus");
       setEndAt(Date.now() + durSeg * 1000); // pausado: endAt en el futuro con el restante
       setCorriendo(false);
