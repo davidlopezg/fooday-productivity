@@ -66,11 +66,11 @@ Estados:
 | Ritual semanal (5 pasos) | `WizardRitual`, PasoProyectos/Metas/WigMetas/Krs/Tareas, draft v3 | Semana | Riesgo alto | Mantener borrador recuperable, navegación, temporizadores, decisiones, cobertura, IA, cierre e informe. |
 | Historial/informe ritual | rutas historial/informe, `ritual/informe.ts` | Revisión | Conservar | Mantener históricos y documento imprimible/descargable. |
 | Áreas y proyectos | /areas, /proyectos; CRUD, conteos, asociaciones, edición modal, archivado en cascada, exportación ProyectoReport/PDF, orden de metas hijas y vínculos a tareas | Dirección → inventarios completos | Pendiente de verificar paridad | Conservar el inventario de activos y archivados, alta/edición, tareas filtradas, progreso separado de metas y tareas, orden de ejecución, PDF, archivado/eliminación con sus efectos explicados y metas huérfanas. No sustituir por tarjetas de resumen. |
-| Metas, KRs, WIGs, fases y planes | `/metas/**`, `/krs`, `plan.ts`, modales y editores | Dirección | Conservar | Mantener generación IA, preview, aplicación, auditoría, orden, fases, periodos y estados. |
+| Metas, KRs, WIGs, fases y planes | `/metas`, `/metas/nueva`, `/metas/detalle`, `/krs`, `/metas/plan`, `/metas/agente`, `/metas/auditoria`; formularios, filtros, edición, generadores IA, KRs y tareas por periodo | Dirección → inventarios y detalle completos | Pendiente de verificar paridad | Conservar alta manual/IA, revisión y aplicación de planes, edición, KRs de uno o varios periodos, ordenación, alta/asignación de tareas por KR, WIG, auditoría y agentes. |
 | Escenarios | `/escenarios`, `escenarios/*` | Dirección | Pendiente de especificar | Mantener hipótesis, análisis, comparaciones y persistencia. |
 | Estatus diario / hábitos | `EstatusForm`, `/estatus/**`, `estatusRevision`, `estatus.ts` | Revisión | Conservar | Una entrada por día, editar/ver/eliminar, comidas, score, rachas, auditoría, cierre y patrones. |
 | Dashboard emocional / días malos | queries emocionales, `diasMalos.ts`, páginas dedicadas | Revisión | Pendiente de especificar | Definir indicadores, filtros, acciones de recuperación y acceso a históricos. |
-| Pagos puntuales y recurrentes | `PagosLista`, formularios, manager, `pagos/*` | Más → Finanzas + contexto Hoy | Riesgo alto | Mantener CRUD, filtros, programación, generación recurrente y vencimientos. |
+| Pagos puntuales y recurrentes | `/pagos`, `PagosLista`, `PagoFormModal`, `RecurrentesManager`; tabs Este lunes/Pendientes/Histórico, búsqueda, formulario y generación recurrente | Más → Finanzas | Riesgo alto | Mantener alta/edición, todos los campos, PDF de factura, estados, programación, reglas, generar mes, sugerencia IA y navegación entre vistas. |
 | Pagos parciales y movimientos | modal parcial, RPC `registrar_pago`, tabla movimientos | Más → Finanzas | Riesgo alto | Probar saldo restante, historial, importes/fechas y atomicidad. |
 | Anular/deshacer pagos | `anularPago`, `desanularPago`, RPC `deshacer_anulacion` | Más → Finanzas | Riesgo alto | Mantener reversibilidad y auditoría; no sustituir por borrado. |
 | Facturas/adjuntos y extracción PDF | `SubirFactura`, `parser-pdf.ts`, storage/pagos.adjuntos | Más → Finanzas | Riesgo alto | Mantener carga, extracción, revisión humana, adjuntos y políticas de storage. |
@@ -113,6 +113,28 @@ La revisión de src/app/proyectos/page.tsx confirma que la vista actual contiene
 **Matiz que requiere prueba:** en el código inspeccionado, archivar ejecuta archivarProyectoEnCascada(p.id, true), mientras que desarchivar llama a archivarProyecto(p.id, false) únicamente sobre el proyecto. Por tanto, no se debe describir la operación como una reversión completa de la cascada hasta comprobar el comportamiento de metas y tareas archivadas. Es un criterio de aceptación explícito.
 
 El prototipo v1 solo enseña una jerarquía resumida; no representa este inventario ni sus herramientas. Esa omisión es una limitación del prototipo, no una decisión de producto ni una autorización para retirar funciones.
+
+### 4.1.2 Metas: alta, planificación y detalle no son una sola pantalla
+
+La inspección de `/metas`, `/metas/nueva` y `/metas/detalle` confirma tres recorridos distintos que deben conservarse:
+
+- **Inventario `/metas`:** filtros por ámbito (personal/profesional/archivadas), búsqueda por título/código/descripción/tags/KRs/proyecto, filtro por proyecto, tags, panel de WIGs, sugerencia IA de tres WIGs, acceso a Agente, Auditoría, Inbox, Plan trimestral y alta.
+- **Alta `/metas/nueva`:** título y descripción; estado y prioridad; área y ámbito; fecha de inicio y fecha objetivo con opción de fecha crítica bloqueada; tags; proyecto, contexto y situación actual. Permite guardar manualmente o generar con IA una propuesta de KRs/tareas; la aplicación del plan revisado crea la meta y materializa sus resultados/tareas.
+- **Detalle `/metas/detalle?id=…`:** edición de meta; progreso; generación/ampliación de plan con IA; KRs por uno o varios periodos; ordenación de KRs y tareas; creación de tareas dentro del KR; asignación de tareas existentes; generación IA de tareas para un KR; edición y seguimiento de tareas; archivo e histórico asociado.
+
+El rediseño debe conservar estos tres niveles y sus enlaces entre sí. Un resumen de metas sin altas, formularios, editor de KRs, tareas e IA no alcanza paridad.
+
+### 4.1.3 Pagos: alta y operaciones financieras
+
+La ruta `/pagos` monta `PagosLista`, que contiene tres vistas («Este lunes», «Pendientes», «Histórico»), búsqueda, cuadro de mando de deuda viva/liquidada, botón Nuevo pago, gestor de reglas recurrentes y sugerencia IA de programación. El alta usa `PagoFormModal` y `SubirFactura`:
+
+- El formulario incluye proveedor, concepto, categoría, importe, fecha de emisión, vencimiento, método, prioridad, programación y notas.
+- El PDF puede analizarse para detectar proveedor/concepto/importe/fechas; el usuario revisa el resultado y pulsa «Aplicar al formulario».
+- Las tarjetas admiten pago completo, pago parcial, desprogramar/reprogramar, editar, anular, desanular y eliminar, según estado. El pago parcial conserva los movimientos anteriores.
+- `RecurrentesManager` permite crear/editar reglas, generar pagos del mes y controlar vigencia.
+- La sugerencia IA propone fechas para pagos activos y permite aplicar una a una o varias seleccionadas.
+
+No se puede declarar paridad si solo aparece un enlace «Pagos» o una cifra de deuda. Hay que preservar el módulo y las operaciones transaccionales que lo sustentan.
 
 ### 4.2 Escrituras atómicas y funciones PostgreSQL
 
@@ -163,6 +185,9 @@ Orden sugerido; no crear tickets duplicados si ya existe uno equivalente.
 ## 7. Puerta de migración por dominio
 
 Una capacidad solo puede declararse **paridad verificada** cuando:
+- Se ha inventariado cada acción visible, no solo cada ruta.
+- Están documentados los puntos de entrada: dónde se inicia la acción desde la navegación, lista, detalle, tarjeta o menú contextual.
+- Se ha probado el recorrido completo (alta/edición/aplicación/confirmación/errores/historial cuando aplique).
 1. Se conoce su pantalla, componente y handler actual.
 2. Se conocen query/mutation, tabla, RPC, storage y políticas que usa.
 3. Se documentan precondiciones, resultado, errores y efectos secundarios.
