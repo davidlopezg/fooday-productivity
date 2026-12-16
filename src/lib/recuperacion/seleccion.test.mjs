@@ -656,6 +656,27 @@ test("seleccionarPlan: mantenimiento cuenta dentro del máximo diario", () => {
   eq(r.plan.length, 3);
 });
 
+test("seleccionarPlan: no propone dos frentes críticos el mismo día", () => {
+  const m = meta({});
+  const r = seleccionarPlan({
+    tareas: [
+      tarea({ titulo: "Crítica A", meta_id: m.id, fecha_fin: HOY }),
+      tarea({ titulo: "Crítica B", meta_id: m.id, fecha_fin: HOY }),
+      tarea({ titulo: "Avance secundario", meta_id: m.id }),
+    ],
+    metas: mapaMetas([m]),
+    pagos: [],
+    capacidad: "verde",
+    hoy: HOY,
+  });
+  eq(r.principal?.tarea.titulo, "Crítica A");
+  eq(r.secundarias.map((s) => s.tarea.titulo), ["Avance secundario"]);
+  ok(
+    r.descartables.some((d) => d.tarea.titulo === "Crítica B" && d.motivo.includes("Otro frente crítico")),
+    "el segundo frente crítico debe quedar visible en reserva",
+  );
+});
+
 test("seleccionarPlan: capacidad amarilla → 1 principal + 1 secundaria", () => {
   const m = meta({});
   const tareas = [tarea({ meta_id: m.id })];
