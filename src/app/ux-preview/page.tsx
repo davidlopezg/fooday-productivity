@@ -106,7 +106,7 @@ export default function UXPreviewPage() {
   }).format(new Date());
 
   return (
-    <div className="-mx-4 -my-6 min-h-screen bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-slate-50 md:-mx-8 md:-my-10">
+    <div className="min-h-screen w-full bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-slate-50">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 py-3 md:px-8">
           <div className="flex items-center gap-3">
