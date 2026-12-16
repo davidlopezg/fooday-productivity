@@ -132,9 +132,6 @@ type BloqueLocal = PlanGeneradoSimple["tu_dia_optimizado"]["bloques"][number] & 
 export default function PlanDiarioPage() {
   const config = useConfig();
   const {
-    propuesta,
-    cargando: propCargando,
-    error: propError,
     aviso: propAviso,
     recargar: propRecargar,
   } = usePropuestaRecuperacion(true);
@@ -879,9 +876,9 @@ export default function PlanDiarioPage() {
             Tú decides qué tareas aceptar.
           </p>
           <PlanRecuperacion
-            propuesta={propuesta}
-            cargando={propCargando}
-            error={propError}
+            propuesta={shadow}
+            cargando={tareasQ.loading || metasQ.loading || pagosQ.loading}
+            error={shadowError}
             aviso={propAviso}
             onCambio={() => {
               void propRecargar();
