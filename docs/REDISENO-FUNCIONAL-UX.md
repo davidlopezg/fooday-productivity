@@ -3,7 +3,7 @@
 > **Estado:** propuesta de producto y UX. No es una especificación de implementación aprobada ni autoriza cambios en producción.  
 > **Fecha:** 16 de diciembre de 2026  
 > **Base revisada:** \`main\` · \`ead810a77956f80c404919b563a5776176ce1037\`  
-> **Prototipo navegable:** [Abrir vista interactiva](https://rawcdn.githack.com/davidlopezg/fooday-productivity/726579aad5924b840c9748ebcba88817332fa710/prototypes/ux-v1/index.html) (vista estática con datos ficticios; el servicio externo puede mostrar una confirmación inicial).  
+> **Prototipo navegable:** [Abrir vista interactiva](https://rawcdn.githack.com/davidlopezg/fooday-productivity/790f7f25aadb467db5677ab9a69a129284b94052/prototypes/ux-v1/index.html) (vista estática con datos ficticios; el servicio externo puede mostrar una confirmación inicial).  
 > **Código fuente:** [prototypes/ux-v1/index.html](../prototypes/ux-v1/index.html)
 
 ## 1. Objetivo
