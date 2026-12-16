@@ -128,8 +128,32 @@ function TarjetaTarea({
   const [motivo, setMotivo] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [iniciando, setIniciando] = useState(false);
+  const [errorInicio, setErrorInicio] = useState<string | null>(null);
+  const { iniciar } = usePomodoro();
 
   const regla = sel.motivo.regla;
+
+  async function empezarDiezMinutos() {
+    if (iniciando) return;
+    setIniciando(true);
+    setErrorInicio(null);
+    try {
+      await iniciarTarea(sel.tarea.id);
+      iniciar({
+        tarea_id: sel.tarea.id,
+        tarea_titulo: sel.tarea.titulo,
+        subtarea_id: null,
+        subtarea_descripcion: null,
+        duracionSeg: 10 * 60,
+      });
+      onAccion("aceptada");
+    } catch (e) {
+      setErrorInicio(e instanceof Error ? e.message : "No se pudo iniciar la tarea.");
+    } finally {
+      setIniciando(false);
+    }
+  }
 
   async function enviar(accion: "pospuesta" | "bloqueada" | "no_prioritaria") {
     setEnviando(true);
@@ -181,14 +205,12 @@ function TarjetaTarea({
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => {
-                void iniciarTarea(sel.tarea.id);
-                onAccion("aceptada");
-              }}
-              title={`Empezar: ${sel.tarea.titulo}`}
-              className="shrink-0 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+              onClick={() => void empezarDiezMinutos()}
+              disabled={iniciando}
+              title={`Empezar con diez minutos: ${sel.tarea.titulo}`}
+              className="shrink-0 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-50 dark:text-emerald-300"
             >
-              ▶ Empezar
+              {iniciando ? "Iniciando…" : "▶ Empezar · 10 min"}
             </button>
             <BotonPomodoro tarea={sel} />
             <button
@@ -199,6 +221,12 @@ function TarjetaTarea({
               {abierto ? "Cancelar" : "Hoy no"}
             </button>
           </div>
+
+          {errorInicio && (
+            <p className="mt-2 text-[11px] text-red-600 dark:text-red-400" role="alert">
+              {errorInicio}
+            </p>
+          )}
 
           {/* Panel de feedback (Fase 6). */}
           {abierto && (
