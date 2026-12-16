@@ -230,7 +230,6 @@ export default function PlanDiarioPage() {
   // Sólo LEE y PROPONE. No escribe nada en la BD: ni estados, ni fechas,
   // ni descartes. La propuesta se recalcula en cada render a partir de los
   // datos actuales, así que si cambias una tarea, la ves al instante.
-  const [shadowActivo] = useState(true);
   const [shadow, setShadow] = useState<PropuestaShadow | null>(null);
   const [shadowError, setShadowError] = useState<string | null>(null);
 
@@ -274,12 +273,10 @@ export default function PlanDiarioPage() {
     }
   }, [tareasQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado]);
 
-  // Recalcular cuando cambian los datos o el estado emocional (sólo si el
-  // shadow está abierto: si no, no gastamos CPU en calcularlo).
+  // Recalcular siempre que cambien las tareas, pagos o cualquiera de las cinco dimensiones.
   useEffect(() => {
-    if (!shadowActivo) return;
     calcularShadow();
-  }, [shadowActivo, calcularShadow]);
+  }, [calcularShadow]);
 
   // ── Notas del día ──
   const [notasEstado, setNotasEstado] = useState<
