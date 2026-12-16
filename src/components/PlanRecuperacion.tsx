@@ -403,6 +403,12 @@ export function PlanRecuperacion({
           {origenCapacidad === "estimado" &&
             " La carga está estimada a partir de tu estado emocional de hoy."}
         </p>
+        <p className="mt-2 rounded-lg border border-orange-500/25 bg-orange-500/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">Una sola tarea crítica al día:</strong>
+          concéntrate en ella durante la mañana. Por la tarde, deja las tareas
+          secundarias, rutinarias o de menor exigencia. No abras un segundo frente
+          crítico salvo una urgencia real que obligue a revisar la prioridad contigo.
+        </p>
         <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
           <label htmlFor="mision-critica-hoy" className="block text-sm font-semibold">
             ¿Qué necesitas sacar adelante hoy?
@@ -487,7 +493,7 @@ export function PlanRecuperacion({
       {/* ── La tarea principal ── */}
       {resultado.principal && (
         <div className="mb-3">
-          <h3 className="mb-1.5 text-sm font-semibold">🔴 Tarea principal</h3>
+          <h3 className="mb-1.5 text-sm font-semibold">🔴 Única tarea crítica del día</h3>
           <ul className="space-y-2">
             <TarjetaTarea
               sel={resultado.principal}
