@@ -109,6 +109,14 @@
     .footnote { margin-top:16px;padding:12px 14px;border:1px dashed #d7dce7;border-radius:12px;color:var(--muted);font-size:10px;line-height:1.5 }
     .toast { position:fixed;right:22px;bottom:22px;z-index:20;display:none;background:#202b48;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);font-size:12px;max-width:320px }
     .toast.show { display:block }
+    .demo-form { display:grid;gap:12px }
+    .demo-form-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px }
+    .demo-field { display:grid;gap:5px;min-width:0;color:var(--muted);font-size:11px;font-weight:700 }
+    .demo-field.full { grid-column:1/-1 }
+    .demo-field input,.demo-field select,.demo-field textarea { width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink);font-size:12px;font-weight:400 }
+    .demo-check { display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted) }
+    .demo-details { border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--muted);font-size:11px }
+    .demo-details summary { cursor:pointer;font-weight:700 }
     .mobile-nav { display:none }
     .more-menu { display:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px;position:absolute;right:25px;top:66px;z-index:10;box-shadow:var(--shadow);min-width:180px }
     .more-menu.show { display:grid;gap:4px }
@@ -138,6 +146,8 @@
       .quick { flex-wrap:wrap }
       .quick input { flex-basis:100% }
       .day { padding:12px }
+      .demo-form-grid { grid-template-columns:1fr }
+      .demo-field.full { grid-column:auto }
     }
   </style>
 </head>
@@ -153,7 +163,8 @@
         <button class="nav-btn" data-view="week"><span class="nav-icon">▦</span>Semana</button>
         <button class="nav-btn" data-view="review"><span class="nav-icon">⌁</span>Revisión</button>
         <div class="nav-label" style="margin-top:12px">Más</div>
-        <button class="nav-btn" data-toast="En la aplicación real: Pagos, Agentes, Metodología y Configuración."><span class="nav-icon">···</span>Herramientas avanzadas</button>
+        <button class="nav-btn" data-view="payments"><span class="nav-icon">€</span>Pagos</button>
+        <button class="nav-btn" data-toast="En la aplicación real: Agentes, Metodología, Matriz y Configuración."><span class="nav-icon">···</span>Otras herramientas</button>
       </nav>
       <div class="aside-bottom">Prototipo de experiencia · v1<br>Datos ilustrativos, no conectados.</div>
     </aside>
@@ -164,7 +175,7 @@
           <div class="row gap8">
             <button class="btn smallbtn" data-toast="El asistente contextual aparecería aquí en el producto.">✦ Asistente</button>
             <span class="demo">● PROTOTIPO · DATOS FICTICIOS</span>
-            <button class="btn smallbtn" data-toast="Menú Más: pagos, agentes, metodología y configuración.">Más</button>
+            <button class="btn smallbtn" data-view="payments">Más · Pagos</button>
           </div>
         </div>
 
@@ -256,6 +267,7 @@
           <div class="tabs" role="tablist" aria-label="Vistas de Dirección">
             <button class="tab active" data-direction-tab="overview">Resumen</button>
             <button class="tab" data-direction-tab="projects">Todos los proyectos</button>
+            <button class="tab" data-direction-tab="goals">Metas / OKR</button>
           </div>
 
           <div id="direction-overview" class="direction-panel">
@@ -350,7 +362,103 @@
             </article>
             <div class="footnote">La aplicación real mantiene los flujos y sus confirmaciones. Aquí las acciones solo ilustran los destinos; las cifras y nombres son ficticios. La reversión del archivado en cascada debe verificarse.</div>
           </div>
+          <div id="direction-goals" class="direction-panel" style="display:none">
+            <div class="section-head">
+              <div><h2>Metas / OKR</h2><p class="sub">Inventario, planificación y seguimiento de resultados.</p></div>
+              <button class="btn primary" id="toggle-meta-form">＋ Nueva meta</button>
+            </div>
+            <div class="row" style="flex-wrap:wrap;margin-bottom:14px">
+              <button class="btn smallbtn" data-toast="En la aplicación se abriría el Agente de metas: propone meta, KRs y tareas para revisar.">✦ Agente de metas</button>
+              <button class="btn smallbtn" data-toast="En la aplicación se abriría la auditoría de campos y contexto de cada meta.">Auditoría</button>
+              <button class="btn smallbtn" data-toast="En la aplicación se abriría el plan trimestral y sus periodos.">Plan trimestral</button>
+              <button class="btn smallbtn" data-toast="En la aplicación se abriría el panel de WIG y sugerencias IA.">Sugerir WIGs</button>
+            </div>
+            <div id="meta-create-form" class="card" style="display:none;margin-bottom:15px">
+              <div class="section-head"><div><h3>Nueva meta</h3><p class="tiny muted">Formulario ilustrativo basado en la pantalla actual de alta.</p></div><button type="button" class="btn smallbtn" id="close-meta-form">Cerrar</button></div>
+              <form id="meta-demo-form" class="demo-form">
+                <label class="demo-field full">Título *<input id="meta-title" required placeholder="Qué quieres conseguir"></label>
+                <label class="demo-field full">Descripción<textarea id="meta-description" rows="2" placeholder="Describe el resultado que buscas"></textarea></label>
+                <div class="demo-form-grid">
+                  <label class="demo-field">Estado<select id="meta-state"><option>Sin empezar</option><option>En progreso</option><option>Bloqueada</option><option>Completada</option></select></label>
+                  <label class="demo-field">Prioridad<select id="meta-priority"><option>Media</option><option>Crítica</option><option>Alta</option><option>Baja</option></select></label>
+                  <label class="demo-field">Área<select id="meta-area"><option value="">Sin área</option><option>Profesional</option><option>Personal</option></select></label>
+                  <label class="demo-field">Ámbito<select id="meta-scope"><option value="">Sin clasificar</option><option>Profesional</option><option>Personal</option></select></label>
+                  <label class="demo-field">Proyecto<select id="meta-project"><option value="">Sin proyecto</option><option>Mejora operativa</option><option>FOODAY Productivity</option></select></label>
+                  <label class="demo-field">Tags<input id="meta-tags" placeholder="ventas, producto, trimestre"></label>
+                  <label class="demo-field">Fecha de inicio<input id="meta-start" type="date" value="2026-12-16"></label>
+                  <label class="demo-field">Fecha objetivo<input id="meta-deadline" type="date"></label>
+                </div>
+                <label class="demo-check"><input id="meta-fixed" type="checkbox"> Fecha crítica: el planificador no podrá superarla.</label>
+                <details class="demo-details"><summary>Clasificación y contexto (ayuda al agente)</summary><div class="demo-form-grid" style="margin-top:10px">
+                  <label class="demo-field">Contexto<textarea id="meta-context" rows="2"></textarea></label>
+                  <label class="demo-field">Situación actual<textarea id="meta-situation" rows="2"></textarea></label>
+                </div></details>
+                <div class="row" style="flex-wrap:wrap;margin-top:12px">
+                  <button type="submit" class="btn primary">Crear meta sin plan IA</button>
+                  <button type="button" class="btn" id="meta-generate-plan">✦ Generar propuesta de KRs y tareas</button>
+                </div>
+              </form>
+              <div id="meta-plan-preview" class="card soft" style="display:none;margin-top:14px">
+                <h3>Propuesta de plan · revisión antes de aplicar</h3>
+                <div class="task"><span class="pill violet">KR 1</span><div><div class="task-title">Definir el resultado medible</div><div class="task-meta">Diciembre 2026 · 2 tareas sugeridas</div></div></div>
+                <div class="task"><span class="pill violet">KR 2</span><div><div class="task-title">Validar la primera mejora</div><div class="task-meta">Enero 2027 · 3 tareas sugeridas</div></div></div>
+                <p class="tiny muted" style="margin-top:10px">Ejemplo ficticio: en la aplicación real puedes revisar y ajustar los KRs/tareas antes de aplicar la propuesta.</p>
+                <div class="row" style="margin-top:10px"><button type="button" class="btn primary" id="meta-apply-plan">Aplicar plan de demostración</button><button type="button" class="btn" id="meta-edit-plan">Volver a editar</button></div>
+              </div>
+            </div>
+            <div class="stats" style="margin-bottom:14px"><div class="stat"><strong>3</strong><span>Metas activas</span></div><div class="stat"><strong>2</strong><span>WIG seleccionadas</span></div><div class="stat"><strong>5</strong><span>KRs en curso</span></div></div>
+            <div id="meta-demo-list" class="stack">
+              <article class="card">
+                <div class="row between"><div><h3>Aumentar el margen operativo</h3><p class="tiny muted" style="margin-top:4px">Profesional · Proyecto: Mejora operativa</p></div><span class="pill green">En progreso</span></div>
+                <div class="row between" style="margin-top:12px"><span class="tiny muted">Avance de resultado</span><strong>62%</strong></div><div class="progress"><i style="width:62%"></i></div>
+                <div class="task"><span class="pill violet">KR 1</span><div><div class="task-title">Reducir el coste directo en 3 puntos</div><div class="task-meta">1,5 / 3 puntos · 2 tareas</div></div></div>
+                <div class="task"><span class="pill violet">KR 2</span><div><div class="task-title">Estandarizar los procesos críticos</div><div class="task-meta">Enero 2027 · 3 tareas</div></div></div>
+                <div class="row" style="flex-wrap:wrap;margin-top:10px"><button class="btn smallbtn" data-toast="Abriría el detalle completo de la meta: edición, KRs, tareas, orden, IA e histórico.">Abrir detalle</button><button class="btn smallbtn" data-toast="Añadiría un KR al periodo seleccionado en el detalle de la meta.">＋ Añadir KR</button></div>
+              </article>
+              <article class="card"><div class="row between"><div><h3>Mejorar el sistema FOODAY Productivity</h3><p class="tiny muted" style="margin-top:4px">Profesional · Sin proyecto</p></div><span class="pill">Sin empezar</span></div><p class="small muted" style="margin-top:8px">Las metas sin proyecto también se conservan en el inventario.</p><button class="btn smallbtn" style="margin-top:10px" data-toast="Abriría el detalle de esta meta.">Abrir detalle</button></article>
+            </div>
+            <div class="footnote">La aplicación actual separa inventario, alta y detalle. Esta maqueta enseña el acceso a esos recorridos; no ejecuta escrituras ni llama a la IA real.</div>
+          </div>
           <div class="footnote">La jerarquía es una representación de lectura, no una nueva estructura de base de datos. El resumen no reemplaza los inventarios completos de Dirección.</div>
+        </section>
+
+        <section class="view" id="view-payments">
+          <div class="section-head"><div><h1>Pagos</h1><p class="sub">Tesorería, vencimientos y programación. Módulo financiero completo.</p></div><span class="pill amber">Datos ficticios</span></div>
+          <div class="tabs" role="tablist" aria-label="Vistas de pagos">
+            <button class="tab active" data-payment-tab="monday">Este lunes</button><button class="tab" data-payment-tab="pending">Pendientes</button><button class="tab" data-payment-tab="history">Histórico</button>
+          </div>
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:13px">
+            <div class="row" style="flex-wrap:wrap"><button class="btn smallbtn" data-toast="La aplicación analizaría obligaciones activas y propondría fechas para los próximos lunes.">✦ Sugerir pagos</button><button class="btn smallbtn" data-toast="Abriría el gestor de reglas recurrentes para crear, editar o generar pagos del mes.">↻ Reglas recurrentes</button></div>
+            <button class="btn primary" id="toggle-payment-form">＋ Nuevo pago</button>
+          </div>
+          <div class="stats" style="margin-top:14px;margin-bottom:14px"><div class="stat"><strong>2.840 €</strong><span>Deuda viva</span></div><div class="stat"><strong>8.120 €</strong><span>Deuda liquidada</span></div><div class="stat"><strong>5</strong><span>Obligaciones activas</span></div></div>
+          <div id="payment-create-form" class="card" style="display:none;margin-bottom:14px">
+            <div class="section-head"><div><h2>Nuevo pago</h2><p class="tiny muted">Formulario de ejemplo basado en el actual.</p></div><button type="button" class="btn smallbtn" id="close-payment-form">Cerrar</button></div>
+            <form id="payment-demo-form" class="demo-form">
+              <div class="card soft" style="margin-bottom:8px"><div class="row between"><div><strong class="small">📎 Factura PDF</strong><p class="tiny muted">El flujo real extrae proveedor, concepto, importe y fechas; revisas los datos antes de aplicarlos.</p></div><input id="payment-pdf" type="file" accept="application/pdf" style="max-width:180px;font-size:10px"></div><p id="payment-pdf-status" class="tiny muted" style="margin-top:7px">Solo demostración visual: no se procesa ni adjunta ningún archivo.</p></div>
+              <div class="demo-form-grid">
+                <label class="demo-field">Proveedor *<input id="payment-provider" required placeholder="Endesa, Banco…"></label><label class="demo-field">Concepto *<input id="payment-concept" required placeholder="Factura, cuota…"></label>
+                <label class="demo-field">Categoría<select id="payment-category"><option>Servicios</option><option>Préstamo</option><option>Alquiler</option><option>Impuestos</option><option>Otros</option></select></label><label class="demo-field">Importe total (€) *<input id="payment-amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
+                <label class="demo-field">Fecha emisión<input id="payment-issued" type="date"></label><label class="demo-field">Fecha vencimiento *<input id="payment-due" type="date" required></label>
+                <label class="demo-field">Método<select id="payment-method"><option>Transferencia</option><option>Domiciliación</option><option>Tarjeta</option><option>Efectivo</option></select></label><label class="demo-field">Prioridad<select id="payment-priority"><option>Media</option><option>Alta</option><option>Crítica</option><option>Baja</option></select></label>
+                <label class="demo-field">Programado para<input id="payment-scheduled" type="date"></label><label class="demo-field full">Notas<textarea id="payment-notes" rows="2"></textarea></label>
+              </div>
+              <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="cancel-payment-form">Cancelar</button><button class="btn primary" type="submit">Crear pago de demostración</button></div>
+            </form>
+          </div>
+          <div id="payment-pane-monday" class="payment-pane stack">
+            <article class="card"><div class="row between"><div><h3>Alquiler local</h3><p class="tiny muted">Propietario · vencimiento 20 dic · programado lunes</p></div><strong>950,00 €</strong></div><div class="row" style="flex-wrap:wrap;margin-top:10px"><span class="pill amber">Programado</span><button class="btn smallbtn" data-toast="Registraría el pago completo mediante la operación financiera transaccional.">Marcar pagado</button><button class="btn smallbtn" data-toast="Abriría el registro de pago parcial con importe, método, fecha y movimientos anteriores.">Pago parcial</button><button class="btn smallbtn" data-toast="Abriría las acciones de editar, reprogramar, anular y deshacer.">Más acciones</button></div></article>
+            <article class="card"><div class="row between"><div><h3>Factura electricidad</h3><p class="tiny muted">Endesa · vence 22 dic</p></div><strong>184,32 €</strong></div><div class="row" style="flex-wrap:wrap;margin-top:10px"><span class="pill">Pendiente</span><button class="btn smallbtn" data-toast="Registrar pago completo.">Marcar pagado</button><button class="btn smallbtn" data-toast="Abriría el pago parcial y su historial de movimientos.">Pago parcial</button></div></article>
+          </div>
+          <div id="payment-pane-pending" class="payment-pane stack" style="display:none">
+            <article class="card"><div class="row between"><div><h3>Préstamo bancario</h3><p class="tiny muted">Vencido · revisar programación</p></div><strong>438,28 €</strong></div><div class="row" style="margin-top:10px"><span class="pill amber">Vencido</span><button class="btn smallbtn" data-toast="Editar o reprogramar el pago.">Gestionar</button></div></article>
+            <article class="card"><div class="row between"><div><h3>Proveedor alimentación</h3><p class="tiny muted">Pagado parcialmente · saldo pendiente</p></div><strong>126,50 €</strong></div><div class="row" style="margin-top:10px"><span class="pill amber">Parcial</span><button class="btn smallbtn" data-toast="El detalle mostraría saldo y todos los movimientos del pago.">Ver movimientos</button></div></article>
+          </div>
+          <div id="payment-pane-history" class="payment-pane stack" style="display:none">
+            <article class="card"><div class="row between"><div><h3>Cuota seguro</h3><p class="tiny muted">Pagado · 2 dic 2026</p></div><strong>89,90 €</strong></div><span class="pill green">Pagado</span></article>
+            <article class="card"><div class="row between"><div><h3>Gestoría</h3><p class="tiny muted">Anulado · 28 nov 2026</p></div><strong>120,00 €</strong></div><span class="pill">Anulado</span></article>
+          </div>
+          <div class="footnote">La pantalla real incluye búsqueda, vencimientos, históricos, adjuntos, movimientos, reglas recurrentes y sugerencias IA. Esta demo no ejecuta pagos, no procesa PDF y no modifica datos.</div>
         </section>
 
         <section class="view" id="view-week">
@@ -411,7 +519,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
-    const labels = { today:"HOY", inbox:"BANDEJA", direction:"DIRECCIÓN", week:"SEMANA", review:"REVISIÓN" };
+    const labels = { today:"HOY", inbox:"BANDEJA", direction:"DIRECCIÓN", payments:"PAGOS", week:"SEMANA", review:"REVISIÓN" };
     function showView(name) {
       document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
       document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === name));
@@ -440,14 +548,102 @@
     document.querySelectorAll("[data-direction-tab]").forEach(b => b.addEventListener("click", () => {
       const target = b.dataset.directionTab;
       document.querySelectorAll("[data-direction-tab]").forEach(x => x.classList.toggle("active", x === b));
-      document.getElementById("direction-overview").style.display = target === "overview" ? "block" : "none";
-      document.getElementById("direction-projects").style.display = target === "projects" ? "block" : "none";
+      document.querySelectorAll(".direction-panel").forEach(panel => {
+        panel.style.display = panel.id === "direction-" + target ? "block" : "none";
+      });
     }));
     document.querySelectorAll("[data-direction-tab-open]").forEach(b => b.addEventListener("click", () => {
       const target = b.dataset.directionTabOpen;
       const tab = document.querySelector('[data-direction-tab="' + target + '"]');
       if (tab) tab.click();
     }));
+    const metaFormBox = document.getElementById("meta-create-form");
+    document.getElementById("toggle-meta-form").addEventListener("click", () => {
+      metaFormBox.style.display = metaFormBox.style.display === "none" ? "block" : "none";
+    });
+    document.getElementById("close-meta-form").addEventListener("click", () => {
+      metaFormBox.style.display = "none";
+      document.getElementById("meta-plan-preview").style.display = "none";
+    });
+    document.getElementById("meta-generate-plan").addEventListener("click", () => {
+      if (!document.getElementById("meta-title").value.trim()) { toast("Escribe primero el título de la meta."); return; }
+      document.getElementById("meta-plan-preview").style.display = "block";
+      toast("Propuesta IA ficticia generada: revisa antes de aplicar.");
+    });
+    document.getElementById("meta-edit-plan").addEventListener("click", () => {
+      document.getElementById("meta-plan-preview").style.display = "none";
+    });
+    function createMetaDemo(withPlan) {
+      const title = document.getElementById("meta-title").value.trim();
+      if (!title) { toast("El título es obligatorio."); return; }
+      const article = document.createElement("article");
+      article.className = "card";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      const note = document.createElement("p");
+      note.className = "tiny muted";
+      note.textContent = "Añadida solo a esta demostración · " + (withPlan ? "propuesta de KRs revisada" : "sin plan IA");
+      article.append(heading,note);
+      document.getElementById("meta-demo-list").prepend(article);
+      document.getElementById("meta-demo-form").reset();
+      metaFormBox.style.display = "none";
+      document.getElementById("meta-plan-preview").style.display = "none";
+      toast("Meta añadida a la lista ficticia; no se ha guardado en FOODAY.");
+    }
+    document.getElementById("meta-demo-form").addEventListener("submit", e => {
+      e.preventDefault();
+      createMetaDemo(false);
+    });
+    document.getElementById("meta-apply-plan").addEventListener("click", () => createMetaDemo(true));
+
+    document.querySelectorAll("[data-payment-tab]").forEach(b => b.addEventListener("click", () => {
+      const target = b.dataset.paymentTab;
+      document.querySelectorAll("[data-payment-tab]").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll(".payment-pane").forEach(p => {
+        p.style.display = p.id === "payment-pane-" + target ? "grid" : "none";
+      });
+    }));
+    const paymentFormBox = document.getElementById("payment-create-form");
+    document.getElementById("toggle-payment-form").addEventListener("click", () => {
+      paymentFormBox.style.display = paymentFormBox.style.display === "none" ? "block" : "none";
+    });
+    function closePaymentForm() {
+      paymentFormBox.style.display = "none";
+      document.getElementById("payment-demo-form").reset();
+      document.getElementById("payment-pdf-status").textContent = "Solo demostración visual: no se procesa ni adjunta ningún archivo.";
+    }
+    document.getElementById("close-payment-form").addEventListener("click", closePaymentForm);
+    document.getElementById("cancel-payment-form").addEventListener("click", closePaymentForm);
+    document.getElementById("payment-pdf").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      document.getElementById("payment-pdf-status").textContent = file
+        ? "Archivo seleccionado: " + file.name + ". En la app real se analizaría el PDF y revisarías los campos detectados."
+        : "Solo demostración visual: no se procesa ni adjunta ningún archivo.";
+    });
+    document.getElementById("payment-demo-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const provider = document.getElementById("payment-provider").value.trim();
+      const concept = document.getElementById("payment-concept").value.trim();
+      const amount = Number(document.getElementById("payment-amount").value);
+      if (!provider || !concept || !amount || amount <= 0) { toast("Revisa proveedor, concepto e importe."); return; }
+      const card = document.createElement("article");
+      card.className = "card";
+      const row = document.createElement("div");
+      row.className = "row between";
+      const heading = document.createElement("h3");
+      heading.textContent = concept + " · " + provider;
+      const strong = document.createElement("strong");
+      strong.textContent = amount.toLocaleString("es-ES",{style:"currency",currency:"EUR"});
+      row.append(heading,strong);
+      const note = document.createElement("p");
+      note.className = "tiny muted";
+      note.textContent = "Nuevo pago añadido solo a la demostración. No hay escritura real.";
+      card.append(row,note);
+      document.getElementById("payment-pane-pending").prepend(card);
+      document.querySelector('[data-payment-tab="pending"]').click();
+      closePaymentForm();
+      toast("Pago añadido a la lista ficticia; no se ha guardado en FOODAY.");
+    });
     document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("active", x === b));
       ["captures","tasks","unfiled","waiting"].forEach(x => {
