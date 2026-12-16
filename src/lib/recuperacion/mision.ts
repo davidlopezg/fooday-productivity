@@ -1,10 +1,10 @@
-import { createClient } from "@/lib/supabase/client";
 import type { TareaSeleccionada } from "@/lib/recuperacion/seleccion";
 import type { PropuestaShadow } from "@/lib/recuperacion/shadow";
 import { MAX_SECUNDARIAS } from "@/lib/recuperacion/seleccion";
 
 /** Lee la misión crítica manual guardada para una fecha local. */
 export async function fetchMisionRecuperacion(fecha: string): Promise<string | null> {
+  const { createClient } = await import("@/lib/supabase/client");
   const { data, error } = await createClient()
     .from("recuperacion_misiones_dia")
     .select("tarea_id")
@@ -19,6 +19,7 @@ export async function guardarMisionRecuperacion(
   fecha: string,
   tareaId: string | null,
 ): Promise<void> {
+  const { createClient } = await import("@/lib/supabase/client");
   const supabase = createClient();
   if (!tareaId) {
     const { error } = await supabase
