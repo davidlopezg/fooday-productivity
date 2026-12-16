@@ -297,7 +297,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       setRestante(durSeg);
       setPostFocusPendiente({
         tareaId: objetivo.tarea_id,
-        subtareaDescripcion: objetivo.subtarea_descripcion ?? null,
+        subtareaDescripcion: objetivo.subtarea_descripcion ?? "",
         subtareaId: objetivo.subtarea_id,
         tareaTitulo: objetivo.tarea_titulo,
       });
