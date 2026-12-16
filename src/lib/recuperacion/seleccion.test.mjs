@@ -636,6 +636,26 @@ test("seleccionarPlan: capacidad verde → 1 principal + 2 secundarias", () => {
   eq(r.plan.length, 3);
 });
 
+test("seleccionarPlan: mantenimiento cuenta dentro del máximo diario", () => {
+  const m = meta({});
+  const r = seleccionarPlan({
+    tareas: [
+      tarea({ titulo: "Crítica", meta_id: m.id }),
+      tarea({ titulo: "Secundaria A", meta_id: m.id }),
+      tarea({ titulo: "Secundaria B", meta_id: m.id }),
+      tarea({ titulo: "Gestión breve", esfuerzo: "10" }),
+    ],
+    metas: mapaMetas([m]),
+    pagos: [],
+    capacidad: "verde",
+    hoy: HOY,
+  });
+  eq(r.principal?.tarea.titulo, "Crítica");
+  eq(r.mantenimiento?.tarea.titulo, "Gestión breve");
+  eq(r.secundarias.length, 1);
+  eq(r.plan.length, 3);
+});
+
 test("seleccionarPlan: capacidad amarilla → 1 principal + 1 secundaria", () => {
   const m = meta({});
   const tareas = [tarea({ meta_id: m.id })];
