@@ -49,6 +49,7 @@ const TESTS = [
   "src/lib/escenarios/hipotesis.test.mjs",
   "src/lib/pagos/parser-pdf.test.mjs",
   "src/lib/recuperacion/seleccion.test.mjs",
+  "src/lib/recuperacion/mision.test.mjs",
   "src/lib/recuperacion/shadow.test.mjs",
   "src/lib/recuperacion/revision.test.mjs",
   "src/lib/agente/chatIA.test.mjs",

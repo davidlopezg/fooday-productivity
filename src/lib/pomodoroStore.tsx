@@ -182,12 +182,13 @@ type PomodoroContextValue = {
   objetivo: PomodoroObjetivo | null;
   preFlight: PreFlightCheck | null;
   pomodorosHoy: number;
-  /** Cuando un foco de subtarea termina y está esperando decisión del
-   *  usuario (marcar hecha / añadir más / más tiempo). Null = no hay. */
+  /** Cuando un foco vinculado a una tarea termina y espera la decisión del
+   *  usuario sobre continuidad. Null = no hay. */
   postFocusPendiente: {
+    sesionId: string;
     tareaId: string;
     tareaTitulo: string;
-    subtareaDescripcion: string;
+    subtareaDescripcion: string | null;
     subtareaId: string | null;
   } | null;
 
@@ -241,6 +242,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   // el PostFocusDialog en vez de saltar a descanso_corto automáticamente.
   // El usuario decide: marcar hecha, añadir más subtareas o pedir más tiempo.
   const [postFocusPendiente, setPostFocusPendiente] = useState<{
+    sesionId: string;
     tareaId: string;
     subtareaDescripcion: string;
     /** Si el objetivo ya llevaba un id de subtarea persistido, lo guardamos
@@ -285,19 +287,20 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       notificar("☕ Descanso terminado", "Vuelve al foco cuando puedas.", objetivo);
     }
 
-    // Si era un foco vinculado a una subtarea real (no "libre" ni sin
-    // descripción), paramos el reloj aquí y dejamos que el PostFocusDialog
-    // pregunte al usuario qué hacer (marcar hecha, añadir más, más tiempo).
+    // Si era un foco vinculado a una tarea real (no "libre"), paramos el
+    // reloj aquí y dejamos que el PostFocusDialog pregunte cómo continuar:
+    // guardar el punto de reanudación, revisar pasos o dedicar más tiempo.
     // El descanso NO arranca hasta que el usuario decida.
-    if (eraFocus && objetivo && objetivo.tarea_id !== "libre" && objetivo.subtarea_descripcion) {
+    if (eraFocus && objetivo?.tarea_id && objetivo.tarea_id !== "libre") {
       setFase("focus");
       setEndAt(Date.now() + durSeg * 1000); // pausado: endAt en el futuro con el restante
       setCorriendo(false);
       endedRef.current = false;
       setRestante(durSeg);
       setPostFocusPendiente({
+        sesionId: startedAt.toISOString(),
         tareaId: objetivo.tarea_id,
-        subtareaDescripcion: objetivo.subtarea_descripcion,
+        subtareaDescripcion: objetivo.subtarea_descripcion ?? "",
         subtareaId: objetivo.subtarea_id,
         tareaTitulo: objetivo.tarea_titulo,
       });

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { actualizarProyecto } from "@/lib/mutations";
 import { IconX } from "@/components/icons";
+import { ContextoProyecto } from "@/components/ContextoProyecto";
 import type { Area, Proyecto } from "@/lib/types";
 
 /**
@@ -109,15 +110,21 @@ export function EditarProyectoModal({
         </div>
 
         <div className="mt-3 space-y-1">
-          <label htmlFor="editproy-desc" className="text-xs font-medium">Descripción (opcional)</label>
+          <label htmlFor="editproy-desc" className="text-xs font-medium">Contexto permanente del proyecto</label>
           <textarea
             id="editproy-desc"
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
-            rows={3}
+            rows={4}
+            placeholder="Qué queremos conseguir, por qué importa, situación de partida y cómo sabremos que el proyecto está terminado…"
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
           />
+          <p className="text-[11px] text-muted-foreground">
+            Es la memoria estable del proyecto. No necesitas completarla de una vez; actualízala cuando cambie el objetivo o el contexto.
+          </p>
         </div>
+
+        <ContextoProyecto proyectoId={proyecto.id} />
 
         {err && (
           <p className="mt-2 text-xs text-red-600 dark:text-red-400">{err}</p>

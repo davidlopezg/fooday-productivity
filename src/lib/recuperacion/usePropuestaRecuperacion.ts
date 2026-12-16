@@ -56,8 +56,9 @@ export function usePropuestaRecuperacion(enabled = true): EstadoPropuesta {
     try {
       const hoy = localYMD(new Date());
 
-      const [tareas, metas, pagos, planActual, apartados] = await Promise.all([
+      const [pendientes, enProgreso, metas, pagos, planActual, apartados] = await Promise.all([
         fetchTareas("pendiente"),
+        fetchTareas("en_progreso"),
         fetchMetas(),
         fetchPagosConUrgencia(),
         fetchPlanHoy(),
@@ -74,6 +75,8 @@ export function usePropuestaRecuperacion(enabled = true): EstadoPropuesta {
           }
         : null;
 
+      // Una tarea iniciada no debe desaparecer de la propuesta al recargar.
+      const tareas = [...enProgreso, ...pendientes];
       const p = calcularPropuestaShadow({
         tareas,
         metas,

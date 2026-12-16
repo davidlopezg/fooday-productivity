@@ -32,8 +32,9 @@ import { generarPlanSimple } from "@/lib/planSimple";
 import { contextoEjecucionVacio, secuenciaEjecucion, type ContextoEjecucion } from "@/lib/orden";
 import type { EstadoEmocional } from "@/lib/plan";
 import { getCurrentISOWeek, BLOQUE_HORARIO, localYMD } from "@/lib/semana";
-import { calcularPropuestaShadow, type PropuestaShadow } from "@/lib/recuperacion/shadow";
-import { PlanShadow } from "@/components/PlanShadow";
+import { calcularPropuestaShadow, construirResumen, type PropuestaShadow } from "@/lib/recuperacion/shadow";
+import { PlanRecuperacion } from "@/components/PlanRecuperacion";
+import { usePropuestaRecuperacion } from "@/lib/recuperacion/usePropuestaRecuperacion";
 import SelectorTareaPlan from "@/components/SelectorTareaPlan";
 import { agruparPorBloque, numBloquesActivos, type NumeroBloque, type TareaCandidata } from "@/lib/planBloques";
 import type {
@@ -129,7 +130,15 @@ type BloqueLocal = PlanGeneradoSimple["tu_dia_optimizado"]["bloques"][number] & 
 
 export default function PlanDiarioPage() {
   const config = useConfig();
+  const {
+    propuesta: propuestaFiltrada,
+    cargando: propCargando,
+    error: propError,
+    aviso: propAviso,
+    recargar: propRecargar,
+  } = usePropuestaRecuperacion(true);
   const tareasQ = useData<Tarea[]>(() => fetchTareas("pendiente"), []);
+  const tareasEnProgresoQ = useData<Tarea[]>(() => fetchTareas("en_progreso"), []);
   const historialQ = useData<PlanDiario[]>(() => fetchHistorialEmocional(7), []);
 
   // ── Semana actual + día de hoy (ISO 1=lun..7=dom) ──
@@ -201,6 +210,9 @@ export default function PlanDiarioPage() {
     rueda: "Sí, todo me arrastra",
     necesidad: "Claridad",
   });
+  // La propuesta no aparece hasta que la persona confirma el check-in de hoy.
+  // Cambiar cualquier respuesta invalida la confirmación y exige recalcular.
+  const [estadoConfirmado, setEstadoConfirmado] = useState(false);
   const [reflexion, setReflexion] = useState("");
   const [tareaNueva, setTareaNueva] = useState("");
   const [tareasLibres, setTareasLibres] = useState<TareaLibre[]>([]);
@@ -221,7 +233,6 @@ export default function PlanDiarioPage() {
   // Sólo LEE y PROPONE. No escribe nada en la BD: ni estados, ni fechas,
   // ni descartes. La propuesta se recalcula en cada render a partir de los
   // datos actuales, así que si cambias una tarea, la ves al instante.
-  const [shadowActivo, setShadowActivo] = useState(false);
   const [shadow, setShadow] = useState<PropuestaShadow | null>(null);
   const [shadowError, setShadowError] = useState<string | null>(null);
 
@@ -248,29 +259,65 @@ export default function PlanDiarioPage() {
   const planHoyQ = useData(() => fetchPlanHoy(), null);
 
   const calcularShadow = useCallback(() => {
+    if (!estadoConfirmado) {
+      setShadow(null);
+      setShadowError(null);
+      return;
+    }
     try {
       setShadowError(null);
-      const propuesta = calcularPropuestaShadow({
-        tareas: tareasQ.data,
+      const calculada = calcularPropuestaShadow({
+        tareas: [...tareasEnProgresoQ.data, ...tareasQ.data],
         metas: metasQ.data,
         pagos: pagosQ.data,
         planActual: planHoyQ.data,
         estado,
+        priorizarEstado: true,
         hoy: HOY(),
       });
-      setShadow(propuesta);
+
+      // Conserva los bloqueos y aplazamientos del usuario: el hook filtrado
+      // aporta solo los IDs permitidos; la capacidad y el orden salen del check-in actual.
+      if (propuestaFiltrada) {
+        const idsPermitidos = new Set([
+          ...propuestaFiltrada.resultado.plan.map((s) => s.tarea.id),
+          ...(propuestaFiltrada.resultado.bienestar ? [propuestaFiltrada.resultado.bienestar.tarea.id] : []),
+          ...propuestaFiltrada.resultado.descartables.map((d) => d.tarea.id),
+        ]);
+        const permitir = (s: { tarea: { id: string } } | null) =>
+          !!s && idsPermitidos.has(s.tarea.id);
+        const r = calculada.resultado;
+        const mantenimiento = permitir(r.mantenimiento) ? r.mantenimiento : null;
+        const trabajo = [r.principal, ...r.secundarias].filter(
+          (s): s is NonNullable<typeof s> => permitir(s),
+        );
+        const resultado = {
+          ...r,
+          principal: trabajo[0] ?? null,
+          secundarias: trabajo.slice(1),
+          mantenimiento,
+          bienestar: permitir(r.bienestar) ? r.bienestar : null,
+          descartables: r.descartables.filter((d) => idsPermitidos.has(d.tarea.id)),
+          plan: [...trabajo, ...(mantenimiento ? [mantenimiento] : [])],
+        };
+        setShadow({
+          ...calculada,
+          resultado,
+          resumen: construirResumen(resultado, calculada.nivel),
+        });
+      } else {
+        setShadow(calculada);
+      }
     } catch (e) {
       console.error("[plan-diario] shadow falló:", e);
       setShadowError(e instanceof Error ? e.message : String(e));
     }
-  }, [tareasQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado]);
+  }, [tareasQ.data, tareasEnProgresoQ.data, metasQ.data, pagosQ.data, planHoyQ.data, estado, estadoConfirmado, propuestaFiltrada]);
 
-  // Recalcular cuando cambian los datos o el estado emocional (sólo si el
-  // shadow está abierto: si no, no gastamos CPU en calcularlo).
+  // Recalcular siempre que cambien las tareas, pagos o cualquiera de las cinco dimensiones.
   useEffect(() => {
-    if (!shadowActivo) return;
     calcularShadow();
-  }, [shadowActivo, calcularShadow]);
+  }, [calcularShadow]);
 
   // ── Notas del día ──
   const [notasEstado, setNotasEstado] = useState<
@@ -794,6 +841,8 @@ export default function PlanDiarioPage() {
         </div>
       </header>
 
+
+
       {!config.data.minimax_api_key && !config.loading && (
         <div className="rounded-md border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-600 dark:text-amber-400">
           Aún no has configurado tu API key.{" "}
@@ -812,33 +861,7 @@ export default function PlanDiarioPage() {
         </div>
       )}
 
-      {/* =========================================================================
-          MODO SOMBRA — la propuesta del sistema, sin escribir nada.
-          Toggle manual: por defecto está apagado para noDistraer. Cuando
-          se abre, sólo LEE y PROPONE (ninguna escritura en la BD).
-      ========================================================================= */}
-      <div>
-        <button
-          onClick={() => setShadowActivo((v) => !v)}
-          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
-            shadowActivo
-              ? "border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300"
-              : "border-border text-muted-foreground hover:bg-muted"
-          }`}
-          aria-expanded={shadowActivo}
-        >
-          <IconSparkles className="h-3.5 w-3.5" />
-          {shadowActivo ? "Ocultar propuesta" : "¿Qué propondría el sistema?"}
-        </button>
-      </div>
 
-      {shadowActivo && (
-        <PlanShadow
-          propuesta={shadow}
-          cargando={tareasQ.loading || metasQ.loading || pagosQ.loading}
-          error={shadowError}
-        />
-      )}
 
       {/* =========================================================================
           PARTE 1 — INPUT (se oculta cuando hay un plan abierto: el plan es
@@ -869,9 +892,10 @@ export default function PlanDiarioPage() {
               <select
                 className={selectCls}
                 value={estado[k]}
-                onChange={(e) =>
-                  setEstado({ ...estado, [k]: e.target.value })
-                }
+                onChange={(e) => {
+                  setEstado({ ...estado, [k]: e.target.value });
+                  setEstadoConfirmado(false);
+                }}
               >
                 {opts.map((o) => (
                   <option key={o} value={o}>
@@ -881,6 +905,47 @@ export default function PlanDiarioPage() {
               </select>
             </label>
           ))}
+        </div>
+
+        {/* La persona confirma el check-in antes de recibir una recomendación. */}
+        <div className="mt-5 space-y-3">
+          <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+            Primero registra cómo estás hoy. Después FOODAY te recomendará
+            una carga de 1, 2 o 3 tareas según tu capacidad, el tiempo y las
+            consecuencias de lo pendiente. La recomendación no cambia la
+            prioridad de tus tareas ni decide por ti.
+          </p>
+          {!estadoConfirmado ? (
+            <div className="rounded-lg border border-sky-500/30 bg-sky-500/5 p-4">
+              <p className="text-sm font-medium">¿Has terminado de registrar cómo te encuentras?</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Revisa las cinco respuestas y confirma para calcular la carga recomendada.
+              </p>
+              <button
+                type="button"
+                onClick={() => setEstadoConfirmado(true)}
+                className="mt-3 inline-flex min-h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+              >
+                Analizar mi día
+              </button>
+            </div>
+          ) : (
+            <>
+              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                Check-in confirmado. La propuesta se actualizará si modificas alguna respuesta.
+              </p>
+              <PlanRecuperacion
+                propuesta={shadow}
+                cargando={tareasQ.loading || tareasEnProgresoQ.loading || metasQ.loading || pagosQ.loading || propCargando}
+                error={shadowError ?? propError}
+                aviso={propAviso}
+                onCambio={() => {
+                  void propRecargar();
+                  tareasQ.reload();
+                }}
+              />
+            </>
+          )}
         </div>
 
         {/* 1B — Reflexión opcional (desahogo) */}

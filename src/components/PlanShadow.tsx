@@ -233,6 +233,13 @@ export function PlanShadow({
           tus fechas ni tu plan. Sirve para comprobar si el criterio acierta
           antes de que automatice.
         </p>
+        <p className="mt-2 rounded-lg border border-orange-500/25 bg-orange-500/5 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">Regla de ejecución:</strong> una sola
+          tarea crítica al día. Concéntrate en ella durante la mañana; por la tarde,
+          deja las tareas secundarias, rutinarias o de menor exigencia. No abras un
+          segundo frente crítico salvo una urgencia real que obligue a revisar la
+          prioridad contigo.
+        </p>
 
         {comparacion.hayPlan && (
           <p className="mt-2 rounded-lg border border-border bg-background/70 px-3 py-2 text-xs leading-relaxed text-muted-foreground">

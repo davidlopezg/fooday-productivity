@@ -70,7 +70,11 @@ export function derivarCapacidad(args: {
     despertar?: string | null;
     rueda?: string | null;
     necesidad?: string | null;
+    mente?: string | null;
+    cuerpo?: string | null;
   } | null;
+  /** En el Plan Diario, el check-in recién capturado prevalece sobre un semáforo antiguo. */
+  priorizarEstado?: boolean;
 }): {
   capacidad: Capacidad;
   nivel: NivelCapacidad;
@@ -79,7 +83,7 @@ export function derivarCapacidad(args: {
   const sem = args.semaforo;
   const estado = args.estado ?? null;
 
-  if (sem === "verde" || sem === "amarillo" || sem === "rojo") {
+  if (!args.priorizarEstado && (sem === "verde" || sem === "amarillo" || sem === "rojo")) {
     return {
       capacidad: sem,
       nivel: nivelDeCapacidad({ semaforo: sem, ...estado }),
@@ -90,10 +94,13 @@ export function derivarCapacidad(args: {
   const despertar = (estado?.despertar ?? "").trim();
   const rueda = (estado?.rueda ?? "").trim();
   const necesidad = (estado?.necesidad ?? "").trim();
+  const mente = (estado?.mente ?? "").trim();
+  const cuerpo = (estado?.cuerpo ?? "").trim();
 
+  // La carga mínima se reserva para agotamiento o desbordamiento total.
+  // La saturación parcial no equivale a incapacidad.
   if (
     despertar === "Agotado" ||
-    rueda === "Sí, todo me arrastra" ||
     rueda === "Totalmente sobrepasado"
   ) {
     return {
@@ -106,11 +113,18 @@ export function derivarCapacidad(args: {
   if (
     despertar === "Cansado pero estable" ||
     despertar === "Ansioso" ||
-    necesidad === "Contención"
+    rueda === "Sí, todo me arrastra" ||
+    necesidad === "Contención" ||
+    mente === "Acelerada" ||
+    mente === "Nublada" ||
+    mente === "Oscura" ||
+    cuerpo === "Tenso" ||
+    cuerpo === "Dolorido" ||
+    cuerpo === "Me cuesta habitarlo"
   ) {
     return {
       capacidad: "amarillo",
-      nivel: nivelDeCapacidad({ semaforo: null, ...estado }),
+      nivel: "media",
       origen: "estimado",
     };
   }
@@ -201,13 +215,18 @@ export function calcularPropuestaShadow(args: {
     despertar?: string | null;
     rueda?: string | null;
     necesidad?: string | null;
+    mente?: string | null;
+    cuerpo?: string | null;
   } | null;
+  /** En /plan-diario, el check-in actual manda sobre el semáforo persistido. */
+  priorizarEstado?: boolean;
   /** Fecha de hoy en formato YYYY-MM-DD (local). */
   hoy: string;
 }): PropuestaShadow {
   const { capacidad, nivel, origen } = derivarCapacidad({
     semaforo: args.planActual?.semaforo ?? null,
     estado: args.estado ?? null,
+    priorizarEstado: args.priorizarEstado,
   });
 
   const metaPorId = new Map(args.metas.map((m) => [m.id, m]));
