@@ -279,14 +279,18 @@ export default function PlanDiarioPage() {
         const permitir = (s: { tarea: { id: string } } | null) =>
           !!s && idsPermitidos.has(s.tarea.id);
         const r = calculada.resultado;
+        const mantenimiento = permitir(r.mantenimiento) ? r.mantenimiento : null;
+        const trabajo = [r.principal, ...r.secundarias].filter(
+          (s): s is NonNullable<typeof s> => permitir(s),
+        );
         const resultado = {
           ...r,
-          principal: permitir(r.principal) ? r.principal : null,
-          secundarias: r.secundarias.filter((s) => permitir(s)),
-          mantenimiento: permitir(r.mantenimiento) ? r.mantenimiento : null,
+          principal: trabajo[0] ?? null,
+          secundarias: trabajo.slice(1),
+          mantenimiento,
           bienestar: permitir(r.bienestar) ? r.bienestar : null,
           descartables: r.descartables.filter((d) => idsPermitidos.has(d.tarea.id)),
-          plan: r.plan.filter((s) => idsPermitidos.has(s.tarea.id)),
+          plan: [...trabajo, ...(mantenimiento ? [mantenimiento] : [])],
         };
         setShadow({
           ...calculada,
