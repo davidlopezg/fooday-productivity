@@ -35,6 +35,7 @@ import { usePomodoro } from "@/lib/pomodoroStore";
 import { IconAlertTriangle, IconSparkles } from "@/components/icons";
 import { aplicarMisionManual, fetchMisionRecuperacion, guardarMisionRecuperacion } from "@/lib/recuperacion/mision";
 import { localYMD } from "@/lib/semana";
+import { CrearModal, EditarModal } from "@/components/TareaModal";
 
 // ============================================================================
 // Tipos
@@ -129,6 +130,7 @@ function TarjetaTarea({
   onAccion: (accion: "aceptada" | "pospuesta" | "bloqueada" | "no_prioritaria") => void;
 }) {
   const [abierto, setAbierto] = useState(false);
+  const [editando, setEditando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -184,7 +186,16 @@ function TarjetaTarea({
       <div className="flex items-start gap-2">
         <span className="mt-0.5 shrink-0 text-base">{icono}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium leading-snug">{sel.tarea.titulo}</p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="text-sm font-medium leading-snug">{sel.tarea.titulo}</p>
+            <button
+              type="button"
+              onClick={() => setEditando(true)}
+              className="shrink-0 rounded-md border border-border bg-background px-2 py-1 text-[11px] font-medium text-muted-foreground hover:border-sky-500/40 hover:text-sky-700 dark:hover:text-sky-300"
+            >
+              ✎ Editar tarea
+            </button>
+          </div>
 
           {/* El chip de la regla: por qué entra aquí. */}
           <span
@@ -227,6 +238,17 @@ function TarjetaTarea({
               {abierto ? "Cancelar" : "Hoy no"}
             </button>
           </div>
+
+          {editando && (
+            <EditarModal
+              tarea={sel.tarea}
+              onClose={() => setEditando(false)}
+              onChanged={() => {
+                setEditando(false);
+                onAccion("aceptada");
+              }}
+            />
+          )}
 
           {errorInicio && (
             <p className="mt-2 text-[11px] text-red-600 dark:text-red-400" role="alert">
@@ -307,6 +329,7 @@ export function PlanRecuperacion({
   const [cargandoMision, setCargandoMision] = useState(true);
   const [guardandoMision, setGuardandoMision] = useState(false);
   const [errorMision, setErrorMision] = useState<string | null>(null);
+  const [creandoTarea, setCreandoTarea] = useState(false);
 
   useEffect(() => {
     let vigente = true;
@@ -447,6 +470,16 @@ export function PlanRecuperacion({
             </p>
           )}
           {errorMision && <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">{errorMision}</p>}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-500/20 pt-3">
+            <p className="text-[11px] text-muted-foreground">¿Falta una tarea o necesitas concretar otra?</p>
+            <button
+              type="button"
+              onClick={() => setCreandoTarea(true)}
+              className="rounded-md border border-emerald-600/40 bg-emerald-600/10 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-600/20 dark:text-emerald-300"
+            >
+              + Añadir tarea
+            </button>
+          </div>
         </div>
         {aviso && (
           <p className="mt-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
@@ -596,6 +629,16 @@ export function PlanRecuperacion({
             propondrá qué hacer con ellas.
           </p>
         </details>
+      )}
+
+      {creandoTarea && (
+        <CrearModal
+          onClose={() => setCreandoTarea(false)}
+          onChanged={() => {
+            setCreandoTarea(false);
+            onCambio?.();
+          }}
+        />
       )}
 
       {resultado.plan.length === 0 && resultado.avisos.length === 0 && (
