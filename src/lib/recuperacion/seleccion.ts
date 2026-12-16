@@ -1031,7 +1031,8 @@ export function seleccionarPlan(args: SeleccionarPlanArgs): ResultadoSeleccion {
   );
 
   const principal = deTrabajo[0] ?? null;
-  const maxSec = MAX_SECUNDARIAS[nivel];
+  // El mantenimiento también ocupa capacidad: cuenta dentro del máximo diario.
+  const maxSec = Math.max(0, MAX_SECUNDARIAS[nivel] - (mantenimiento ? 1 : 0));
 
   // INVARIANTE: una misma obligacion (pago) no puede ocupar dos huecos
   // del plan. Si la principal y la secundaria apuntan al mismo pago
