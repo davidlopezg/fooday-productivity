@@ -146,9 +146,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           )}
-          <Sidebar />
+          {pathname !== "/ux-preview" && <Sidebar />}
           <main className="app-main safe-b min-w-0 flex-1">
-            <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-10">
+            <div className={pathname === "/ux-preview" ? "w-full min-w-0" : "mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-10"}>
               {children}
             </div>
           </main>
