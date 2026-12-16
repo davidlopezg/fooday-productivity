@@ -11550,7 +11550,7 @@ function AplicacionEnApp({ pilar }: { pilar: 1 | 2 | 3 | 4 | 5 }) {
 
       "Las tareas de un KR se ven en las DOS pantallas (issue #98): en /metas/detalle, dentro de la tarjeta del KR, y en /tareas, con el filtro por KR (el chip 🪟 de cada fila es un enlace a /tareas?kr=<id> y cada KR tiene su “ver en /tareas”). Con el filtro por KR se ven TODOS sus estados, porque la vista del KR enseña también las completadas y con el filtro «Activas» no aparecían: parecían perdidas. Si el filtro activo esconde tareas, un aviso ámbar dice cuántas esconde y cuántas están dentro de un KR",
       "Desde dentro de la meta, una tarea se abre con un clic (issue #99): el título de cada tarea de un KR es un botón que abre su detalle (el mismo modal de edición que en /tareas: descripción, criterio de terminación, prioridad, estado, ámbito, tags, proyecto, meta/KR, subtareas, adjuntos y comentarios). Antes era texto plano: dentro de la meta no había forma de abrir una tarea, solo de marcarla hecha",
-      "Semáforo verde/amarillo/rojo en planes diarios",
+      "Plan Diario adaptativo: captura las cinco dimensiones del estado, recomienda 1/2/3 tareas según capacidad y mantiene una sola tarea crítica; por la tarde, solo tareas secundarias o de menor exigencia",
 
       "Estados de meta (sin_empezar → en_progreso → completada) con feedback visible — y el estado se DERIVA del trabajo: al completar todas las tareas vivas de una meta, la meta se completa sola (y al reabrir una, vuelve a en progreso). La barra de metas de /proyectos se mueve con ese estado real",
 
