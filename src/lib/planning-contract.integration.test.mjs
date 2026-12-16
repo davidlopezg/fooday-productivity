@@ -194,6 +194,20 @@ test("la misma tarea no puede comprometerse dos veces en la misma semana", () =>
 });
 
 test("un fallo de INSERT tras DELETE deja visible el riesgo de escritura parcial", () => {
+  sql(`
+    CREATE OR REPLACE FUNCTION public.rechazar_tarea_de_prueba()
+    RETURNS trigger LANGUAGE plpgsql AS $
+    BEGIN
+      IF NEW.tarea_id = '${TASKS[3]}'::uuid THEN
+        RAISE EXCEPTION 'fallo de inserción simulado';
+      END IF;
+      RETURN NEW;
+    END;
+    $;
+    CREATE TRIGGER trg_rechazar_tarea_de_prueba
+      BEFORE INSERT ON public.ritual_tareas_dia
+      FOR EACH ROW EXECUTE FUNCTION public.rechazar_tarea_de_prueba();
+  `);
   sql(`DELETE FROM public.ritual_tareas_dia WHERE owner_id='${OWNER}' AND anio=2026 AND semana_iso=51 AND dia_semana=1`);
   sqlFails(`INSERT INTO public.ritual_tareas_dia (owner_id, anio, semana_iso, dia_semana, orden, tarea_id, fecha) VALUES ('${OWNER}',2026,51,1,1,'${TASKS[3]}','2026-12-14')`);
   eq(sql(`SELECT count(*) FROM public.ritual_tareas_dia WHERE owner_id='${OWNER}' AND anio=2026 AND semana_iso=51 AND dia_semana=1`), "0", "estado parcial conocido tras el fallo");
