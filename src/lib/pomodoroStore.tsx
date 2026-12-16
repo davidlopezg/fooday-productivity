@@ -185,6 +185,7 @@ type PomodoroContextValue = {
   /** Cuando un foco de subtarea termina y está esperando decisión del
    *  usuario (marcar hecha / añadir más / más tiempo). Null = no hay. */
   postFocusPendiente: {
+    sesionId: string;
     tareaId: string;
     tareaTitulo: string;
     subtareaDescripcion: string | null;
@@ -241,6 +242,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   // el PostFocusDialog en vez de saltar a descanso_corto automáticamente.
   // El usuario decide: marcar hecha, añadir más subtareas o pedir más tiempo.
   const [postFocusPendiente, setPostFocusPendiente] = useState<{
+    sesionId: string;
     tareaId: string;
     subtareaDescripcion: string;
     /** Si el objetivo ya llevaba un id de subtarea persistido, lo guardamos
@@ -296,6 +298,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       endedRef.current = false;
       setRestante(durSeg);
       setPostFocusPendiente({
+        sesionId: startedAt.toISOString(),
         tareaId: objetivo.tarea_id,
         subtareaDescripcion: objetivo.subtarea_descripcion ?? "",
         subtareaId: objetivo.subtarea_id,
