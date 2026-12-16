@@ -187,7 +187,7 @@ type PomodoroContextValue = {
   postFocusPendiente: {
     tareaId: string;
     tareaTitulo: string;
-    subtareaDescripcion: string;
+    subtareaDescripcion: string | null;
     subtareaId: string | null;
   } | null;
 
@@ -297,7 +297,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
       setRestante(durSeg);
       setPostFocusPendiente({
         tareaId: objetivo.tarea_id,
-        subtareaDescripcion: objetivo.subtarea_descripcion,
+        subtareaDescripcion: objetivo.subtarea_descripcion ?? null,
         subtareaId: objetivo.subtarea_id,
         tareaTitulo: objetivo.tarea_titulo,
       });
