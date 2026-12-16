@@ -55,7 +55,8 @@ function admin(s) {
   if (r.status !== 0) throw new Error((r.stderr || r.stdout).trim());
 }
 try {
-  admin(`drop database if exists ${DB}; create database ${DB};`);
+  admin(`drop database if exists ${DB};`);
+  admin(`create database ${DB};`);
   sql(`
     create extension if not exists pgcrypto;
     create schema auth;
