@@ -4,7 +4,7 @@
 // El resumen se guarda como comentario estructurado en la tarea: no requiere
 // una tabla nueva y queda junto al historial de trabajo de esa tarea.
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { usePomodoro } from "@/lib/pomodoroStore";
 import { crearComentario, marcarTareaSubtareaHecha } from "@/lib/mutations";
 import { fetchTareaById } from "@/lib/queries";
@@ -19,8 +19,21 @@ import {
 import { errorMessage } from "@/lib/errors";
 import type { Tarea } from "@/lib/types";
 
+type PostFocusPendiente = NonNullable<ReturnType<typeof usePomodoro>["postFocusPendiente"]>;
+
 export function PostFocusDialog() {
-  const { postFocusPendiente, resolverPostFocus } = usePomodoro();
+  const { postFocusPendiente } = usePomodoro();
+  if (!postFocusPendiente) return null;
+  return (
+    <PostFocusDialogContent
+      key={postFocusPendiente.sesionId}
+      pendiente={postFocusPendiente}
+    />
+  );
+}
+
+function PostFocusDialogContent({ pendiente }: { pendiente: PostFocusPendiente }) {
+  const { resolverPostFocus } = usePomodoro();
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tareaPadre, setTareaPadre] = useState<Tarea | null>(null);
@@ -30,21 +43,10 @@ export function PostFocusDialog() {
   const [bloqueos, setBloqueos] = useState("");
   const [siguientePaso, setSiguientePaso] = useState("");
 
-  useEffect(() => {
-    setResultado("");
-    setHallazgos("");
-    setDecisiones("");
-    setBloqueos("");
-    setSiguientePaso("");
-    setError(null);
-  }, [postFocusPendiente]);
-
-  if (!postFocusPendiente) return null;
-
-  const tieneSubtarea = !!postFocusPendiente.subtareaDescripcion;
+  const tieneSubtarea = !!pendiente.subtareaDescripcion;
 
   async function handleGuardarContinuidad() {
-    if (!postFocusPendiente || guardando) return;
+    if (!pendiente || guardando) return;
     const campos: Array<[string, string]> = [
       ["Resultado conseguido", resultado],
       ["Qué he descubierto", hallazgos],
@@ -62,7 +64,7 @@ export function PostFocusDialog() {
     setError(null);
     try {
       await crearComentario({
-        tarea_id: postFocusPendiente.tareaId,
+        tarea_id: pendiente.tareaId,
         cuerpo: `🧭 **Continuidad de sesión de foco**\n\n${contenido}`,
       });
       resolverPostFocus("descansar");
@@ -74,14 +76,14 @@ export function PostFocusDialog() {
   }
 
   async function handleMarcarHecha() {
-    if (!postFocusPendiente || !tieneSubtarea || guardando) return;
+    if (!pendiente || !tieneSubtarea || guardando) return;
     setError(null);
     setGuardando(true);
     try {
       await marcarTareaSubtareaHecha(
-        postFocusPendiente.tareaId,
-        postFocusPendiente.subtareaId,
-        postFocusPendiente.subtareaDescripcion!,
+        pendiente.tareaId,
+        pendiente.subtareaId,
+        pendiente.subtareaDescripcion!,
       );
       resolverPostFocus("descansar");
     } catch (e) {
@@ -92,11 +94,11 @@ export function PostFocusDialog() {
   }
 
   async function handleAnadir() {
-    if (!postFocusPendiente || guardando) return;
+    if (!pendiente || guardando) return;
     setError(null);
     setGuardando(true);
     try {
-      const t = await fetchTareaById(postFocusPendiente.tareaId);
+      const t = await fetchTareaById(pendiente.tareaId);
       if (!t) throw new Error("No se encontró la tarea");
       setTareaPadre(t);
     } catch (e) {
@@ -141,13 +143,13 @@ export function PostFocusDialog() {
           <div className="max-h-[78dvh] space-y-3 overflow-y-auto p-4">
             <div className="rounded-md border border-border bg-muted/30 p-3 text-sm">
               <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Tarea</p>
-              <p className="mt-0.5 font-medium">{postFocusPendiente.tareaTitulo}</p>
+              <p className="mt-0.5 font-medium">{pendiente.tareaTitulo}</p>
               {tieneSubtarea && (
                 <>
                   <p className="mt-2 text-[10px] uppercase tracking-wide text-muted-foreground">Subtarea</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-sm">
                     <IconBolt className="h-3.5 w-3.5 text-violet-500" />
-                    {postFocusPendiente.subtareaDescripcion}
+                    {pendiente.subtareaDescripcion}
                   </p>
                 </>
               )}
