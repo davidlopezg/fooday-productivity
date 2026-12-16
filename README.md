@@ -5,6 +5,8 @@ una **app web (Next.js)** con **base de datos en Supabase**.
 
 > **Propósito, valores, visión, metas/OKR, tareas, rituales, plan semanal y plan diario** en un solo sitio, accesible desde cualquier dispositivo.
 
+✍️ **Elaborado por [David López](https://github.com/davidlopezg).**
+
 ---
 
 ## 🧭 Principio rector
