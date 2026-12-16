@@ -73,6 +73,8 @@ export function derivarCapacidad(args: {
     mente?: string | null;
     cuerpo?: string | null;
   } | null;
+  /** En el Plan Diario, el check-in recién capturado prevalece sobre un semáforo antiguo. */
+  priorizarEstado?: boolean;
 }): {
   capacidad: Capacidad;
   nivel: NivelCapacidad;
@@ -81,7 +83,7 @@ export function derivarCapacidad(args: {
   const sem = args.semaforo;
   const estado = args.estado ?? null;
 
-  if (sem === "verde" || sem === "amarillo" || sem === "rojo") {
+  if (!args.priorizarEstado && (sem === "verde" || sem === "amarillo" || sem === "rojo")) {
     return {
       capacidad: sem,
       nivel: nivelDeCapacidad({ semaforo: sem, ...estado }),
@@ -216,12 +218,15 @@ export function calcularPropuestaShadow(args: {
     mente?: string | null;
     cuerpo?: string | null;
   } | null;
+  /** En /plan-diario, el check-in actual manda sobre el semáforo persistido. */
+  priorizarEstado?: boolean;
   /** Fecha de hoy en formato YYYY-MM-DD (local). */
   hoy: string;
 }): PropuestaShadow {
   const { capacidad, nivel, origen } = derivarCapacidad({
     semaforo: args.planActual?.semaforo ?? null,
     estado: args.estado ?? null,
+    priorizarEstado: args.priorizarEstado,
   });
 
   const metaPorId = new Map(args.metas.map((m) => [m.id, m]));
