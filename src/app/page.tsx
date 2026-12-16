@@ -18,8 +18,6 @@ import { HelpDrawer, AYUDA_POR_RUTA } from "@/components/HelpDrawer";
 import { PanelFocoSemanaKRs } from "@/components/PanelFocoSemanaKRs";
 import { PagosWidget } from "@/components/pagos/PagosWidget";
 import { PagosNotificaciones } from "@/components/pagos/PagosNotificaciones";
-import { PlanRecuperacion } from "@/components/PlanRecuperacion";
-import { usePropuestaRecuperacion } from "@/lib/recuperacion/usePropuestaRecuperacion";
 import { IconCalendar, IconTarget } from "@/components/icons";
 import type {
   AmbitoTarea,
@@ -83,16 +81,6 @@ type Data = {
 };
 
 export default function HoyPage() {
-  // ── Modo Recuperación (Fases 4, 5, 6): la propuesta ejecutable. ──
-  // Se carga siempre en la home `/`: es el corazón del sistema.
-  const {
-    propuesta,
-    cargando: propCargando,
-    error: propError,
-    aviso: propAviso,
-    recargar: propRecargar,
-  } = usePropuestaRecuperacion(true);
-
   const { data, loading, reload } = useData<Data>(async () => {
     const semana = getCurrentISOWeek();
     const [plan, contadores, pendientes, wigs, focoKRs, wigTareas] = await Promise.all([
@@ -193,18 +181,6 @@ export default function HoyPage() {
           <HelpDrawer title="Hoy" items={AYUDA_POR_RUTA["/"]?.items ?? []} />
         </div>
       </header>
-
-      {/* La misión ejecutable aparece antes que los paneles secundarios. */}
-      <PlanRecuperacion
-        propuesta={propuesta}
-        cargando={propCargando}
-        error={propError}
-        aviso={propAviso}
-        onCambio={() => {
-          void propRecargar();
-          void reload();
-        }}
-      />
 
 
       {/* Widget de pagos: lunes o próximos */}
