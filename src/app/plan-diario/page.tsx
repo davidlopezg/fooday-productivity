@@ -34,6 +34,8 @@ import type { EstadoEmocional } from "@/lib/plan";
 import { getCurrentISOWeek, BLOQUE_HORARIO, localYMD } from "@/lib/semana";
 import { calcularPropuestaShadow, type PropuestaShadow } from "@/lib/recuperacion/shadow";
 import { PlanShadow } from "@/components/PlanShadow";
+import { PlanRecuperacion } from "@/components/PlanRecuperacion";
+import { usePropuestaRecuperacion } from "@/lib/recuperacion/usePropuestaRecuperacion";
 import SelectorTareaPlan from "@/components/SelectorTareaPlan";
 import { agruparPorBloque, numBloquesActivos, type NumeroBloque, type TareaCandidata } from "@/lib/planBloques";
 import type {
@@ -129,6 +131,13 @@ type BloqueLocal = PlanGeneradoSimple["tu_dia_optimizado"]["bloques"][number] & 
 
 export default function PlanDiarioPage() {
   const config = useConfig();
+  const {
+    propuesta,
+    cargando: propCargando,
+    error: propError,
+    aviso: propAviso,
+    recargar: propRecargar,
+  } = usePropuestaRecuperacion(true);
   const tareasQ = useData<Tarea[]>(() => fetchTareas("pendiente"), []);
   const historialQ = useData<PlanDiario[]>(() => fetchHistorialEmocional(7), []);
 
@@ -793,6 +802,18 @@ export default function PlanDiarioPage() {
         </div>
         </div>
       </header>
+
+      {/* La misión del día y la ayuda para ejecutarla viven en el Plan Diario. */}
+      <PlanRecuperacion
+        propuesta={propuesta}
+        cargando={propCargando}
+        error={propError}
+        aviso={propAviso}
+        onCambio={() => {
+          void propRecargar();
+          tareasQ.reload();
+        }}
+      />
 
       {!config.data.minimax_api_key && !config.loading && (
         <div className="rounded-md border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-600 dark:text-amber-400">
