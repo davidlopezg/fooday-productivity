@@ -33,7 +33,6 @@ import { contextoEjecucionVacio, secuenciaEjecucion, type ContextoEjecucion } fr
 import type { EstadoEmocional } from "@/lib/plan";
 import { getCurrentISOWeek, BLOQUE_HORARIO, localYMD } from "@/lib/semana";
 import { calcularPropuestaShadow, type PropuestaShadow } from "@/lib/recuperacion/shadow";
-import { PlanShadow } from "@/components/PlanShadow";
 import { PlanRecuperacion } from "@/components/PlanRecuperacion";
 import { usePropuestaRecuperacion } from "@/lib/recuperacion/usePropuestaRecuperacion";
 import SelectorTareaPlan from "@/components/SelectorTareaPlan";
@@ -864,11 +863,6 @@ export default function PlanDiarioPage() {
 
         {/* La propuesta usa las cinco dimensiones y se recalcula al cambiarlas. */}
         <div className="mt-5 space-y-3">
-          <PlanShadow
-            propuesta={shadow}
-            cargando={tareasQ.loading || metasQ.loading || pagosQ.loading}
-            error={shadowError}
-          />
           <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
             La recomendación orienta la carga: 1 tarea con capacidad mínima,
             2 con capacidad media o hasta 3 con capacidad alta. La prioridad
