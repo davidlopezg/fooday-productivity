@@ -352,3 +352,88 @@ La implementación no debe empezar por las decisiones 4 y 5 hasta revisar sus es
 
 - \`docs/REDISENO-FUNCIONAL-UX.md\`: especificación funcional, navegación, reglas y fases.
 - \`prototypes/ux-v1/index.html\`: prototipo navegable de cinco pantallas con datos ficticios. No conecta con Supabase ni escribe datos.
+
+## 14. Inventario de conservación de la aplicación actual
+
+> **Regla de alcance:** este rediseño cambia la organización y presentación, no elimina funcionalidades. Las rutas actuales se conservan durante la migración. Una ruta puede dejar de aparecer en el menú principal y pasar a una sección secundaria, pero no se elimina ni se sustituye su capacidad sin una decisión explícita y una prueba de equivalencia.
+
+### 14.1 Correspondencia de todas las rutas actuales
+
+Esta tabla se ha contrastado con el inventario de páginas de `src/app` en la rama `main` usada como base de esta propuesta.
+
+| Ruta actual | Destino propuesto | Tratamiento |
+|---|---|---|
+| `/` | Hoy | Vista principal reorganizada |
+| `/focus` | Hoy | Focus integrado; conservar temporizador y cierre de sesión |
+| `/plan-diario` | Hoy | Integrar propuesta efectiva; conservar acceso al plan completo |
+| `/plan-diario/detalle` | Hoy | Mantener detalle del plan |
+| `/plan-diario/historico` | Revisión | Mantener histórico |
+| `/captura` | Bandeja | Integrar captura rápida |
+| `/tareas` | Bandeja | Mantener inventario, filtros y acciones |
+| `/tareas/inbox` | Bandeja | Integrar como vista de tareas por organizar |
+| `/tareas/pendientes-respuesta` | Bandeja | Mantener lista de seguimiento |
+| `/tareas/completadas` | Revisión | Mantener histórico de completadas |
+| `/norte` | Dirección | Mantener marco personal |
+| `/areas` | Dirección | Mantener gestión de áreas |
+| `/proyectos` | Dirección | Mantener gestión y detalle de proyectos |
+| `/escenarios` | Dirección | Mantener análisis de escenarios |
+| `/metas` | Dirección | Mantener metas |
+| `/metas/nueva` | Dirección | Mantener creación |
+| `/metas/detalle` | Dirección | Mantener detalle |
+| `/metas/plan` | Dirección | Mantener planificación de metas |
+| `/metas/agente` | Más → Herramientas de metas | Mantener agente |
+| `/metas/auditoria` | Más → Herramientas de metas | Mantener auditoría |
+| `/krs` | Dirección | Mantener resultados clave |
+| `/agente` | Dirección | Acceso al asistente contextual |
+| `/agentes` | Más → Agentes | Mantener centro de agentes |
+| `/semana` | Semana | Mantener vista semanal |
+| `/calendario` | Semana | Mantener calendario y bloques |
+| `/ritual-semanal` | Semana | Mantener ritual y sus escrituras |
+| `/ritual-semanal/historial` | Revisión | Mantener historial |
+| `/ritual-semanal/informe` | Revisión | Mantener informe |
+| `/informes` | Revisión | Mantener informes |
+| `/estatus` | Revisión | Mantener estatus diario |
+| `/estatus/nuevo` | Revisión | Mantener creación de estatus |
+| `/estatus/editar` | Revisión | Mantener edición |
+| `/estatus/ver` | Revisión | Mantener consulta |
+| `/dashboard-emocional` | Revisión | Mantener dashboard emocional |
+| `/dias-malos` | Revisión | Mantener herramientas de recuperación |
+| `/pagos` | Más → Finanzas | Mantener pagos y sus operaciones |
+| `/pipeline` | Más → Priorización | Mantener pipeline |
+| `/matriz` | Más → Priorización | Mantener matriz Eisenhower |
+| `/metodologia` | Más → Conocimiento | Mantener metodología |
+| `/docs` | Más → Ayuda | Mantener documentación |
+| `/configuracion` | Más → Configuración | Mantener configuración |
+| `/login` | Acceso | Mantener autenticación; no es destino de navegación |
+
+**Cobertura del inventario: 42 de 42 rutas actuales identificadas.** La tabla es un compromiso de conservación de rutas y capacidades, no significa que todas deban aparecer dentro del prototipo visual de cinco pantallas.
+
+### 14.2 Capacidades transversales que no deben perderse
+
+Además de las rutas, cualquier implementación deberá verificar expresamente que siguen funcionando:
+
+- Tareas: creación, edición, borrado protegido, recurrencia, filtros, ordenación, comentarios, preparación de tarea, sugerencias y deduplicación.
+- Planificación: compromisos semanales, tres del día, bloques de calendario, plan diario, detalle, histórico y recuperación.
+- Focus: temporizador Pomodoro compartido, pre-flight, cierre/post-focus y asociación a la tarea activa.
+- Dirección: áreas, proyectos, metas, KRs, WIGs, fases, planes, auditoría y exportación/informes de proyecto.
+- Ritual: wizard completo, borradores, pasos, temporizadores, cobertura, informe e histórico.
+- Bienestar: check-in y dimensiones emocionales, dashboard, hábitos, días malos y cierre cognitivo.
+- Finanzas: pagos puntuales y recurrentes, pagos parciales, notificaciones, sugerencias, adjuntos/facturas y lectura de documentos.
+- IA y agentes: chat, contexto, propuestas, sugerencias, centro de agentes y confirmación humana antes de escrituras.
+- Plataforma: autenticación, permisos, configuración, ayuda, tema, PWA/offline y sincronización.
+
+Esta lista es una guía de regresión funcional. Cada capacidad debe vincularse a su componente, servicio, tabla/RPC y prueba correspondiente antes de migrar su pantalla.
+
+### 14.3 Puerta obligatoria de paridad antes de retirar una vista antigua
+
+No se podrá retirar, redirigir ni ocultar definitivamente una ruta antigua hasta que:
+
+1. Cada ruta y operación tenga un destino nuevo documentado.
+2. Se hayan comprobado las operaciones de lectura y escritura, incluidos errores y permisos.
+3. Los datos históricos sigan accesibles.
+4. Existan pruebas automatizadas o una comprobación manual reproducible para los flujos críticos.
+5. Se haya validado el flujo en móvil y escritorio.
+6. El PR incluya una matriz de paridad con resultado por capacidad.
+
+Si una función todavía no tiene sustituto equivalente, se conserva su acceso original en «Más» o en su ruta actual. **La simplificación del menú nunca será motivo suficiente para eliminar una función.**
+
