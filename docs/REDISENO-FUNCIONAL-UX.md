@@ -1,0 +1,353 @@
+# Rediseño funcional — FOODAY Productivity
+
+> **Estado:** propuesta de producto y UX. No es una especificación de implementación aprobada ni autoriza cambios en producción.  
+> **Fecha:** 16 de diciembre de 2026  
+> **Base revisada:** \`main\` · \`ead810a77956f80c404919b563a5776176ce1037\`  
+> **Prototipo:** [prototypes/ux-v1/index.html](../prototypes/ux-v1/index.html)
+
+## 1. Objetivo
+
+Hacer que FOODAY Productivity sea más fácil de utilizar sin perder la lógica de negocio que ya existe.
+
+La aplicación debe ayudar a responder, en este orden:
+
+1. ¿Qué merece mi atención?
+2. ¿Qué acción concreta hago ahora?
+3. ¿Qué tengo comprometido para el resto del día y de la semana?
+4. ¿Qué debo revisar o cambiar?
+
+El principio de diseño es **menos decisiones de navegación, menos conceptos visibles y un único flujo de trabajo**. La complejidad necesaria debe permanecer disponible, pero no exigir aprendizaje para las acciones cotidianas.
+
+### No objetivos
+
+- No reescribir Supabase ni sustituir el modelo de datos.
+- No eliminar proyectos, áreas, metas, KRs, WIGs, tareas, pagos, rituales ni informes.
+- No fusionar tablas que representan conceptos distintos.
+- No permitir que la IA cambie tareas, prioridades o compromisos sin confirmación.
+- No hacer una migración visual masiva en un solo PR.
+- No cambiar ahora la arquitectura de agentes ni el runtime.
+
+## 2. Diagnóstico de producto
+
+El producto ha crecido por módulos. Las piezas funcionan como herramientas separadas, pero el usuario tiene que conocer demasiadas rutas y conceptos para combinarlas:
+
+- El día se reparte entre Hoy, Plan diario, Semana, Calendario y Focus.
+- Hay dos bandejas con conceptos próximos, aunque sus datos sean distintos.
+- La jerarquía de foco incluye WIG de meta, WIG de KR del ciclo, foco semanal de KR, WIG de tarea, tres tareas del día y tarea principal.
+- Hay varias entradas de IA, cada una con una función distinta.
+- El menú muestra muchas rutas al mismo nivel, aunque no todas tengan la misma frecuencia.
+
+El rediseño debe resolver primero la **arquitectura de experiencia**, no añadir otra capa funcional.
+
+## 3. Principios que deben gobernar el diseño
+
+1. **Una acción principal por contexto.** En Hoy, el usuario debe saber qué empezar sin comparar cinco paneles.
+2. **Una sola puerta de entrada para organizar.** Las capturas, tareas sin clasificar y tareas esperando respuesta se presentan dentro de Bandeja, sin mezclar sus tablas ni sus reglas.
+3. **La jerarquía se conserva; la jerga se oculta.** Proyecto, meta y resultado siguen diferenciados en el modelo. WIG y KR pueden aparecer como información avanzada o ayuda contextual, no como requisito para entender la pantalla.
+4. **La semana define compromisos; el día facilita la ejecución.** El plan diario selecciona y ordena, no crea una segunda lista de compromisos contradictoria.
+5. **La IA propone, la persona decide.** Las propuestas deben indicar el motivo y el efecto antes de aplicarse.
+6. **Toda escritura debe ser comprensible.** Confirmación, guardado, error, recuperación y deshacer se comunican dentro de la aplicación.
+7. **Primero móvil, también escritorio.** Acciones principales cómodas con el pulgar; vistas densas pueden ofrecer una alternativa de escritorio.
+8. **No cambiar datos por simplificar etiquetas.** La nueva interfaz debe seguir hablando con las fuentes de verdad actuales.
+
+## 4. Nueva arquitectura de navegación
+
+La navegación principal tendrá cinco destinos. «Más» contendrá las herramientas avanzadas y de configuración. No se eliminan rutas en la primera fase: se reorganizan y se accede a ellas desde un lugar coherente.
+
+| Destino principal | Qué resuelve | Rutas actuales que agrupa |
+|---|---|---|
+| **Hoy** | Empezar y ejecutar el día. | \`/\`, \`/focus\`; la experiencia diaria incorpora el contenido necesario de \`/plan-diario\`. |
+| **Bandeja** | Capturar y organizar lo que llega. | \`/captura\`, \`/tareas\`, \`/tareas/inbox\`, \`/tareas/pendientes-respuesta\`. |
+| **Dirección** | Mantener el rumbo y la estructura. | \`/norte\`, \`/areas\`, \`/proyectos\`, \`/escenarios\`, \`/metas\`, \`/krs\`, \`/metas/plan\`, \`/agente\`. |
+| **Semana** | Revisar, comprometer y proteger tiempo. | \`/ritual-semanal\`, \`/semana\`, \`/calendario\`. |
+| **Revisión** | Aprender y corregir el sistema. | \`/informes\`, \`/estatus\`, \`/dashboard-emocional\`, \`/dias-malos\`, \`/tareas/completadas\`, \`/ritual-semanal/historial\`, \`/plan-diario/historico\`. |
+| **Más** | Herramientas menos frecuentes. | \`/agentes\`, \`/pagos\`, \`/matriz\`, \`/pipeline\`, \`/metas/agente\`, \`/metas/auditoria\`, \`/metodologia\`, \`/docs\`, \`/configuracion\`, además de vistas de detalle y formularios. |
+
+### Comportamiento de navegación
+
+- En móvil: barra inferior con Hoy, Bandeja, Dirección, Semana y Revisión; Más en la cabecera.
+- En escritorio: menú lateral con esos mismos cinco destinos y un grupo secundario «Más».
+- Las vistas hijas muestran una ruta de retorno y un título específico.
+- Solo una entrada debe quedar activa. La coincidencia de rutas debe elegir la ruta más específica, no todas las que comparten prefijo.
+- El menú debe indicar cantidades solo cuando ayuden a actuar: capturas por procesar, tareas esperando respuesta o propuestas de agente pendientes.
+- El asistente contextual global no debe competir visualmente con el botón flotante de Focus. Ambos deben poder abrirse y cerrarse sin taparse.
+
+## 5. Reglas de producto: resolver las contradicciones antes de programar
+
+Esta es la parte más importante del rediseño. Hay varios mecanismos que pueden proponer qué hacer hoy. Necesitamos una regla explícita de autoridad.
+
+### 5.1 Qué decide cada capa
+
+| Capa | Decide | No debe hacer |
+|---|---|---|
+| Dirección / ciclo | Qué resultados importan a largo plazo. | Reordenar automáticamente el día. |
+| Foco semanal | En qué resultados se invertirá tiempo esta semana. | Convertirse en otra lista de tareas duplicada. |
+| Compromiso semanal | Qué tareas se han elegido para cada día; hasta tres compromisos diarios. | Ser sobrescrito silenciosamente por el planificador. |
+| Calendario | Qué bloques horarios están protegidos y qué tarea ocupa un bloque. | Crear compromisos nuevos por su cuenta. |
+| Plan diario / Modo Recuperación | Recomendar una tarea principal y una carga razonable según contexto y capacidad. | Marcar tareas hechas, descartar tareas o reescribir la semana sin permiso. |
+| IA | Ayudar a redactar, clasificar, analizar y proponer. | Ejecutar escrituras sin una confirmación explícita. |
+
+### 5.2 Regla de precedencia para Hoy
+
+El plan visible del día debe componerse de estas fuentes, en este orden:
+
+1. **Restricciones reales:** bloques fijos, compromisos ya protegidos y vencimientos relevantes. Se muestran como contexto o alertas, no se confunden con tareas.
+2. **Compromisos elegidos:** las tareas que el usuario incluyó expresamente en las tres del día durante el ritual semanal.
+3. **Recomendación de ejecución:** el motor determinista puede elegir cuál de los compromisos es la tarea principal y sugerir tareas secundarias según prioridad, fecha, KR y capacidad.
+4. **Trabajo nuevo:** una captura o tarea recibida durante el día queda en una zona de «Añadir a hoy». No cambia el plan hasta que el usuario lo acepta o solicita recalcularlo.
+
+Si una tarea semanal está bloqueada, vencida o deja de ser viable, Hoy debe explicar el conflicto y proponer alternativas. No debe ocultar el compromiso ni cambiarlo sin que el usuario lo sepa.
+
+### 5.3 Papel del estado emocional
+
+Mantener el check-in actual, pero ofrecer una entrada rápida y no intrusiva:
+
+- Energía baja.
+- Energía normal.
+- Energía alta.
+
+La evaluación detallada de las dimensiones emocionales seguirá disponible al ampliar el check-in. No debe ser un peaje obligatorio para empezar a trabajar.
+
+El estado puede ajustar la carga recomendada, nunca cambiar por sí solo el estado de las tareas ni borrar compromisos.
+
+### 5.4 Una sola propuesta efectiva
+
+Hoy debe mostrar una única propuesta efectiva. No se deben presentar como planes competidores el Plan diario y el Modo Recuperación.
+
+Para la primera implementación, conviene reutilizar el motor de selección determinista existente como base. La IA puede explicar, redactar o sugerir alternativas, pero no convertirse en un segundo motor que contradiga la selección.
+
+Antes de implementarlo, hay que documentar con precisión qué campos se leen y cuáles se escriben en \`planes_diarios\`, \`plan_diario_tareas\`, \`plan_semanal_tareas\` y el feedback de recuperación. Si dos motores escriben el mismo concepto, hay que elegir un único dueño.
+
+## 6. Flujos propuestos
+
+### 6.1 Flujo diario
+
+\`\`\`text
+Abrir Hoy
+  ├─ Ver prioridad principal y motivo
+  ├─ Check-in rápido (opcional)
+  ├─ Empezar Focus / abrir tarea
+  ├─ Consultar hasta dos acciones secundarias
+  ├─ Recibir una tarea nueva
+  │    └─ Capturar → añadir a hoy (confirmación)
+  └─ Cerrar el día / registrar resultado
+\`\`\`
+
+Reglas:
+- Una tarea principal y hasta dos secundarias en el primer nivel visual.
+- Mantenimiento, bienestar y alertas se muestran separados del trabajo prioritario.
+- Focus arranca sobre la tarea seleccionada y utiliza el Pomodoro global ya existente.
+- Al marcar una tarea como hecha, se actualizan sus reflejos del plan de forma coherente.
+- El usuario puede cambiar la tarea principal sin rehacer toda la planificación.
+- La vista detallada del plan y su histórico siguen disponibles.
+
+### 6.2 Flujo de Bandeja
+
+Una sola pantalla con vistas o pestañas:
+
+- **Capturas:** texto libre, ideas, problemas y entradas pendientes de clasificar.
+- **Tareas:** inventario y filtros de tareas.
+- **Sin organizar:** tareas sin meta o sin resultado asignado.
+- **Esperando:** tareas cuyo siguiente paso depende de una respuesta.
+
+No se deben fusionar las entidades. Cada elemento conserva la acción adecuada: convertir captura, crear tarea, asignar proyecto/meta/resultado, crear pago, marcar respuesta recibida, archivar o descartar.
+
+La clasificación automática puede proponer una categoría, pero debe permitir corregirla antes de aplicar cambios.
+
+### 6.3 Flujo de Dirección
+
+La jerarquía debe poder leerse de arriba abajo:
+
+\`\`\`text
+Área → Proyecto → Meta → Resultado medible → Tarea
+\`\`\`
+
+- El área agrupa ámbitos de responsabilidad.
+- El proyecto agrupa trabajo relacionado.
+- La meta expresa un cambio que se quiere conseguir.
+- El resultado medible explica cómo se sabrá si se consiguió.
+- La tarea es una acción concreta.
+
+No se deben presentar todos los campos de todos los niveles al crear un elemento. El formulario comienza por lo mínimo y revela campos avanzados cuando aportan valor.
+
+### 6.4 Flujo semanal
+
+Se propone convertir el ritual, la planificación de días y el calendario en un recorrido coherente:
+
+1. **Revisar:** proyectos y metas vivas, pausadas o bloqueadas. Mantener la edición detallada como expansión.
+2. **Elegir foco:** seleccionar hasta tres resultados de la semana. La distinción entre WIG de ciclo y foco semanal se explica al desplegar detalles.
+3. **Comprometer:** seleccionar un inventario razonable de tareas y hasta tres compromisos por día.
+4. **Proteger tiempo:** opcionalmente asignar tareas a bloques horarios en el calendario.
+
+El ritual actual tiene cinco pasos y un borrador local. No se debe reemplazar hasta comprobar que todas sus decisiones y escrituras tienen un destino equivalente en el nuevo recorrido. La primera iteración puede conservar internamente los cinco pasos y simplificar solo la presentación.
+
+### 6.5 Asistente y agentes
+
+- Mantener un único punto de entrada visible para el asistente general.
+- El asistente recibe contexto de la pantalla en la que se abre: tarea, meta, proyecto o semana.
+- Sus capacidades principales se presentan como Pensar, Organizar y Ejecutar.
+- El Centro de agentes permanece en Más, como consola avanzada.
+- Las propuestas de agentes se revisan en una bandeja común, con explicación, cambios previstos y acciones de aceptar/rechazar.
+- No se duplican asistentes flotantes ni botones de IA que hagan lo mismo.
+
+## 7. Contrato de las cinco pantallas principales
+
+### 7.1 Hoy — ejecutar
+
+**Objetivo:** encontrar la siguiente acción útil en pocos segundos.
+
+Orden visual:
+
+1. Fecha y estado/capacidad del día.
+2. Tarjeta de tarea principal, con razón de selección, tiempo estimado y acción «Empezar Focus».
+3. Hasta dos tareas secundarias.
+4. Preparación nocturna disponible y pasos humanos pendientes.
+5. Captura rápida / añadir tarea al día.
+6. Información secundaria plegada: pagos próximos, vencimientos, WIGs, indicadores y acceso al plan completo.
+
+No mostrar todos los paneles estratégicos con la misma jerarquía visual.
+
+### 7.2 Bandeja — vaciar y organizar
+
+**Objetivo:** procesar lo que entra sin tener que decidir primero en qué pantalla hacerlo.
+
+Elementos:
+- Campo de captura rápida siempre visible.
+- Pestañas Capturas, Tareas, Sin organizar y Esperando.
+- Filtros y búsqueda compartidos cuando sean aplicables.
+- Acciones contextuales por tipo de elemento.
+- Contador de pendientes y estado vacío que indique el siguiente paso.
+
+### 7.3 Dirección — mantener el rumbo
+
+**Objetivo:** comprobar si el trabajo diario está conectado con resultados relevantes.
+
+Elementos:
+- Resumen de áreas y proyectos activos.
+- Metas agrupadas por proyecto.
+- Resultados medibles dentro de cada meta.
+- Progreso y siguiente acción asociada.
+- Vistas avanzadas de auditoría, escenarios y plan trimestral en segundo nivel.
+
+### 7.4 Semana — decidir y proteger
+
+**Objetivo:** elegir compromisos realistas y distribuirlos.
+
+Elementos:
+- Semana actual y navegación anterior/siguiente.
+- Foco semanal de hasta tres resultados.
+- Lista de tareas que entran en la semana.
+- Tres compromisos por día como máximo en la vista principal.
+- Vista de agenda por días en móvil y columnas en escritorio.
+- Calendario de bloques horarios como segunda capa, no como otro plan rival.
+- Estado del borrador y confirmación de guardado siempre visibles.
+
+### 7.5 Revisión — aprender sin culpabilizar
+
+**Objetivo:** distinguir actividad de progreso real.
+
+Elementos:
+- ¿Se realizó la tarea principal?
+- ¿Qué resultados medibles avanzaron?
+- Tareas completadas, pospuestas y bloqueadas.
+- Tiempo de foco, hábitos y estado emocional como contexto.
+- Tendencias semanales, no solo contadores acumulados.
+- Días malos y mecanismos de recuperación sin lenguaje punitivo.
+
+Los indicadores no deben premiar el volumen de tareas por encima de la consecución de resultados.
+
+## 8. Lenguaje e interfaz
+
+### Vocabulario recomendado
+
+| Concepto interno | Etiqueta principal | Detalle opcional |
+|---|---|---|
+| WIG de meta | Meta prioritaria | WIG |
+| WIG de KR del ciclo | Resultado clave del ciclo | KR / WIG del ciclo |
+| Foco semanal de KR | Resultado de esta semana | Foco semanal |
+| WIG de tarea | Acción prioritaria | WIG de tarea |
+| Tres del día | Compromisos de hoy | — |
+| Modo Recuperación | Ajustar carga de hoy | Motor de selección |
+| Captura | Nota por procesar | Captura GTD |
+
+No cambiar identificadores, enums ni columnas por modificar el lenguaje de la interfaz.
+
+### Estados comunes que toda pantalla debe resolver
+
+- Cargando: esqueleto estable, sin saltos de layout.
+- Vacío: explicación breve y una siguiente acción.
+- Guardando: control deshabilitado y feedback junto a la acción.
+- Guardado: confirmación discreta y persistente el tiempo suficiente.
+- Error: mensaje comprensible, conservar lo escrito y ofrecer reintento.
+- Sin conexión: indicar si el dato está guardado localmente o no.
+- Conflicto de datos: explicar qué versión prevalece y permitir revisar.
+- Acción destructiva: diálogo propio, nombre del elemento, consecuencias y opción de cancelar; deshacer cuando sea viable.
+
+## 9. Accesibilidad y móvil
+
+- Objetivos táctiles recomendados de al menos 44 × 44 CSS px para las acciones principales.
+- No depender exclusivamente del color para indicar estado o prioridad.
+- Etiquetas asociadas a todos los controles.
+- Orden de foco lógico, navegación por teclado y foco visible.
+- Los diálogos deben devolver el foco al control que los abrió.
+- En móvil, evitar tablas anchas como única representación.
+- La barra inferior debe respetar safe areas y no tapar el último elemento desplazable.
+- El drag & drop nunca debe ser el único modo de ordenar o asignar: ofrecer acciones alternativas.
+
+## 10. Plan de implementación por incrementos
+
+No se recomienda un PR de rediseño total. Cada fase debe poder desplegarse, probarse y revertirse por separado.
+
+| Fase | Alcance | Resultado verificable |
+|---|---|---|
+| 0. Contrato de producto | Acordar jerarquía de datos, precedencia y términos. | Esta especificación corregida y aprobada. |
+| 1. Navegación | Agrupar rutas, navegación móvil/escritorio y estado activo exacto. | Se llega a todas las funciones existentes sin perder rutas. |
+| 2. Bandeja | Unificar la experiencia sin fusionar tablas. | Capturar y procesar cada tipo de entrada. |
+| 3. Hoy | Una única propuesta efectiva, Focus y captura contextual. | No hay dos planes rivales ni escrituras silenciosas. |
+| 4. Semana | Recorrido de revisión, foco, compromisos y agenda. | Las decisiones del ritual se conservan; borrador recuperable. |
+| 5. Dirección y Revisión | Jerarquía legible y métricas centradas en resultados. | Se conserva trazabilidad meta → resultado → tarea. |
+| 6. Calidad transversal | Errores, deshacer, guardados, accesibilidad y móvil. | Patrones consistentes en todas las rutas. |
+
+### Puertas de calidad antes de cada PR
+
+1. Identificar las rutas, componentes, tablas, RPC y campos afectados.
+2. Documentar el comportamiento actual y el nuevo.
+3. Añadir criterios de aceptación observables.
+4. No mezclar cambios de UX con refactors amplios de lógica.
+5. Ejecutar \`npm run typecheck\`, \`npm test\` y los checks de CI.
+6. Probar escritorio y móvil; incluir prueba de navegación por teclado cuando corresponda.
+7. Comprobar RLS y escrituras con el usuario propietario.
+8. Verificar que se puede volver atrás sin pérdida de datos.
+9. PR pequeño, capturas antes/después y lista de rutas probadas.
+
+## 11. Criterios de aceptación globales
+
+El rediseño se considera satisfactorio cuando:
+
+- Un usuario puede abrir Hoy y empezar la tarea principal sin tener que visitar Plan diario, Semana y Focus para entender qué hacer.
+- Una tarea nueva puede capturarse desde cualquier contexto y procesarse desde Bandeja.
+- Una captura y una tarea sin organizar siguen siendo entidades distintas aunque aparezcan en la misma pantalla.
+- Las tres tareas comprometidas para un día no son sustituidas silenciosamente por el planificador.
+- Existe una sola propuesta efectiva del día y se puede explicar por qué ha elegido esa tarea.
+- WIG/KR siguen siendo utilizables sin dominar la terminología.
+- Las funciones actuales siguen accesibles, aunque estén en un segundo nivel.
+- Los errores de guardado no dependen de alertas nativas ni de la consola del navegador.
+- El uso principal es cómodo en móvil sin depender de drag & drop.
+- Ningún cambio de UX provoca pérdida o duplicación de datos.
+
+## 12. Decisiones que requieren validación antes de la implementación
+
+Estas decisiones se dejan explícitas para no codificar supuestos:
+
+1. **Tres compromisos diarios:** confirmar si el límite de tres es un compromiso firme o una referencia flexible.
+2. **Check-in emocional:** acordar qué campos se muestran en modo rápido y cuáles quedan en detalle.
+3. **Pagos:** mantenerlos bajo Más o darles acceso contextual desde Hoy y Bandeja según vencimiento.
+4. **Planificación diaria:** confirmar si el motor determinista de recuperación debe ser el único selector principal y qué papel queda para la generación IA actual.
+5. **Ritual semanal:** decidir si se conserva el wizard de cinco pasos en la primera fase y solo se simplifica su navegación.
+
+La implementación no debe empezar por las decisiones 4 y 5 hasta revisar sus escrituras y los casos de sincronización.
+
+## 13. Archivos de esta propuesta
+
+- \`docs/REDISENO-FUNCIONAL-UX.md\`: especificación funcional, navegación, reglas y fases.
+- \`prototypes/ux-v1/index.html\`: prototipo navegable de cinco pantallas con datos ficticios. No conecta con Supabase ni escribe datos.
