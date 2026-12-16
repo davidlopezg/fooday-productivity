@@ -472,7 +472,7 @@ function SubtareasEditor({
             )}
           </div>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Micro-pasos accionables (verbo + objeto concreto, primera persona, imperativo). Los minutos a la derecha ajustan el timer del Focus.
+            El primer micro-paso debe ser algo que puedas hacer físicamente en menos de 10 minutos. Después, desglosa el resto solo si ayuda a ejecutar.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
@@ -711,8 +711,7 @@ function SubtareasEditorLite({
               Subtareas (desglose)
             </div>
             <p className="mt-0.5 text-[11px] text-muted-foreground">
-              Opcional. La IA solo desglosa si se lo pides: al guardar no pasa
-              nada por su cuenta.
+              Opcional. Si la tarea es compleja, empieza por el primer movimiento concreto; la IA solo desglosa si se lo pides.
             </p>
           </div>
           <span className="ml-2 text-xs text-muted-foreground">
@@ -1076,7 +1075,7 @@ function AdjuntosEditor({
             )}
           </div>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            Máx 10 MB por archivo. Se guardan en tu Storage privado.
+            Documentos, datos o referencias necesarios para ejecutar. Máx 10 MB por archivo; se guardan en tu Storage privado.
           </p>
         </div>
       </div>
@@ -1402,8 +1401,8 @@ export function EditarModal({
             <input className={field} value={form.titulo} onChange={(e) => setForm({ ...form, titulo: e.target.value })} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-muted-foreground">Descripción</span>
-            <textarea rows={3} className={field} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} />
+            <span className="mb-1 block text-xs text-muted-foreground">Resultado y contexto de la tarea</span>
+            <textarea rows={3} className={field} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} placeholder="¿Qué resultado concreto debe producir esta tarea? Añade solo el contexto necesario para ejecutarla." />
           </label>
 
           {/* Issue #75: el MISMO orden que el alta ("Nueva tarea"): de lo
@@ -1796,12 +1795,13 @@ export function CrearModal({
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs text-muted-foreground">Descripción</span>
+            <span className="mb-1 block text-xs text-muted-foreground">Resultado y contexto de la tarea</span>
             <textarea
               rows={3}
               className={field}
               value={form.descripcion}
               onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
+              placeholder="¿Qué resultado concreto debe producir esta tarea? Añade solo el contexto necesario para ejecutarla."
             />
           </label>
 
