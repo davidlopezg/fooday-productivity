@@ -4,7 +4,7 @@
 // El resumen se guarda como comentario estructurado en la tarea: no requiere
 // una tabla nueva y queda junto al historial de trabajo de esa tarea.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePomodoro } from "@/lib/pomodoroStore";
 import { marcarTareaSubtareaHecha } from "@/lib/mutations";
 import { crearComentario } from "@/lib/mutations";
@@ -30,6 +30,15 @@ export function PostFocusDialog() {
   const [decisiones, setDecisiones] = useState("");
   const [bloqueos, setBloqueos] = useState("");
   const [siguientePaso, setSiguientePaso] = useState("");
+
+  useEffect(() => {
+    setResultado("");
+    setHallazgos("");
+    setDecisiones("");
+    setBloqueos("");
+    setSiguientePaso("");
+    setError(null);
+  }, [postFocusPendiente]);
 
   if (!postFocusPendiente) return null;
 
