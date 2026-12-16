@@ -122,7 +122,7 @@ export function derivarCapacidad(args: {
   ) {
     return {
       capacidad: "amarillo",
-      nivel: nivelDeCapacidad({ semaforo: null, ...estado }),
+      nivel: "media",
       origen: "estimado",
     };
   }
