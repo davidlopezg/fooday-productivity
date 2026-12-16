@@ -195,6 +195,19 @@ El área agrupa ámbitos de responsabilidad; el proyecto agrupa trabajo relacion
 
 No se deben presentar todos los campos de todos los niveles al crear un elemento. El formulario comienza por lo mínimo y revela campos avanzados cuando aportan valor.
 
+#### Alta y desarrollo de una meta: recorrido que debe seguir siendo visible
+
+El resumen no crea una meta por arte de magia ni debe ocultar el recorrido actual:
+
+1. Dirección → Metas → **Nueva meta**.
+2. El formulario conserva título, descripción, estado, prioridad, área, ámbito personal/profesional, proyecto, tags, fecha de inicio, fecha objetivo y la posibilidad de bloquear esa fecha como crítica.
+3. En «Clasificación y contexto» se mantienen el contexto y la situación actual que alimentan al agente.
+4. El usuario puede guardar la meta manualmente o pedir que la IA genere una propuesta de plan.
+5. La propuesta muestra KRs y tareas para revisar, ajustar y aplicar. No se aplica sin decisión del usuario.
+6. Tras crearla, se abre el detalle de la meta: desde allí se editan sus datos, se añaden KRs a uno o varios periodos, se crean tareas para cada KR, se asignan tareas existentes, se ordenan elementos y se puede pedir a la IA ampliar un KR o el plan.
+
+La nueva arquitectura debe mantener visibles los puntos de entrada «Nueva meta», «Agente», «Auditoría» y «Plan trimestral». No basta con mostrar metas existentes como nodos en un árbol. La pantalla de creación y el detalle siguen siendo espacios de trabajo completos.
+
 ### 6.4 Flujo semanal
 
 Se propone convertir el ritual, la planificación de días y el calendario en un recorrido coherente:
@@ -205,6 +218,22 @@ Se propone convertir el ritual, la planificación de días y el calendario en un
 4. **Proteger tiempo:** opcionalmente asignar tareas a bloques horarios en el calendario.
 
 El ritual actual tiene cinco pasos y un borrador local. No se debe reemplazar hasta comprobar que todas sus decisiones y escrituras tienen un destino equivalente en el nuevo recorrido. La primera iteración puede conservar internamente los cinco pasos y simplificar solo la presentación.
+
+### 6.6 Pagos — conservar el módulo financiero completo
+
+Pagos se mantiene como espacio de trabajo propio dentro de «Más / Finanzas», con acceso visible desde la navegación global y, cuando proceda, avisos contextuales en Hoy. No se convierte en una lista secundaria de tareas.
+
+El recorrido operativo que debe conservarse es:
+
+1. Abrir **Pagos** y alternar entre «Este lunes», «Pendientes» e «Histórico», manteniendo búsqueda, importes acumulados, vencimientos y estados.
+2. Elegir **Nuevo pago** para abrir el formulario. Mantener proveedor, concepto, categoría, importe total, fecha de emisión, vencimiento, método, prioridad, fecha programada y notas.
+3. En el alta, permitir subir un PDF de factura; mostrar los datos detectados y avisos, y exigir revisión antes de aplicarlos al formulario.
+4. Desde una obligación, poder marcar como pagada, registrar un pago parcial, editar, programar/desprogramar, anular, desanular o eliminar según su estado y permisos.
+5. Mantener el historial de movimientos de pagos parciales y el saldo restante.
+6. Mantener el gestor de reglas recurrentes: crear/editar reglas, generar pagos del mes y gestionar fechas de vigencia.
+7. Mantener la sugerencia IA de programación para próximos lunes, con aplicación individual o múltiple solo tras decisión del usuario.
+
+La nueva interfaz debe conservar las operaciones transaccionales y sus RPC actuales. Los botones no deben convertirse en acciones decorativas ni en accesos que terminen en una pantalla vacía.
 
 ### 6.5 Asistente y agentes
 
@@ -359,6 +388,8 @@ El rediseño se considera satisfactorio cuando:
 - Existe una sola propuesta efectiva del día y se puede explicar por qué ha elegido esa tarea.
 - WIG/KR siguen siendo utilizables sin dominar la terminología.
 - Las funciones actuales siguen accesibles, aunque estén en un segundo nivel.
+- Cada operación actual tiene un punto de entrada reconocible y una ruta de destino documentada; incluye altas de metas, KRs, tareas y pagos, edición, adjuntos, recurrencias, pagos parciales, informes y herramientas IA.
+- Ningún flujo se considera migrado solo porque su pantalla principal tenga una tarjeta equivalente: deben existir sus formularios, acciones, estados, confirmaciones, errores e historiales.
 - Los errores de guardado no dependen de alertas nativas ni de la consola del navegador.
 - El uso principal es cómodo en móvil sin depender de drag & drop.
 - Ningún cambio de UX provoca pérdida o duplicación de datos.
