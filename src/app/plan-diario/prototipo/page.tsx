@@ -74,14 +74,18 @@ export default function PlanDiarioPrototypePage() {
 
   function changeTotal(next: number) {
     setTotal(next);
-    setOthers((current) => current.slice(0, Math.max(0, next - 1)));
-    while (others.length < next - 1) {
-      const used = new Set([mission, ...others]);
-      const nextTask = library.find((task) => !used.has(task.id));
-      if (!nextTask) break;
-      setOthers((current) => current.length < next - 1 ? [...current, nextTask.id] : current);
-      break;
-    }
+    setOthers((current) => {
+      const updated = current.slice(0, Math.max(0, next - 1));
+      const used = new Set([mission, ...updated]);
+      for (const task of library) {
+        if (updated.length >= next - 1) break;
+        if (!used.has(task.id)) {
+          updated.push(task.id);
+          used.add(task.id);
+        }
+      }
+      return updated;
+    });
   }
 
   const taskPicker = picker !== null;
