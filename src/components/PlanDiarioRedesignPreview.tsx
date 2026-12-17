@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PlanRecuperacion } from "@/components/PlanRecuperacion";
 import type { EstadoEmocional } from "@/lib/plan";
 import type { PropuestaShadow } from "@/lib/recuperacion/shadow";
@@ -31,6 +31,14 @@ export default function PlanDiarioRedesignPreview({ estado, onEstadoChange, esta
   const [editing, setEditing] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
 
+  useEffect(() => {
+    if (!propuesta) return;
+    setTotal(propuesta.capacidad === "rojo" ? 1 : propuesta.capacidad === "amarillo" ? 2 : 4);
+  }, [propuesta?.capacidad]);
+
+  const capacidadLabel = propuesta?.capacidad === "rojo" ? "Capacidad reducida"
+    : propuesta?.capacidad === "verde" ? "Capacidad amplia"
+      : propuesta?.capacidad === "amarillo" ? "Capacidad moderada" : "Pendiente de análisis";
   const missionTask = library.find((task) => task.id === mission) ?? library[0];
   const visibleOthers = others.slice(0, Math.max(0, total - 1));
   const filtered = useMemo(() => {
@@ -150,7 +158,7 @@ export default function PlanDiarioRedesignPreview({ estado, onEstadoChange, esta
               <h2 className="mt-1 text-lg font-semibold">Cansado, con la mente acelerada</h2>
               <p className="mt-1 text-sm text-muted-foreground">Cuerpo tenso · Necesitas claridad · Sensación de saturación</p>
             </div>
-            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">Capacidad moderada</span>
+            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">{capacidadLabel}</span>
           </div>
           <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
