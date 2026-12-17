@@ -50,7 +50,9 @@ export default function PlanDiarioRedesignPreview({ estado, onEstadoChange, esta
   function chooseTask(id: string) {
     if (picker === "mission") setMission(id);
     else if (typeof picker === "number") {
-      setOthers((current) => current.map((value, index) => index === picker ? id : value));
+      setOthers((current) => picker >= current.length
+        ? [...current, id]
+        : current.map((value, index) => index === picker ? id : value));
     }
     setPicker(null);
     setQuery("");
