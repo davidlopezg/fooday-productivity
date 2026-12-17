@@ -855,6 +855,7 @@ export default function PlanDiarioPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <HelpDrawer title="Plan diario" items={AYUDA_POR_RUTA["/plan-diario"]?.items ?? []} />
+        <button type="button" onClick={() => setMostrarRedisenyo(true)} className="rounded-md border border-primary/40 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10">Ver rediseño</button>
         <div className="flex gap-2 text-xs">
           <Link
             href="/plan-diario/historico"
