@@ -4425,8 +4425,8 @@ export default function DocsPage() {
           <li className="flex gap-3 rounded-lg border border-teal-500/20 bg-background/40 p-3">
             <span className="shrink-0 font-mono text-xs font-bold text-teal-700 dark:text-teal-300 sm:text-sm">2026-12-17</span>
             <span className="text-muted-foreground">
-              <strong className="text-foreground">Prototipo interactivo del rediseño del Plan Diario (issue #146).</strong>{" "}
-              Nueva ruta <code className="rounded bg-muted px-1.5 py-0.5 text-xs">/plan-diario/prototipo</code> para validar la jerarquía entre misión crítica y tareas complementarias. Permite cambiar la carga total, buscar y sustituir tareas, editarlas y crear otras desde el mismo contexto. Utiliza datos de ejemplo y no escribe en la base de datos; es una maqueta para recoger feedback antes de integrar el rediseño en el flujo real.
+              <strong className="text-foreground">Vista previa del rediseño del Plan Diario (issue #146).</strong>{" "}
+              La ruta principal <code className="rounded bg-muted px-1.5 py-0.5 text-xs">/plan-diario</code> muestra la nueva jerarquía entre misión crítica y tareas complementarias. Conserva el check-in emocional y el análisis actual; la selección de tareas usa datos de ejemplo y no modifica la base de datos.
             </span>
           </li>
 
