@@ -144,28 +144,34 @@ export function TareasPendientesEditor({
 
 export function TareasPendientesResumen({ raw }: { raw: string | null | undefined }) {
   const tareas = leerTareasPendientes(raw);
-  if (!tareas.length) {
-    return <p className="text-sm text-muted-foreground">No hay tareas pendientes registradas.</p>;
-  }
   return (
-    <div className="space-y-3">
-      {tareas.map((item, index) => (
+    <section className="sm:col-span-2 space-y-3">
+      <h3 className="text-sm font-semibold">Tareas que no pudiste terminar</h3>
+      {!tareas.length ? (
+        <p className="text-sm text-muted-foreground">No hay tareas pendientes registradas.</p>
+      ) : tareas.map((item, index) => (
         <article key={index} className="rounded-lg border border-border bg-background/50 p-3">
-          <h3 className="whitespace-pre-wrap text-sm font-semibold">{item.tarea || `Tarea ${index + 1} (sin título)`}</h3>
+          <h4 className="whitespace-pre-wrap text-sm font-semibold">
+            {item.tarea || `Tarea ${index + 1} (sin título)`}
+          </h4>
           <dl className="mt-3 space-y-3">
             {PREGUNTAS_SEGUIMIENTO.map((pregunta, preguntaIndex) => {
               const respuesta = item.respuestas[pregunta.key]?.trim();
-              if (!respuesta) return null;
               return (
                 <div key={pregunta.key}>
-                  <dt className="text-xs font-semibold text-muted-foreground">{preguntaIndex + 1}. {pregunta.titulo}</dt>
-                  <dd className="mt-0.5 whitespace-pre-wrap text-sm">{respuesta}</dd>
+                  <dt className="text-xs font-semibold text-muted-foreground">
+                    {preguntaIndex + 1}. {pregunta.titulo}
+                  </dt>
+                  <dd className="mt-0.5 text-xs text-muted-foreground">{pregunta.descripcion}</dd>
+                  <dd className="mt-1 whitespace-pre-wrap text-sm">
+                    {respuesta || <span className="italic text-muted-foreground">Sin respuesta</span>}
+                  </dd>
                 </div>
               );
             })}
           </dl>
         </article>
       ))}
-    </div>
+    </section>
   );
 }
