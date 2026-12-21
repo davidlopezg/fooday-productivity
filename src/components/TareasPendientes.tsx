@@ -75,6 +75,7 @@ export function TareasPendientesEditor({
 
   return (
     <div className="space-y-3">
+      <h3 className="text-sm font-semibold">Tareas que no pudiste terminar</h3>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
           Añade cada tarea pendiente por separado y completa su seguimiento para poder retomarla sin perder contexto.
