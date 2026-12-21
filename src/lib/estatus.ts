@@ -409,7 +409,28 @@ export function evaluarAuditoria20_80(e: EstatusDiario): EvaluacionAuditoria {
 
   const contras: string[] = [];
   if (e.bloqueos_procrastinacion?.trim()) contras.push(e.bloqueos_procrastinacion.trim());
-  if (e.tareas_no_terminadas?.trim()) contras.push(`Quedó pendiente: ${e.tareas_no_terminadas.trim()}`);
+  const tareasPendientesTexto = (() => {
+    const raw = e.tareas_no_terminadas?.trim() ?? "";
+    if (!raw) return "";
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        parsed && typeof parsed === "object" &&
+        "version" in parsed && parsed.version === 1 &&
+        "tareas" in parsed && Array.isArray(parsed.tareas)
+      ) {
+        return parsed.tareas
+          .filter((t): t is { tarea?: unknown } => !!t && typeof t === "object")
+          .map((t) => typeof t.tarea === "string" ? t.tarea.trim() : "")
+          .filter(Boolean)
+          .join("; ");
+      }
+    } catch {
+      // Compatibilidad con los registros anteriores en texto plano.
+    }
+    return raw;
+  })();
+  if (tareasPendientesTexto) contras.push(`Quedó pendiente: ${tareasPendientesTexto}`);
   if ((e.uso_movil_min ?? 0) > 90) contras.push(`Móvil: ${e.uso_movil_min} min (> 1h30)`);
   if (e.audit_sintio === "corri") contras.push("Sintió que corrió sin cumplir");
   if (e.audit_sintio === "nada") contras.push("Sintió que no hizo nada");
