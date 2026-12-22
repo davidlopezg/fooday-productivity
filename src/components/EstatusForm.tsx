@@ -14,6 +14,7 @@ import {
   type HabitosValue,
 } from "@/components/HabitosGrid";
 import { HABITO_COLUMNA, type ComidaInput, type EstatusConComidas } from "@/lib/types";
+import { TareasPendientesEditor, leerTareasPendientes, guardarTareasPendientes } from "@/components/TareasPendientes";
 import {
   CAMPO_MEJORA_MANANA,
   CHECKLIST_REVISION,
@@ -104,6 +105,9 @@ export function EstatusForm({
   const [habitos, setHabitos] = useState<HabitosValue>(() =>
     estatusInicial ? habitosDeEstatus(estatusInicial) : HABITOS_VACIO,
   );
+  const [tareasPendientes, setTareasPendientes] = useState(() =>
+    leerTareasPendientes(estatusInicial?.tareas_no_terminadas),
+  );
   const [comidas, setComidas] = useState<ComidaInput[]>(
     () => datos.comidas ?? [],
   );
@@ -133,6 +137,7 @@ export function EstatusForm({
       );
       const payload: EstatusInput = {
         ...datos,
+        tareas_no_terminadas: guardarTareasPendientes(tareasPendientes),
         fecha,
         ...habitosPrefijados, // 9 campos habito_*
         comidas,
@@ -218,12 +223,9 @@ export function EstatusForm({
             onChange={(v) => set("correos_importantes", v || null)}
             rows={2}
           />
-          <Textarea
-            label="Tareas que no pudiste terminar"
-            value={datos.tareas_no_terminadas ?? ""}
-            onChange={(v) => set("tareas_no_terminadas", v || null)}
-            rows={2}
-          />
+          <div className="sm:col-span-2">
+            <TareasPendientesEditor value={tareasPendientes} onChange={setTareasPendientes} />
+          </div>
         </Grid2>
       </Section>
 

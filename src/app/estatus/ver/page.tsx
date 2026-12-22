@@ -25,6 +25,7 @@ import { MicroAccionCard } from "@/components/MicroAccionCard";
 import { Auditoria20_80 } from "@/components/Auditoria20_80";
 import { CierreCognitivo } from "@/components/CierreCognitivo";
 import { ComidasList } from "@/components/ComidasEditor";
+import { TareasPendientesResumen } from "@/components/TareasPendientes";
 import { HABITOS_META } from "@/lib/types";
 import {
   CHECKLIST_REVISION,
@@ -223,7 +224,7 @@ function EstatusDetalleInner() {
           <CampoSimple label="¿Trabajaste en tu futuro ideal?" v={estatus.trabajo_futuro_ideal} />
           <CampoSimple label="Tareas nuevas que entraron" v={estatus.tareas_nuevas} />
           <CampoSimple label="Correos/mensajes importantes" v={estatus.correos_importantes} />
-          <CampoSimple label="Tareas que no pudiste terminar" v={estatus.tareas_no_terminadas} />
+          <div className="sm:col-span-2"><TareasPendientesResumen raw={estatus.tareas_no_terminadas} /></div>
         </div>
       </Seccion>
 
