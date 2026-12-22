@@ -25,6 +25,8 @@ const TESTS = [
   "src/lib/planBloques.test.mjs",
   "src/lib/plan-historico.test.mjs",
   "src/lib/progreso-plan.test.mjs",
+  "src/lib/planning-contract.integration.test.mjs",
+  "src/lib/planning-mutations.test.mjs",
   "src/lib/llm-retry.test.mjs",
   "src/lib/proyectos.test.mjs",
   "src/lib/metas.test.mjs",
