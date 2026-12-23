@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { CrearModal, EditarModal } from "@/components/TareaModal";
 import { fetchTareas } from "@/lib/queries";
 import { useData } from "@/lib/useData";
-import { PlanRecuperacion } from "@/components/PlanRecuperacion";
 import type { EstadoEmocional } from "@/lib/plan";
 import type { PropuestaShadow } from "@/lib/recuperacion/shadow";
 import {
@@ -67,9 +66,6 @@ export default function PlanDiarioRedesignPreview({
   estadoConfirmado,
   onConfirmar,
   propuesta,
-  cargando,
-  error,
-  aviso,
   onCambio,
   onBack,
 }: Props) {
@@ -353,9 +349,9 @@ export default function PlanDiarioRedesignPreview({
 
         <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
           <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Antes de planificar</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Check-in diario</p>
             <h2 className="text-lg font-semibold">¿Cómo estás hoy?</h2>
-            <p className="text-sm text-muted-foreground">Conservamos el check-in emocional actual. La propuesta aparece después de confirmar tus respuestas.</p>
+            <p className="text-sm text-muted-foreground">Cuéntanos cómo estás. Con esto ajustaremos la carga y las prioridades de hoy.</p>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {PREGUNTAS.map(([key, label, options]) => (
@@ -398,11 +394,6 @@ export default function PlanDiarioRedesignPreview({
           </p>
           {errorCheckin && <p role="alert" className="mt-2 text-sm text-red-600">{errorCheckin}</p>}
           <p className="mt-2 text-xs text-muted-foreground">Puntuación: {puntuacion}/8 · {capacidadCalculada === "alta" ? "Alta" : capacidadCalculada === "media" ? "Media" : "Baja"}.</p>
-          {estadoConfirmado && (
-            <div className="mt-4 border-t border-border pt-4">
-              <PlanRecuperacion propuesta={propuesta} cargando={cargando} error={error} aviso={aviso} onCambio={onCambio} />
-            </div>
-          )}
         </section>
         {estadoConfirmado && (
         <>
@@ -410,9 +401,9 @@ export default function PlanDiarioRedesignPreview({
         <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tu punto de partida</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Tu capacidad de hoy</p>
               <h2 className="mt-1 text-lg font-semibold">{capacidadLabel}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Calculada por tus cuatro respuestas. Puedes cambiarla sin alterar el check-in.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Calculada automáticamente. Corrígela solo si no refleja cómo te encuentras.</p>
             </div>
             <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">{puntuacion}/8</span>
           </div>
@@ -427,13 +418,6 @@ export default function PlanDiarioRedesignPreview({
               <option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option>
             </select>
           </div>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <label htmlFor="task-count" className="text-sm font-semibold">¿Cuántas tareas quieres asumir?</label>
-            <select id="task-count" value={total} onChange={(e) => cambiarTotal(Number(e.target.value))}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm sm:min-w-44">
-              {[0,1,2,3].map((n) => <option key={n} value={n}>{n === 0 ? "Ninguna" : n === 1 ? "Una tarea" : n + " tareas"}</option>)}
-            </select>
-          </div>
           <p className="mt-3 rounded-lg bg-muted/60 px-3 py-2.5 text-xs leading-5 text-muted-foreground">
             La recomendación busca evitar que abras demasiados frentes. Una tarea principal clara y el resto como apoyo, sin convertir el día en una lista interminable.
           </p>
@@ -442,17 +426,18 @@ export default function PlanDiarioRedesignPreview({
         {total === 0 ? (
           <section className="rounded-2xl border border-border bg-card p-5">
             <h2 className="text-lg font-semibold">Hoy no asumimos tareas</h2>
-            <p className="mt-1 text-sm text-muted-foreground">La capacidad baja también puede significar parar. Solo cambia esta decisión si aparece un compromiso urgente con consecuencias reales.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Puedes dedicar el día a recuperarte. Si aparece algo realmente urgente, podrás volver a incluir una prioridad.</p>
+            <button type="button" onClick={() => { setTotalOverride(1); setGuardado(false); }} className="mt-3 rounded-lg border border-border px-3 py-2 text-sm font-semibold">Volver a incluir una prioridad</button>
           </section>
         ) : <section className="space-y-3">
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">01 · Lo que más importa</p>
-            <h2 className="text-xl font-semibold">Tu misión crítica</h2>
+            <h2 className="text-xl font-semibold">Tu prioridad de hoy</h2>
             <p className="text-sm leading-5 text-muted-foreground">FOODAY sugiere una prioridad a partir de los riesgos, compromisos y tareas activas. No es una decisión automática.</p>
           </div>
           <article className="rounded-2xl border-2 border-amber-500/50 bg-amber-500/[0.07] p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-200">Misión crítica</span>
+              <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:text-amber-200">Prioridad principal</span>
               <span className="text-xs text-muted-foreground">Prioridad principal · 01</span>
             </div>
             {mision ? (
@@ -471,15 +456,16 @@ export default function PlanDiarioRedesignPreview({
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">{mision.descripcion || "Sin descripción adicional."}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" onClick={() => { setTotalOverride(0); setComplementarias([]); setSeleccionCargada(true); setGuardado(false); }} className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted">Hoy necesito parar</button>
                   <button type="button" onClick={() => setEditandoTarea(mision)} className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted">Editar tarea</button>
-                  <button type="button" onClick={() => abrirSelector("mission")} className="rounded-lg border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-500/20 dark:text-amber-200">Cambiar misión</button>
+                  <button type="button" onClick={() => abrirSelector("mission")} className="rounded-lg border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-500/20 dark:text-amber-200">Cambiar prioridad</button>
                   {misionManualId && <button type="button" onClick={() => { setMisionManualId(null); setGuardado(false); }} className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted">Volver a sugerencia</button>}
                 </div>
               </>
             ) : (
               <div className="mt-3">
-                <p className="text-sm text-muted-foreground">{misionManualId ? "La misión guardada ya no está disponible." : "No hay una sugerencia disponible. Puedes elegir una tarea activa."}</p>
-                <button type="button" onClick={() => abrirSelector("mission")} className="mt-3 rounded-lg border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200">Elegir misión crítica</button>
+                <p className="text-sm text-muted-foreground">{misionManualId ? "La prioridad guardada ya no está disponible." : "No hay una sugerencia disponible. Puedes elegir una tarea activa."}</p>
+                <button type="button" onClick={() => abrirSelector("mission")} className="mt-3 rounded-lg border border-amber-600/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200">Elegir prioridad</button>
                 {misionManualId && <button type="button" onClick={() => { setMisionManualId(null); setGuardado(false); }} className="ml-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold">Volver a sugerencia</button>}
               </div>
             )}
@@ -490,8 +476,8 @@ export default function PlanDiarioRedesignPreview({
           <section className="space-y-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-300">02 · Lo que acompaña</p>
-              <h2 className="text-xl font-semibold">Tareas complementarias ({tareasComplementarias.length} de {total - 1})</h2>
-              <p className="text-sm text-muted-foreground">Elige tareas de apoyo que quepan en la capacidad que has decidido asumir.</p>
+              <h2 className="text-xl font-semibold">Si te queda capacidad</h2>
+              <p className="text-sm text-muted-foreground">Estas tareas son opcionales. Puedes quitarlas o añadir alguna si realmente te cabe en el día.</p>
             </div>
             <div className="space-y-2">
               {seleccionadas.map((id, index) => {
@@ -516,7 +502,7 @@ export default function PlanDiarioRedesignPreview({
                       </div>
                       <button type="button" onClick={() => setEditandoTarea(tarea)} className="shrink-0 rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-muted">Editar</button>
                     </div>
-                    <button type="button" onClick={() => abrirSelector(index)} className="mt-3 rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted">Buscar / sustituir</button>
+                    <div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => abrirSelector(index)} className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold hover:bg-muted">Sustituir</button><button type="button" onClick={() => { setComplementarias((actuales) => (seleccionCargada ? actuales : seleccionadas).filter((actual) => actual !== id)); setSeleccionCargada(true); setGuardado(false); }} className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted">Quitar del plan</button></div>
                   </article>
                 );
               })}
@@ -551,7 +537,7 @@ export default function PlanDiarioRedesignPreview({
                 const tarea = todasLasTareasPorId.get(item.tarea_id);
                 return <div key={item.id} className="rounded-xl border border-border p-3">
                   <p className="text-sm font-semibold">{tarea?.titulo ?? "Tarea del plan"}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{item.minutos} min · {item.rol === "critica" ? "Misión crítica" : "Complementaria"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{item.minutos} min · {item.rol === "critica" ? "Prioridad principal" : "Apoyo"}</p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(["hecha","parcial","movida"] as const).map((value) => (
                       <button key={value} type="button" onClick={() => void actualizarResultado(item.id, value)}
