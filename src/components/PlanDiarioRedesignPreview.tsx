@@ -315,7 +315,7 @@ export default function PlanDiarioRedesignPreview({
         <header className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">FOODAY · Planificación adaptativa</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Hoy, con intención.</h1>
-          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Primero decides cuánto puedes asumir. Después eliges qué merece ocupar ese espacio. La propuesta orienta; la decisión sigue siendo tuya.</p>
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">Responde cómo estás. Te proponemos una prioridad y ajustamos el resto del día a tu capacidad.</p>
         </header>
 
         <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
@@ -364,7 +364,6 @@ export default function PlanDiarioRedesignPreview({
             {estado.necesidad === "Cerrar pendientes" && "Daremos preferencia a tareas que ya están empezadas."}
           </p>
           {errorCheckin && <p role="alert" className="mt-2 text-sm text-red-600">{errorCheckin}</p>}
-          <p className="mt-2 text-xs text-muted-foreground">Puntuación: {puntuacion}/8 · {capacidadCalculada === "alta" ? "Alta" : capacidadCalculada === "media" ? "Media" : "Baja"}.</p>
         </section>
         {estadoConfirmado && (
         <>
@@ -376,11 +375,10 @@ export default function PlanDiarioRedesignPreview({
               <h2 className="mt-1 text-lg font-semibold">{capacidadLabel}</h2>
               <p className="mt-1 text-sm text-muted-foreground">Calculada automáticamente. Corrígela solo si no refleja cómo te encuentras.</p>
             </div>
-            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-700 dark:text-amber-300">{puntuacion}/8</span>
           </div>
           <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <label htmlFor="capacity-choice" className="text-sm font-semibold">Capacidad que eliges</label>
+              <label htmlFor="capacity-choice" className="text-sm font-semibold">Ajustar capacidad</label>
               <p className="mt-0.5 text-xs text-muted-foreground">Crítica: hasta {limites.critica} min · Complementarias: hasta {limites.complementaria} min.</p>
             </div>
             <select id="capacity-choice" value={capacidadActiva} onChange={(event) => {
