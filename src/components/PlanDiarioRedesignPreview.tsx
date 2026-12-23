@@ -247,10 +247,10 @@ export default function PlanDiarioRedesignPreview({
     setGuardado(false);
   }
 
-  function cambiarTotal(next: number) {
-    setTotalOverride(Math.max(0, Math.min(3, next)));
-    if (next === 0) {
-     rSeleccion(null);
+  async function guardarPlan() {
+    if (guardando || (!mision && total > 0)) return;
+    setGuardando(true);
+    setErrorSeleccion(null);
     try {
       const ids = seleccionadas.slice(0, Math.max(0, total - 1));
       await guardarPlanRecuperacionDia(hoy, total > 0 ? misionManualId : null, ids);
@@ -278,6 +278,7 @@ export default function PlanDiarioRedesignPreview({
       setGuardando(false);
     }
   }
+
   async function actualizarResultado(id: string, resultado: ResultadoTareaDiaria) {
     await guardarResultadoTareaDiaria(id, resultado);
     setCierre(await fetchCierrePlanDiario(hoy));
