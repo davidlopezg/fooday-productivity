@@ -215,6 +215,11 @@ export default function PlanDiarioPage() {
   // La propuesta no aparece hasta que la persona confirma el check-in de hoy.
   // Cambiar cualquier respuesta invalida la confirmación y exige recalcular.
   const [estadoConfirmado, setEstadoConfirmado] = useState(false);
+  const confirmarCheckin = useCallback(() => setEstadoConfirmado(true), []);
+  const actualizarRespuestaCheckin = useCallback((key: keyof EstadoEmocional, value: string) => {
+    setEstado((actual) => ({ ...actual, [key]: value }));
+    setEstadoConfirmado(false);
+  }, []);
   const [reflexion, setReflexion] = useState("");
   const [tareaNueva, setTareaNueva] = useState("");
   const [tareasLibres, setTareasLibres] = useState<TareaLibre[]>([]);
@@ -824,12 +829,9 @@ export default function PlanDiarioPage() {
     return (
       <PlanDiarioRedesignPreview
         estado={estado}
-        onEstadoChange={(key, value) => {
-          setEstado((actual) => ({ ...actual, [key]: value }));
-          setEstadoConfirmado(false);
-        }}
+        onEstadoChange={actualizarRespuestaCheckin}
         estadoConfirmado={estadoConfirmado}
-        onConfirmar={() => setEstadoConfirmado(true)}
+        onConfirmar={confirmarCheckin}
         propuesta={shadow}
         cargando={tareasQ.loading || tareasEnProgresoQ.loading || metasQ.loading || pagosQ.loading || propCargando}
         error={shadowError ?? propError}
@@ -1714,7 +1716,7 @@ function SemaforoDot({ semaforo }: { semaforo: "verde" | "amarillo" | "rojo" }) 
   return <span className={`h-2 w-2 rounded-full ${color}`} aria-hidden />;
 }
 
-import { IconBolt, IconSparkles } from "@/components/icons";
+import { IconBolt } from "@/components/icons";
 import { HelpDrawer, AYUDA_POR_RUTA } from "@/components/HelpDrawer";
 
 function fechaToLargaLocal(fecha: string): string {
