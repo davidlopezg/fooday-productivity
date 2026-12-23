@@ -62,7 +62,7 @@ begin
 
   delete from public.daily_plan_tasks where plan_id=v_plan and owner_id=v_owner;
   insert into public.daily_plan_tasks(owner_id,plan_id,tarea_id,rol,orden,minutos,primer_paso)
-  select v_owner,v_plan,x.tarea_id,x.rol,x.orden,nullif(x.primer_paso,'')
+  select v_owner,v_plan,x.tarea_id,x.rol,x.orden,x.minutos,nullif(x.primer_paso,'')
   from jsonb_to_recordset(coalesce(p_tareas,'[]'::jsonb))
     as x(tarea_id uuid,rol text,orden integer,minutos integer,primer_paso text);
   return v_plan;
