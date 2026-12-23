@@ -120,9 +120,6 @@ export default function PlanDiarioRedesignPreview({
   const seleccionadas = seleccionBase
     .filter((id) => id !== misionId && tareasPorId.has(id))
     .slice(0, Math.max(0, total - 1));
-  const tareasComplementarias = seleccionadas
-    .map((id) => tareasPorId.get(id))
-    .filter((t): t is Tarea => !!t);
   const capacidadLabel = capacidadActiva === "baja" ? "Capacidad baja"
     : capacidadActiva === "media" ? "Capacidad media" : "Capacidad alta";
 
@@ -253,34 +250,7 @@ export default function PlanDiarioRedesignPreview({
   function cambiarTotal(next: number) {
     setTotalOverride(Math.max(0, Math.min(3, next)));
     if (next === 0) {
-      setMisionManualId(null);
-      setComplementarias([]);
-      setSeleccionCargada(true);
-      setGuardado(false);
-      return;
-    }
-    setComplementarias((actuales) => {
-      const siguientes = [...(seleccionCargada ? actuales : seleccionadas)]
-        .filter((id) => id !== misionId)
-        .slice(0, next - 1);
-      const usados = new Set([misionId, ...siguientes]);
-      for (const tarea of tareasActivas) {
-        if (siguientes.length >= next - 1) break;
-        if (!usados.has(tarea.id)) {
-          siguientes.push(tarea.id);
-          usados.add(tarea.id);
-        }
-      }
-      return siguientes;
-    });
-    setSeleccionCargada(true);
-    setGuardado(false);
-  }
-
-  async function guardarPlan() {
-    if (guardando || (!mision && total > 0)) return;
-    setGuardando(true);
-    setErrorSeleccion(null);
+     rSeleccion(null);
     try {
       const ids = seleccionadas.slice(0, Math.max(0, total - 1));
       await guardarPlanRecuperacionDia(hoy, total > 0 ? misionManualId : null, ids);
@@ -331,7 +301,7 @@ export default function PlanDiarioRedesignPreview({
     t.id !== misionId && !seleccionadas.includes(t.id)
     && (!termino || [t.titulo, t.descripcion ?? "", t.prioridad ?? ""].join(" ").toLocaleLowerCase("es").includes(termino)),
   );
-  const objetivoSelector = picker === "mission" ? "Elegir misión crítica" : "Elegir tarea complementaria";
+  const objetivoSelector = picker === "mission" ? "Elegir prioridad principal" : "Elegir tarea complementaria";
 
   return (
     <main className="min-h-screen bg-background px-4 py-6 text-foreground sm:px-6 sm:py-10">
