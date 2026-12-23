@@ -106,3 +106,11 @@ Notas:
 
 Cada tabla: 4 políticas (`select/insert/update/delete`) con `owner_id = auth.uid()`.
 La `service_role` (ETL) omite RLS, por eso el ETL debe fijar `owner_id` explícitamente.
+
+
+## Selección diaria del Modo Recuperación (migraciones 0053–0054)
+
+- `recuperacion_misiones_dia` conserva una única misión crítica manual por usuario y fecha. Si no hay fila, se utiliza la sugerencia calculada por el motor.
+- `recuperacion_tareas_dia` conserva hasta tres referencias ordenadas a tareas complementarias para ese usuario y fecha. No copia títulos ni descripciones: la fuente de verdad de cada tarea sigue siendo `public.tareas`.
+- `guardar_recuperacion_plan_dia(fecha, mision_id, tarea_ids)` guarda o restablece la misión y reemplaza las complementarias en una sola transacción. Valida propiedad, estado activo, duplicados y que la misión no aparezca también como complementaria.
+- El número total recomendado es de 1 a 4 tareas; la misión crítica cuenta dentro del total. RLS limita la lectura y escritura a las filas del usuario autenticado.

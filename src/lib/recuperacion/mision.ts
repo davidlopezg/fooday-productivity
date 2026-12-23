@@ -107,3 +107,57 @@ export function aplicarMisionManual(
     resumen: `Misión crítica elegida por ti · ${mision.tarea.titulo}`,
   };
 }
+
+
+/** Lee las tareas complementarias elegidas para una fecha local. */
+export async function fetchTareasComplementariasRecuperacion(
+  fecha: string,
+): Promise<string[]> {
+  const { createClient } = await import("@/lib/supabase/client");
+  const { data, error } = await createClient()
+    .from("recuperacion_tareas_dia")
+    .select("tarea_id")
+    .eq("fecha", fecha)
+    .order("orden", { ascending: true });
+  if (error) {
+    throw new Error("No se pudieron leer las tareas complementarias: " + error.message);
+  }
+  return (data ?? []).map((row) => row.tarea_id as string);
+}
+
+/** Guarda de forma atómica las referencias a las tareas complementarias del día. */
+export async function guardarTareasComplementariasRecuperacion(
+  fecha: string,
+  tareaIds: string[],
+): Promise<void> {
+  const ids = [...new Set(tareaIds)];
+  if (ids.length > 3) {
+    throw new Error("El plan admite como máximo tres tareas complementarias.");
+  }
+  const { createClient } = await import("@/lib/supabase/client");
+  const { error } = await createClient().rpc("guardar_recuperacion_tareas_dia", {
+    p_fecha: fecha,
+    p_tarea_ids: ids,
+  });
+  if (error) {
+    throw new Error("No se pudieron guardar las tareas complementarias: " + error.message);
+  }
+}
+
+
+/** Guarda misión y complementarias en una única transacción. */
+export async function guardarPlanRecuperacionDia(
+  fecha: string,
+  misionId: string | null,
+  tareaIds: string[],
+): Promise<void> {
+  const ids = [...new Set(tareaIds)].filter((id) => id !== misionId);
+  if (ids.length > 3) throw new Error("El plan admite como máximo tres tareas complementarias.");
+  const { createClient } = await import("@/lib/supabase/client");
+  const { error } = await createClient().rpc("guardar_recuperacion_plan_dia", {
+    p_fecha: fecha,
+    p_mision_id: misionId,
+    p_tarea_ids: ids,
+  });
+  if (error) throw new Error("No se pudo guardar el plan diario: " + error.message);
+}
