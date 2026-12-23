@@ -106,3 +106,20 @@ Notas:
 
 Cada tabla: 4 políticas (`select/insert/update/delete`) con `owner_id = auth.uid()`.
 La `service_role` (ETL) omite RLS, por eso el ETL debe fijar `owner_id` explícitamente.
+
+
+## Selección diaria del Modo Recuperación (migraciones 0053–0054)
+
+- `recuperacion_misiones_dia` conserva una única misión crítica manual por usuario y fecha. Si no hay fila, se utiliza la sugerencia calculada por el motor.
+- `recuperacion_tareas_dia` conserva hasta tres referencias ordenadas a tareas complementarias para ese usuario y fecha. No copia títulos ni descripciones: la fuente de verdad de cada tarea sigue siendo `public.tareas`.
+- `guardar_recuperacion_plan_dia(fecha, mision_id, tarea_ids)` guarda o restablece la misión y reemplaza las complementarias en una sola transacción. Valida propiedad, estado activo, duplicados y que la misión no aparezca también como complementaria.
+- El número total recomendado es de 1 a 4 tareas; la misión crítica cuenta dentro del total. RLS limita la lectura y escritura a las filas del usuario autenticado.
+
+## Plan Diario adaptativo (migration 20261223070520)
+
+- daily_checkins guarda por usuario y fecha las cuatro respuestas puntuables, la necesidad no puntuable, la puntuación 0–8 y la capacidad calculada/elegida.
+- daily_plans registra el plan confirmado/cerrado y si se respondió el check-in. Si no se responde, se conserva la capacidad media por defecto.
+- daily_plan_tasks referencia tareas de tareas; almacena rol (crítica/complementaria), orden, minutos reservados, primer paso y resultado (hecha/parcial/movida).
+- Las tres tablas tienen RLS por owner_id; las escrituras de tareas del plan se validan en guardar_daily_plan, que limita el plan a tres tareas activas del mismo usuario y guarda sus referencias en una transacción.
+- El cierre registra el resultado individual de cada tarea y la valoración de realismo del día. No cambia el estado permanente de las tareas.
+- La RPC `tarea_movida_tres_dias` comprueba, con el usuario autenticado, si una misma tarea quedó marcada como movida en los tres días consecutivos más recientes del rango consultado; la interfaz avisa para dividirla, delegarla o descartarla.

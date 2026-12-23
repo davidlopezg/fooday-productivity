@@ -36,6 +36,7 @@ import { calcularPropuestaShadow, construirResumen, type PropuestaShadow } from 
 import { PlanRecuperacion } from "@/components/PlanRecuperacion";
 import { usePropuestaRecuperacion } from "@/lib/recuperacion/usePropuestaRecuperacion";
 import SelectorTareaPlan from "@/components/SelectorTareaPlan";
+import PlanDiarioRedesignPreview from "@/components/PlanDiarioRedesignPreview";
 import { agruparPorBloque, numBloquesActivos, type NumeroBloque, type TareaCandidata } from "@/lib/planBloques";
 import type {
   KrFocoConDetalle,
@@ -129,6 +130,7 @@ type BloqueLocal = PlanGeneradoSimple["tu_dia_optimizado"]["bloques"][number] & 
 // ----------------------------------------------------------------------------
 
 export default function PlanDiarioPage() {
+  const [mostrarRedisenyo, setMostrarRedisenyo] = useState(true);
   const config = useConfig();
   const {
     propuesta: propuestaFiltrada,
@@ -213,6 +215,11 @@ export default function PlanDiarioPage() {
   // La propuesta no aparece hasta que la persona confirma el check-in de hoy.
   // Cambiar cualquier respuesta invalida la confirmación y exige recalcular.
   const [estadoConfirmado, setEstadoConfirmado] = useState(false);
+  const confirmarCheckin = useCallback(() => setEstadoConfirmado(true), []);
+  const actualizarRespuestaCheckin = useCallback((key: keyof EstadoEmocional, value: string) => {
+    setEstado((actual) => ({ ...actual, [key]: value }));
+    setEstadoConfirmado(false);
+  }, []);
   const [reflexion, setReflexion] = useState("");
   const [tareaNueva, setTareaNueva] = useState("");
   const [tareasLibres, setTareasLibres] = useState<TareaLibre[]>([]);
@@ -818,6 +825,26 @@ export default function PlanDiarioPage() {
   const selectCls =
     "h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring";
 
+  if (mostrarRedisenyo) {
+    return (
+      <PlanDiarioRedesignPreview
+        estado={estado}
+        onEstadoChange={actualizarRespuestaCheckin}
+        estadoConfirmado={estadoConfirmado}
+        onConfirmar={confirmarCheckin}
+        propuesta={shadow}
+        cargando={tareasQ.loading || tareasEnProgresoQ.loading || metasQ.loading || pagosQ.loading || propCargando}
+        error={shadowError ?? propError}
+        aviso={propAviso}
+        onCambio={() => {
+          void propRecargar();
+          tareasQ.reload();
+        }}
+        onBack={() => setMostrarRedisenyo(false)}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Cabecera */}
@@ -830,6 +857,7 @@ export default function PlanDiarioPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <HelpDrawer title="Plan diario" items={AYUDA_POR_RUTA["/plan-diario"]?.items ?? []} />
+        <button type="button" onClick={() => setMostrarRedisenyo(true)} className="rounded-md border border-primary/40 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/10">Ver rediseño</button>
         <div className="flex gap-2 text-xs">
           <Link
             href="/plan-diario/historico"
@@ -1688,7 +1716,7 @@ function SemaforoDot({ semaforo }: { semaforo: "verde" | "amarillo" | "rojo" }) 
   return <span className={`h-2 w-2 rounded-full ${color}`} aria-hidden />;
 }
 
-import { IconBolt, IconSparkles } from "@/components/icons";
+import { IconBolt } from "@/components/icons";
 import { HelpDrawer, AYUDA_POR_RUTA } from "@/components/HelpDrawer";
 
 function fechaToLargaLocal(fecha: string): string {
