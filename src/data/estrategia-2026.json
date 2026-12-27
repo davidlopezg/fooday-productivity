@@ -566,5 +566,295 @@
       "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
       "orden_origen": 53
     }
-  ]
+  ],
+  "marco_estrategico": {
+    "direccion": {
+      "titulo": "Dirección y sentido",
+      "proposito": "Vivir con calma, justicia y presencia, construyendo estabilidad económica suficiente para cuidar de mi familia y de mí mismo, sin traicionarme ni vivir en tensión constante.",
+      "mision": "Diseñar y dirigir proyectos y sistemas sencillos, rentables y sostenibles que aporten valor sin exigir presencia personal constante.",
+      "vision": "Ser un hombre sereno, respetado y libre, con proyectos simples y bien diseñados que funcionan sin mi presencia constante, estabilidad económica, salud cuidada y tiempo real y de calidad con mi familia.",
+      "bhag": "Lograr la total autonomía financiera y operativa de mis proyectos, permitiéndome vivir con absoluta calma y presencia familiar.",
+      "horizonte_bhag": "Largo plazo; revisar el horizonte y la métrica al definir cada ejercicio."
+    },
+    "principios": [
+      {
+        "orden": 1,
+        "nivel": "Ancla intocable",
+        "nombre": "La familia va antes que cualquier negocio",
+        "regla": "No aceptar resultados que destruyan la presencia y estabilidad familiar."
+      },
+      {
+        "orden": 2,
+        "nivel": "Ancla intocable",
+        "nombre": "La salud no se negocia",
+        "regla": "Proteger sueño, ejercicio y nutrición."
+      },
+      {
+        "orden": 3,
+        "nivel": "Pilar estratégico",
+        "nombre": "Sistemas antes que sacrificio personal",
+        "regla": "Delegar y automatizar antes que trabajar más."
+      },
+      {
+        "orden": 4,
+        "nivel": "Pilar estratégico",
+        "nombre": "La calma sostenible vence al resultado forzado",
+        "regla": "La urgencia excepcional debe tener límite temporal y recuperación."
+      },
+      {
+        "orden": 5,
+        "nivel": "Directriz operativa",
+        "nombre": "Menos proyectos, mejor diseñados",
+        "regla": "Máximo dos proyectos activos con presencia personal."
+      },
+      {
+        "orden": 6,
+        "nivel": "Directriz operativa",
+        "nombre": "Nada que dependa solo de mí de forma permanente",
+        "regla": "Reducir dependencia y diseñar delegación; horizonte de referencia 18 meses."
+      },
+      {
+        "orden": 7,
+        "nivel": "Directriz operativa",
+        "nombre": "Decisiones claras, aunque sean incómodas",
+        "regla": "Evitar la rumiación y cerrar decisiones."
+      }
+    ],
+    "reglas_operativas": {
+      "estabilidad_economica_suficiente": [
+        "Tres meses de gastos fijos en reserva",
+        "70 % de ingresos mensuales predecibles o recurrentes",
+        "Máximo dos proyectos activos gestionados personalmente"
+      ],
+      "contextos": [
+        {
+          "nombre": "Crisis",
+          "duracion_maxima": "8 semanas",
+          "reglas": [
+            "Esfuerzo intenso temporal permitido",
+            "Salud mínima protegida",
+            "Si se prolonga, tratarlo como fallo de diseño"
+          ]
+        },
+        {
+          "nombre": "Normal",
+          "duracion": "40–50 semanas/año",
+          "reglas": [
+            "Calma y familia obligatorias",
+            "Decisiones desde sosiego",
+            "Máximo dos proyectos activos"
+          ]
+        },
+        {
+          "nombre": "Turbo",
+          "duracion_maxima": "6–8 semanas",
+          "reglas": [
+            "Oportunidad acotada y resultado claro",
+            "Familia informada",
+            "Pausa posterior obligatoria"
+          ]
+        }
+      ],
+      "filtro_decision": [
+        "¿Amenaza familia o salud?",
+        "¿Estoy en contexto Crisis, Normal o Turbo?",
+        "¿Aporta caja, reduce dependencia y evita urgencia crónica?"
+      ],
+      "no_hacer": [
+        "No crecer por crecer",
+        "No abrir proyectos por ansiedad; esperar 48 horas",
+        "No confundir ocupación con avance",
+        "No decidir desde el miedo",
+        "No sostener estructuras desgastantes",
+        "No sacrificar salud por dinero",
+        "No comprometerse con urgencia permanente"
+      ],
+      "regla_oro": "Si algo exige fuerza de voluntad constante, está mal diseñado. Cambia el sistema, no aumentes la disciplina."
+    },
+    "vision_2031": {
+      "fecha": "2031",
+      "dimensiones": [
+        {
+          "nombre": "Salud",
+          "estado_deseado": [
+            "Peso 82–83 kg",
+            "Sin dolor crónico",
+            "Dormir siete horas de forma estable",
+            "Caminar 30 minutos al día",
+            "Alimentación cuidada"
+          ],
+          "metricas": [
+            "Peso",
+            "Días sin dolor",
+            "Horas de sueño",
+            "Kilómetros por semana"
+          ]
+        },
+        {
+          "nombre": "Familia",
+          "estado_deseado": [
+            "Dos horas diarias de tiempo real con Abril como referencia aspiracional",
+            "Comidas sin pantallas",
+            "Relación de pareja estable y conversaciones profundas"
+          ],
+          "metricas": [
+            "Minutos de presencia sin móvil",
+            "Comidas sin pantallas",
+            "Reuniones de pareja"
+          ]
+        },
+        {
+          "nombre": "Negocio",
+          "estado_deseado": [
+            "Sol de Nit operativa sin presencia diaria",
+            "Procesos documentados y delegados",
+            "Nuevas fuentes de ingreso"
+          ],
+          "metricas": [
+            "Días sin presencia obligatoria",
+            "Procesos delegados",
+            "Ingresos por nuevas líneas"
+          ]
+        },
+        {
+          "nombre": "Finanzas",
+          "estado_deseado": [
+            "Deuda activa regularizada",
+            "Colchón de seis meses",
+            "Ingresos pasivos o semipasivos",
+            "Empresa saneada"
+          ],
+          "metricas": [
+            "Saldo de deuda",
+            "Meses de colchón",
+            "Ingresos recurrentes"
+          ]
+        },
+        {
+          "nombre": "Identidad y aprendizaje",
+          "estado_deseado": [
+            "Capacidades profesionales en uso",
+            "Monetización de IA/consultoría",
+            "Aprendizaje continuo"
+          ],
+          "metricas": [
+            "Uso de capacidades",
+            "Ingresos y clientes",
+            "Cursos por año"
+          ]
+        },
+        {
+          "nombre": "Energía y patrones",
+          "estado_deseado": [
+            "Móvil como herramienta",
+            "Menos scroll evasivo",
+            "Decisiones con pausa",
+            "Sistema personal sostenible"
+          ],
+          "metricas": [
+            "Tiempo de pantalla",
+            "Frecuencia de uso no intencional",
+            "Aplicación de protocolo de pausa"
+          ]
+        }
+      ],
+      "anti_vision": {
+        "descripcion": "Escenario de deterioro si no se aplican los principios: salud descuidada, distancia familiar, negocio dependiente, deuda enquistada, aprendizaje abandonado y reactividad crónica.",
+        "uso": "Contrapeso para revisar decisiones; no utilizar como pronóstico ni como herramienta de miedo."
+      }
+    },
+    "diagnostico_2026": {
+      "fortalezas": [
+        "Visión y memorando definidos",
+        "Activos y negocios existentes",
+        "Experiencia operativa y capacidad de diseño de sistemas"
+      ],
+      "debilidades": [
+        "Tesorería limitada",
+        "Dependencia personal en procesos",
+        "Estrés y capacidad de ejecución restringida"
+      ],
+      "oportunidades": [
+        "Automatización financiera",
+        "Delegación operativa",
+        "Nuevas fuentes de ingresos",
+        "Oportunidades de activos y licitaciones"
+      ],
+      "amenazas": [
+        "Riesgos legales y societarios",
+        "Fin de contrato del local",
+        "Riesgo de liquidez y financiación"
+      ],
+      "restricciones": [
+        "Proteger familia y salud",
+        "No superar dos proyectos activos con presencia personal",
+        "Evitar urgencia crónica"
+      ]
+    },
+    "marco_priorizacion": {
+      "principio": "Las dependencias y bloqueadores tienen precedencia sobre un ranking aislado.",
+      "metodos": [
+        "Pareto 20/80 para localizar la palanca principal",
+        "RICE solo cuando las opciones sean suficientemente independientes",
+        "Mapa de bloqueadores y prerequisitos cuando existan dependencias"
+      ],
+      "regla": "Una meta no se activa hasta resolver sus prerequisitos críticos o aceptar explícitamente el riesgo."
+    },
+    "objetivos_smart_2026": [
+      {
+        "id": "O1",
+        "titulo": "Regularización de deudas completada",
+        "medicion": "Estado de deuda por entidad y calendario cumplido",
+        "plazo": "2026-12-31",
+        "riesgo": "Ingresos insuficientes o imprevistos de tesorería",
+        "mitigacion": "Revisión de calendario y alternativa de refinanciación sin asumir nueva deuda innecesaria"
+      },
+      {
+        "id": "O2",
+        "titulo": "Ticket medio de Sol de Nit ≥ 22 €",
+        "medicion": "Media móvil de los últimos 90 días",
+        "plazo": "2026-12-31",
+        "hitos": [
+          "20 € en septiembre",
+          "21 € en octubre",
+          "22 € en noviembre"
+        ],
+        "riesgo": "Carta sin validación o equipo sin aplicar sugerencias",
+        "mitigacion": "Validar con datos y entrenar venta sugerida"
+      },
+      {
+        "id": "O3",
+        "titulo": "SOP de masa y delegación iniciada",
+        "medicion": "Proceso documentado y tasa de aprobación ≥85 % durante 30 días",
+        "plazo": "2026-12-31",
+        "riesgo": "Falta de tiempo para documentar o formación insuficiente",
+        "mitigacion": "Reservar bloque protegido y ampliar formación"
+      },
+      {
+        "id": "O4",
+        "titulo": "15 minutos diarios reales con Abril sin móvil",
+        "medicion": "Al menos 12 de 15 días",
+        "plazo": "Revisión inicial 2026-10-31",
+        "riesgo": "Cansancio o cumplimiento superficial",
+        "mitigacion": "Cambiar momento o frecuencia manteniendo calidad"
+      }
+    ],
+    "secuenciacion": {
+      "pausados": [
+        "Caminata ampliada hasta consolidar la delegación operativa",
+        "Meditación hasta estabilizar la situación financiera",
+        "Monetización de una nueva habilidad IA hasta estabilizar ingresos",
+        "Segundo SOP después de validar el primero",
+        "Reuniones semanales cuando exista estabilidad suficiente"
+      ],
+      "descartados": "Las decisiones de descarte deben quedar justificadas en la revisión anual; no se infieren desde una prioridad baja o cero."
+    },
+    "cadencia": {
+      "semanal": "Revisión de flujo de caja y acciones prioritarias.",
+      "mensual": "Lectura completa del memorando y filtro de decisiones.",
+      "trimestral": "Revisión de estrategia, hipótesis, bloqueadores, objetivos y capacidad.",
+      "anual": "Cierre del ejercicio, evaluación de resultados, aprendizajes y diseño del siguiente año."
+    },
+    "notas_fuente": "Contenido estructurado a partir de los documentos originales de estrategia 2026. Los datos históricos conservan su fecha y contexto; no se presentan automáticamente como vigentes para ejercicios posteriores."
+  }
 }
