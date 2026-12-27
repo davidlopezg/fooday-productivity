@@ -6,9 +6,9 @@ Todas las tablas tienen **RLS** y columna `owner_id` (`default auth.uid()`).
 ## Jerarquía
 
 ```
-Objetivos anuales (planes_anuales)
- └── Objetivos del ejercicio ── Meta operativa existente (meta_id)
-                              └── Proyecto opcional (proyectos)
+Planes anuales (planes_anuales)
+ └── Objetivos del ejercicio (objetivos_anuales) ── Meta operativa existente (meta_id)
+                                                    └── puede estar dentro de un proyecto (proyecto_id)
 Áreas
  └── Propósitos
  └── Proyectos (area_id) ─── Metas (proyecto_id) ── Key Results (resultados_periodo)
