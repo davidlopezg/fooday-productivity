@@ -20,7 +20,8 @@ export type ObjetivoAnual = {
 };
 export type MetaOperativa = { id: string; titulo: string; descripcion: string | null; proyecto_id: string | null; fecha_objetivo: string | null; estado: string };
 export type ProyectoOperativo = { id: string; nombre: string; descripcion: string | null; estado: string | null };
-export type EstrategiaAnualData = { planes: PlanAnual[]; objetivos: ObjetivoAnual[]; metas: MetaOperativa[]; proyectos: ProyectoOperativo[] };
+export type RevisionAnual = { id: string; plan_id: string; fecha_revision: string; tipo: string; titulo: string; resumen: string | null; aprendizajes: string | null };
+export type EstrategiaAnualData = { planes: PlanAnual[]; objetivos: ObjetivoAnual[]; metas: MetaOperativa[]; proyectos: ProyectoOperativo[]; revisiones: RevisionAnual[] };
 
 async function usuarioActual() {
   const supabase = createClient();
@@ -32,15 +33,16 @@ async function usuarioActual() {
 
 export async function fetchEstrategiaAnual(): Promise<EstrategiaAnualData> {
   const { supabase } = await usuarioActual();
-  const [p, o, m, pr] = await Promise.all([
+  const [p, o, m, pr, r] = await Promise.all([
     supabase.from("planes_anuales").select("*").order("anio", { ascending: false }),
     supabase.from("objetivos_anuales").select("*").order("orden_origen", { ascending: true }),
     supabase.from("metas").select("id,titulo,descripcion,proyecto_id,fecha_objetivo,estado").order("titulo"),
-    supabase.from("proyectos").select("id,nombre,descripcion,estado").eq("archivado", false).order("orden")
+    supabase.from("proyectos").select("id,nombre,descripcion,estado").eq("archivado", false).order("orden"),
+    supabase.from("revisiones_anuales").select("id,plan_id,fecha_revision,tipo,titulo,resumen,aprendizajes").order("fecha_revision", { ascending: false })
   ]);
-  for (const result of [p, o, m, pr]) if (result.error) throw result.error;
+  for (const result of [p, o, m, pr, r]) if (result.error) throw result.error;
   return { planes: (p.data ?? []) as PlanAnual[], objetivos: (o.data ?? []) as ObjetivoAnual[],
-    metas: (m.data ?? []) as MetaOperativa[], proyectos: (pr.data ?? []) as ProyectoOperativo[] };
+    metas: (m.data ?? []) as MetaOperativa[], proyectos: (pr.data ?? []) as ProyectoOperativo[], revisiones: (r.data ?? []) as RevisionAnual[] };
 }
 
 export async function importarPlan2026(): Promise<void> {
