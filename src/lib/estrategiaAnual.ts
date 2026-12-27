@@ -64,7 +64,9 @@ export async function importarPlan2026(): Promise<void> {
       estrategia_completa: source.marco_estrategico,
       diagnostico: source.marco_estrategico.diagnostico_2026,
       marco_decision: source.marco_estrategico.marco_priorizacion,
-      cadencia_revision: source.marco_estrategico.cadencia
+      cadencia_revision: source.marco_estrategico.cadencia,
+      source_documents: source.source_documents,
+      plan_trimestral: source.marco_estrategico.plan_trimestral_2026
     }).eq("id", plan.id);
     if (enrichError) throw enrichError;
   }
