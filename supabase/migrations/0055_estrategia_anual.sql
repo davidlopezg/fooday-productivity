@@ -69,14 +69,15 @@ create index if not exists idx_objetivos_anuales_meta
 create index if not exists idx_revisiones_anuales_plan
   on public.revisiones_anuales(owner_id, plan_id, fecha_revision desc);
 
+-- updated_at + RLS: cada usuario solo accede a sus propios registros.
 do $$
 declare t text;
 begin
   foreach t in array array['planes_anuales','objetivos_anuales','revisiones_anuales']
   loop
-    execute format('drop trigger if exists trg_%1$s_updated on public.%1$s;', t);
+    execute format('drop trigger if exists trg_%1$s_updated on public.%1$I;', t);
     execute format(
-      'create trigger trg_%1$s_updated before update on public.%1$s
+      'create trigger trg_%1$s_updated before update on public.%1$I
        for each row execute function public.set_updated_at();', t
     );
     execute format('alter table public.%1$I enable row level security;', t);
@@ -84,14 +85,38 @@ begin
     execute format('drop policy if exists "own_insert" on public.%1$I;', t);
     execute format('drop policy if exists "own_update" on public.%1$I;', t);
     execute format('drop policy if exists "own_delete" on public.%1$I;', t);
-    execute format(
-      'create policy "own_select" on public.%1$I for select to authenticated using ((select auth.uid()) = owner_id);
-       create policy "own_insert" on public.%1$I for insert to authenticated with check ((select auth.uid()) = owner_id);
-       create policy "own_update" on public.%1$I for update to authenticated using ((select auth.uid()) = owner_id) with check ((select auth.uid()) = owner_id);
-       create policy "own_delete" on public.%1$I for delete to authenticated using ((select auth.uid()) = owner_id);', t
-    );
   end loop;
 end $$;
+
+create policy "own_select" on public.planes_anuales
+  for select to authenticated using ((select auth.uid()) = owner_id);
+create policy "own_insert" on public.planes_anuales
+  for insert to authenticated with check ((select auth.uid()) = owner_id);
+create policy "own_update" on public.planes_anuales
+  for update to authenticated using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+create policy "own_delete" on public.planes_anuales
+  for delete to authenticated using ((select auth.uid()) = owner_id);
+
+create policy "own_select" on public.objetivos_anuales
+  for select to authenticated using ((select auth.uid()) = owner_id);
+create policy "own_insert" on public.objetivos_anuales
+  for insert to authenticated with check ((select auth.uid()) = owner_id);
+create policy "own_update" on public.objetivos_anuales
+  for update to authenticated using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+create policy "own_delete" on public.objetivos_anuales
+  for delete to authenticated using ((select auth.uid()) = owner_id);
+
+create policy "own_select" on public.revisiones_anuales
+  for select to authenticated using ((select auth.uid()) = owner_id);
+create policy "own_insert" on public.revisiones_anuales
+  for insert to authenticated with check ((select auth.uid()) = owner_id);
+create policy "own_update" on public.revisiones_anuales
+  for update to authenticated using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
+create policy "own_delete" on public.revisiones_anuales
+  for delete to authenticated using ((select auth.uid()) = owner_id);
 
 grant select, insert, update, delete on public.planes_anuales to authenticated;
 grant select, insert, update, delete on public.objetivos_anuales to authenticated;
