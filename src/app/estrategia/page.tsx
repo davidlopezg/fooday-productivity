@@ -18,7 +18,7 @@ function JsonDetails({title,value}:{title:string;value:any}) {
 }
 
 function ObjectiveCard({item,planYear,data,onRefresh}:{item:ObjetivoAnual;planYear:number;data:any;onRefresh:()=>void}) {
-  const [busy,setBusy]=useState(false); const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false); const [error,setError]=useState(""); const [resultText,setResultText]=useState(item.resultado_esperado||""); const [criterionText,setCriterionText]=useState(item.criterio_exito||"");
   async function update(patch:any){setBusy(true);setError("");try{await actualizarObjetivoAnual(item.id,patch);onRefresh();}catch(e){setError(e instanceof Error?e.message:"Error guardando");}finally{setBusy(false);}}
   const meta=data.metas.find((m:any)=>m.id===item.meta_id);
   return <article className="rounded-xl border border-border bg-card p-4 space-y-3">
@@ -33,7 +33,7 @@ function ObjectiveCard({item,planYear,data,onRefresh}:{item:ObjetivoAnual;planYe
       <label className="space-y-1 text-xs text-muted-foreground">Fecha objetivo<input type="date" value={item.fecha_objetivo||""} onChange={e=>update({fecha_objetivo:e.target.value||null})} className="h-10 w-full rounded-md border bg-background px-2 text-foreground"/></label>
     </div>
     {meta&&<p className="rounded bg-muted/50 p-2 text-xs text-muted-foreground">Meta vinculada: {meta.titulo}{meta.proyecto_id?" · Proyecto: "+(data.proyectos.find((p:any)=>p.id===meta.proyecto_id)?.nombre||"vinculado"):" · Sin proyecto"}</p>}
-    <div className="grid gap-2 sm:grid-cols-2"><Field label="Resultado esperado" value={item.resultado_esperado||""} onChange={v=>update({resultado_esperado:v||null})}/><Field label="Criterio verificable de éxito" value={item.criterio_exito||""} onChange={v=>update({criterio_exito:v||null})}/></div>
+    <div className="grid gap-2 sm:grid-cols-2"><Field label="Resultado esperado" value={resultText} onChange={setResultText}/><Field label="Criterio verificable de éxito" value={criterionText} onChange={setCriterionText}/></div><button type="button" onClick={()=>update({resultado_esperado:resultText||null,criterio_exito:criterionText||null})} disabled={busy} className="rounded-md border px-3 py-2 text-xs">Guardar resultado y criterio</button>
     {error&&<p className="text-xs text-red-600">{error}</p>}
   </article>;
 }
