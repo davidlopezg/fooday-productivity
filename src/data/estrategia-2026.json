@@ -1,0 +1,570 @@
+{
+  "proposito": "Vivir con calma, justicia y presencia, construyendo estabilidad económica suficiente para cuidar de mi familia y de mí mismo, sin traicionarme ni vivir en tensión constante.",
+  "vision": "Ser un hombre sereno, respetado y libre, con proyectos simples y bien diseñados que funcionan sin mi presencia constante, estabilidad económica, salud cuidada y tiempo real y de calidad con mi familia.",
+  "bhag": "Lograr la total autonomía financiera y operativa de mis proyectos, permitiéndome vivir con absoluta calma y presencia familiar.",
+  "principios_no_negociables": "La familia va antes que cualquier negocio.\nLa salud no se negocia.\nSistemas antes que sacrificio personal: delegar y automatizar antes que trabajar más.\nLa calma sostenible vence al resultado forzado.\nMenos proyectos, mejor diseñados.\nNada que dependa solo de mí de forma permanente.\nDecisiones claras, aunque sean incómodas.",
+  "source_documents": [
+    {
+      "label": "Planificación estratégica 2026",
+      "path": "docs/strategy/2026/planificacion-2026.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/planificacion-2026.md"
+    },
+    {
+      "label": "Memorando general 2026",
+      "path": "docs/strategy/2026/memorando-general-2026.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/memorando-general-2026.md"
+    },
+    {
+      "label": "Calendario anual de metas",
+      "path": "docs/strategy/2026/calendario-anual-metas.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/calendario-anual-metas.md"
+    },
+    {
+      "label": "Metas originales (Notion)",
+      "path": "docs/strategy/2026/metas_notion_raw.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/metas_notion_raw.md"
+    },
+    {
+      "label": "Priorización y bloqueadores",
+      "path": "docs/strategy/2026/rice-scoring-metas.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/rice-scoring-metas.md"
+    },
+    {
+      "label": "Sistema planificador 2026",
+      "path": "systems/sistema-planificador-2026.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/systems/sistema-planificador-2026.md"
+    }
+  ],
+  "objectives": [
+    {
+      "source_key": "notion-001",
+      "title": "Mejorar el ambiente familiar para tu hija",
+      "prioridad_original": 100,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 1
+    },
+    {
+      "source_key": "notion-002",
+      "title": "Formalizar mi expediente de",
+      "prioridad_original": 100,
+      "contexto_original": "Tengo pendiente una o dos cuotas del préstamo, hacer el ingreso y decir que se debe de demora (detallado) y hacer los ingresos",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 2
+    },
+    {
+      "source_key": "notion-003",
+      "title": "Ejecutar el ciclo de diseño de carta (Investigación, Escandallo y Prueba) dedicando 90 minutos cada martes y jueves hasta completar los 8 platos nuevos antes del 1 de marzo.",
+      "prioridad_original": 100,
+      "contexto_original": "Quiero hacer la carta de invierno para la pizzería, teniendo en cuenta que solo abrimos viernes y sábado y tengo que tener en cuenta los productos perecedero y de 5 gama, con toques de calidad",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 3
+    },
+    {
+      "source_key": "notion-004",
+      "title": "Rent boats - Estrategia por falta de tesorería",
+      "prioridad_original": 100,
+      "contexto_original": "Nos falta tesorería y hemos puesto mucho dinero, ahora a acabado la temporada y tenemos para aguantar dos meses de tesorería o tendremos que poner dinero, analizar si es el mejor momento para vender las barcas y sacar algo de rentabilidad, sino vamos a tener que poner más dinero de nuevo",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 4
+    },
+    {
+      "source_key": "notion-005",
+      "title": "Presentar a Romà una propuesta de alquiler integral (casetas y contenido), técnica y legalmente completa, y realizar un seguimiento sistemático semanal hasta obtener una respuesta definitiva.",
+      "prioridad_original": 100,
+      "contexto_original": "El ya tiene todo, chiringuito, labavos, maquinaria… me falta redactar y enviar el contrato.",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 5
+    },
+    {
+      "source_key": "notion-006",
+      "title": "Interponer y ratificar la demanda de impugnación del nombramiento del administrador y solicitar medidas cautelares de embargo preventivo en un plazo máximo de 30 días.",
+      "prioridad_original": 100,
+      "contexto_original": "La empresa esta a punto de entrar en concurso sin masa, el administrador actual, después de hacer un vaciamiento, y varias irregularidades, esta llevando a concurso la sociedad. Nosotros nos vamos a personar, yo asociado con un hombre que también tenia apalabrado el 51 % de la sociedad. Con este hombre (prestamista de Barcelona), he llegado a un acuerdo del 20% del dinero que consigamos. El problema es que el contrato todavía no me lo ha enviado, me ha dicho que me lo mandará esta mañana. Una vez lo tenga, su abogado me ha pedido hace unos días que le de a la procuradora poderes, pero yo me estoy retrasando a esperar a tener el contrato del 20% firmado. a partir de aquí se personara al concurso como mi abogado, y el otro (prestamista de Gerona, el administrador), esta situación le serà de presión ya que el sabe lo que yo sé. Una vez tenga el contrato firmado y los poderes hechos, tengo que enviarle al abogado la documentación He enviado un correo a Mario para que me enviara el informe (que ya me debería haber enviado)",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 6
+    },
+    {
+      "source_key": "notion-007",
+      "title": "Optener la Licitación chiringuito cuando salga (se va presentar mucha gente)",
+      "prioridad_original": 95,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 7
+    },
+    {
+      "source_key": "notion-008",
+      "title": "Lograr mayor estabilidad financiera compartida",
+      "prioridad_original": 90,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 8
+    },
+    {
+      "source_key": "notion-009",
+      "title": "¿Que hago con Fooday?",
+      "prioridad_original": 90,
+      "contexto_original": "Solo me queda un año de contrato de la pizzería, debería anticiparme al local… debo saber que hago? Que estrategia seguir?",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 9
+    },
+    {
+      "source_key": "notion-010",
+      "title": "Tener un sistema para mirar cada semana que no salga más de lo que entra…",
+      "prioridad_original": 90,
+      "contexto_original": "Tengo un Excel con semana a semana, pero está a medio hacer de datos y me cuesta mucho tener el hábito de tener que descargar cada semana los gastos e ir teniendo que completar…",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 10
+    },
+    {
+      "source_key": "notion-011",
+      "title": "Hacer un documento para tener siempre visible y visualizarlos como me veo en 2026? Y que cosas se pueden poner en contra",
+      "prioridad_original": 90,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 11
+    },
+    {
+      "source_key": "notion-012",
+      "title": "Ebike - hago o no hago el negocio",
+      "prioridad_original": 90,
+      "contexto_original": "Al principio del mes de agosto Amat antiguo trabajador de la pizzería, decimos montar una empresa de bicis eléctricas para alquilar, yo le dije que era muy precipitado para el agosto, y él me dijo que se quería tirar a la piscina, le dije que a mí no me iba bien pagar las bicis pero que lo iba ayudar en la entrega de bici (que hice yo solo), dejando el local y pagando la luz, en compensación no he recibido nada, y encima queria cobrarme más dinero por el valor de la empresa, cosa que me hace desconfiar… bueno tengo que decidir si entro en la empresa, pero sería pagando el coste de las bicicletas o no entro",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 12
+    },
+    {
+      "source_key": "notion-013",
+      "title": "Reparación del audi",
+      "prioridad_original": 90,
+      "contexto_original": "Tengo el coche estacionado desde hace más de seis meses y me van a llamar la atención, tengo que decidir con el del taller si lo reparo, o no, o sí le digo al del taller que se lo quede o le doy a uno que estaba interesado en comprarmelo El problema ahora mismo es batería y un tubo de líquido refrigerante",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 13
+    },
+    {
+      "source_key": "notion-014",
+      "title": "Cambiar mesas de la Terraza",
+      "prioridad_original": 85,
+      "contexto_original": "Ya me han llegado las mesas, y las sillas, pero tengo que substituir las que tengo y ver qué hago con las viejas",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 14
+    },
+    {
+      "source_key": "notion-015",
+      "title": "Tengo que cortar la hierva del patio de casa",
+      "prioridad_original": 85,
+      "contexto_original": "Mi suegro me lo ha pedido, también hay que cortar un árbol y comprar un nuevo",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 15
+    },
+    {
+      "source_key": "notion-016",
+      "title": "Reducir la procrastinación para aumentar la productividad",
+      "prioridad_original": 80,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 16
+    },
+    {
+      "source_key": "notion-017",
+      "title": "Problema terraza SN",
+      "prioridad_original": 80,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 17
+    },
+    {
+      "source_key": "notion-018",
+      "title": "Conseguir vender mis acciones del Brascó",
+      "prioridad_original": 80,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 18
+    },
+    {
+      "source_key": "notion-019",
+      "title": "Implementar el método kaisen en la pizzería (en la reunión del domingo también añadir la pregunta ¿Que podemos mejorar de la pizzería?",
+      "prioridad_original": 80,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 19
+    },
+    {
+      "source_key": "notion-020",
+      "title": "Dejar de procrastinar",
+      "prioridad_original": 75,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 20
+    },
+    {
+      "source_key": "notion-021",
+      "title": "Mejorar la salud personal y bienestar.",
+      "prioridad_original": 70,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 21
+    },
+    {
+      "source_key": "notion-022",
+      "title": "Optimizar el crecimiento personal y profesional.",
+      "prioridad_original": 65,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 22
+    },
+    {
+      "source_key": "notion-023",
+      "title": "Incrementar el ticket medio en un 20% en los próximos 6 meses",
+      "prioridad_original": 55,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 23
+    },
+    {
+      "source_key": "notion-024",
+      "title": "Atraer un 15% más de nuevos clientes en los próximos 6 meses",
+      "prioridad_original": 50,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 24
+    },
+    {
+      "source_key": "notion-025",
+      "title": "Dar valor a la pizzería mediante la definición de una misión y visión claras",
+      "prioridad_original": 45,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 25
+    },
+    {
+      "source_key": "notion-026",
+      "title": "Solventar problema con las deudas",
+      "prioridad_original": 40,
+      "contexto_original": "Ya tengo la lista de las deudas actualizadas",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 26
+    },
+    {
+      "source_key": "notion-027",
+      "title": "Operativa Rent Boats",
+      "prioridad_original": 35,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 27
+    },
+    {
+      "source_key": "notion-028",
+      "title": "Conseguir un activo y generar 100.000€ anuales",
+      "prioridad_original": 30,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 28
+    },
+    {
+      "source_key": "notion-029",
+      "title": "Mejorar el bienestar emocional de ambos",
+      "prioridad_original": 20,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 29
+    },
+    {
+      "source_key": "notion-030",
+      "title": "Mejorar la comunicación y el entendimiento mutuo",
+      "prioridad_original": 15,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 30
+    },
+    {
+      "source_key": "notion-031",
+      "title": "Establecer límites saludables en la relación con mi suegro mientras gestiono el alquiler y priorizo mi vida familiar",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 31
+    },
+    {
+      "source_key": "notion-032",
+      "title": "Reducir el nivel de estrés y mejorar la salud física y mental antes del final de la temporada para evitar un colapso físico o emocional",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 32
+    },
+    {
+      "source_key": "notion-033",
+      "title": "Perder 10 kg de manera saludable y sostenible, mejorando el bienestar emocional y físico",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 33
+    },
+    {
+      "source_key": "notion-034",
+      "title": "Mejorar el bienestar emocional de ambos (depresión Maria)",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 34
+    },
+    {
+      "source_key": "notion-035",
+      "title": "Maximizar la rentabilidad de la pizzería durante el invierno",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 35
+    },
+    {
+      "source_key": "notion-036",
+      "title": "Mejorar la eficiencia operativa y motivación del equipo.",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 36
+    },
+    {
+      "source_key": "notion-037",
+      "title": "Aumentar la afluencia de clientes en 'Sol de Nit' los viernes y sábados",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 37
+    },
+    {
+      "source_key": "notion-038",
+      "title": "Renegociar los Créditos Existentes con Sabadell",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 38
+    },
+    {
+      "source_key": "notion-039",
+      "title": "Establecer una rutina de revisión y ajuste de las dinámicas familiares",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 39
+    },
+    {
+      "source_key": "notion-040",
+      "title": "Crear un reparto justo de responsabilidades económicas y domésticas",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 40
+    },
+    {
+      "source_key": "notion-041",
+      "title": "Conseguir quitar todas las comisiones del banco santander",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 41
+    },
+    {
+      "source_key": "notion-042",
+      "title": "Desarrollar y ejecutar un plan de contenido en Instagram para los próximos tres meses que aumente el engagement y mejore la visibilidad de la marca.",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 42
+    },
+    {
+      "source_key": "notion-043",
+      "title": "Nueva revisión anual",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 43
+    },
+    {
+      "source_key": "notion-044",
+      "title": "Solventar el tema del inspector del Sol de Nit",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 44
+    },
+    {
+      "source_key": "notion-045",
+      "title": "[PROCESO] - Mantener un control financiero riguroso de Fooday.",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 45
+    },
+    {
+      "source_key": "notion-046",
+      "title": "Calendario de producción SN",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 46
+    },
+    {
+      "source_key": "notion-047",
+      "title": "Tema bicis (amat)",
+      "prioridad_original": 0,
+      "contexto_original": "Estoy pendiente de hablar con Amat, sobre lo que entendí que el no podía seguir con el negocio de las bicis eléctricas que empezó hace un mes porque el lo pidió, con motivo que va a realizar un máster y no se puede ocupar… yo le dije que le diría algo la semana del 14 de septiembre si estaría interesado en seguir o no…",
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 47
+    },
+    {
+      "source_key": "notion-048",
+      "title": "Calendario Semanal de Pizzas",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 48
+    },
+    {
+      "source_key": "notion-049",
+      "title": "Reclamación Café Criollo",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 49
+    },
+    {
+      "source_key": "notion-050",
+      "title": "Mejora del espacio SN",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 50
+    },
+    {
+      "source_key": "notion-051",
+      "title": "Distribución de las neveras SN",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 51
+    },
+    {
+      "source_key": "notion-052",
+      "title": "Ganar más pasta con la pizzeria",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 52
+    },
+    {
+      "source_key": "notion-053",
+      "title": "100 pizzas por día",
+      "prioridad_original": 0,
+      "contexto_original": null,
+      "estado_revision": "pendiente_revision",
+      "decision_2027": "pendiente",
+      "documento_origen": "docs/strategy/2026/metas_notion_raw.md",
+      "orden_origen": 53
+    }
+  ]
+}
