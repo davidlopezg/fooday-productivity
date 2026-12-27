@@ -2,340 +2,82 @@
 
 import { useMemo, useState } from "react";
 import { useData } from "@/lib/useData";
-import {
-  agregarObjetivoAnual,
-  actualizarObjetivoAnual,
-  actualizarPlanAnual,
-  crearPlanAnual,
-  fetchEstrategiaAnual,
-  importarPlan2026,
-  type ObjetivoAnual,
-  type PlanAnual,
-} from "@/lib/estrategiaAnual";
+import { agregarObjetivoAnual, actualizarObjetivoAnual, actualizarPlanAnual, crearPlanAnual, crearRevisionAnual, fetchEstrategiaAnual, importarPlan2026, type ObjetivoAnual, type PlanAnual } from "@/lib/estrategiaAnual";
 
-const INITIAL = { planes: [], objetivos: [] };
+const INITIAL = { planes: [], objetivos: [], metas: [], proyectos: [] };
+const ESTADOS = [["pendiente_revision","Pendiente de revisar"],["completado","Completado"],["parcial","Parcial"],["bloqueado","Bloqueado"],["pausado","Pausado"],["descartado","Descartado"],["no_ejecutado","No ejecutado"],["trasladado","Trasladado"]];
+const DECISIONES = [["pendiente","Sin decidir"],["continuar","Continuar"],["reformular","Reformular"],["sustituir","Sustituir"],["descartar","Descartar"],["posponer","Posponer"]];
+const TABS = ["Resumen","Dirección","Diagnóstico","Objetivos","Trimestres","Revisiones","Fuentes"];
 
-const ESTADOS = [
-  ["pendiente_revision", "Pendiente de revisar"],
-  ["completado", "Completado"],
-  ["parcial", "Parcial"],
-  ["bloqueado", "Bloqueado"],
-  ["pausado", "Pausado"],
-  ["no_ejecutado", "No ejecutado"],
-  ["descartado", "Descartado"],
-  ["trasladado_2027", "Trasladado a 2027"],
-];
-
-const DECISIONES = [
-  ["pendiente", "Sin decidir"],
-  ["continuar", "Continuar"],
-  ["reformular", "Reformular"],
-  ["sustituir", "Sustituir"],
-  ["descartar", "Descartar"],
-  ["posponer", "Posponer"],
-];
-
-function Field({
-  label,
-  value,
-  onChange,
-  rows = 3,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  rows?: number;
-}) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <textarea
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        rows={rows}
-        className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-relaxed outline-none focus:ring-2 focus:ring-ring/40"
-      />
-    </label>
-  );
+function Field({label,value,onChange,rows=3}:{label:string;value:string;onChange:(v:string)=>void;rows?:number}) {
+  return <label className="block space-y-1.5"><span className="text-xs font-medium text-muted-foreground">{label}</span><textarea value={value} onChange={e=>onChange(e.target.value)} rows={rows} className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm leading-relaxed"/></label>;
+}
+function JsonDetails({title,value}:{title:string;value:any}) {
+  if(!value || (typeof value==="object" && !Object.keys(value).length)) return null;
+  return <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm font-medium">{title}</summary><pre className="mt-3 whitespace-pre-wrap break-words text-xs leading-relaxed text-muted-foreground">{JSON.stringify(value,null,2)}</pre></details>;
 }
 
-function ObjetivoRow({
-  objetivo,
-  onRefresh,
-}: {
-  objetivo: ObjetivoAnual;
-  onRefresh: () => void;
-}) {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function update(patch: Partial<Pick<ObjetivoAnual, "estado_revision" | "decision_2027">>) {
-    setSaving(true);
-    setError(null);
-    try {
-      await actualizarObjetivoAnual(objetivo.id, patch);
-      onRefresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo guardar el objetivo.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  return (
-    <article className="rounded-lg border border-border bg-background p-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-medium leading-snug">{objetivo.titulo}</h4>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-            {objetivo.prioridad_original !== null && <span>Prioridad original: {objetivo.prioridad_original}</span>}
-            {objetivo.documento_origen && <span>· {objetivo.documento_origen.split("/").pop()}</span>}
-          </div>
-        </div>
-        {saving && <span className="text-xs text-muted-foreground">Guardando…</span>}
-      </div>
-      {objetivo.contexto_original && (
-        <details className="mt-2">
-          <summary className="cursor-pointer text-xs text-muted-foreground">Ver notas originales</summary>
-          <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{objetivo.contexto_original}</p>
-        </details>
-      )}
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <label className="space-y-1">
-          <span className="text-[11px] text-muted-foreground">Qué ocurrió en 2026</span>
-          <select
-            value={objetivo.estado_revision}
-            disabled={saving}
-            onChange={(event) => update({ estado_revision: event.target.value })}
-            className="h-9 w-full rounded-md border border-input bg-background px-2 text-xs"
-          >
-            {ESTADOS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="space-y-1">
-          <span className="text-[11px] text-muted-foreground">Decisión para 2027</span>
-          <select
-            value={objetivo.decision_2027}
-            disabled={saving}
-            onChange={(event) => update({ decision_2027: event.target.value })}
-            className="h-9 w-full rounded-md border border-input bg-background px-2 text-xs"
-          >
-            {DECISIONES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-      </div>
-      {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
-    </article>
-  );
+function ObjectiveCard({item,planYear,data,onRefresh}:{item:ObjetivoAnual;planYear:number;data:any;onRefresh:()=>void}) {
+  const [busy,setBusy]=useState(false); const [error,setError]=useState("");
+  async function update(patch:any){setBusy(true);setError("");try{await actualizarObjetivoAnual(item.id,patch);onRefresh();}catch(e){setError(e instanceof Error?e.message:"Error guardando");}finally{setBusy(false);}}
+  const meta=data.metas.find((m:any)=>m.id===item.meta_id);
+  return <article className="rounded-xl border border-border bg-card p-4 space-y-3">
+    <div className="flex items-start justify-between gap-2"><div><h3 className="text-sm font-semibold">{item.titulo}</h3><p className="mt-1 text-xs text-muted-foreground">{item.area_label||"Sin área"}{item.prioridad_original!==null?" · Prioridad original "+item.prioridad_original:""}{item.documento_origen?" · "+item.documento_origen.split("/").pop():""}</p></div>{busy&&<span className="text-xs text-muted-foreground">Guardando…</span>}</div>
+    {item.contexto_original&&<details><summary className="cursor-pointer text-xs text-muted-foreground">Ver contexto original</summary><p className="mt-2 whitespace-pre-wrap text-xs">{item.contexto_original}</p></details>}
+    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <label className="space-y-1 text-xs text-muted-foreground">Meta operativa vinculada<select value={item.meta_id||""} onChange={e=>update({meta_id:e.target.value||null})} className="h-10 w-full rounded-md border bg-background px-2 text-foreground"><option value="">Sin vincular</option>{data.metas.map((m:any)=><option key={m.id} value={m.id}>{m.titulo}</option>)}</select></label>
+      <label className="space-y-1 text-xs text-muted-foreground">Estado<select value={item.estado_revision} onChange={e=>update({estado_revision:e.target.value})} className="h-10 w-full rounded-md border bg-background px-2 text-foreground">{ESTADOS.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+      <label className="space-y-1 text-xs text-muted-foreground">Decisión para el siguiente ejercicio<select value={item.decision_siguiente_ejercicio||"pendiente"} onChange={e=>update({decision_siguiente_ejercicio:e.target.value,anio_decision:planYear+1})} className="h-10 w-full rounded-md border bg-background px-2 text-foreground">{DECISIONES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+      <label className="space-y-1 text-xs text-muted-foreground">Trimestre objetivo<select value={item.trimestre_objetivo||""} onChange={e=>update({trimestre_objetivo:e.target.value?Number(e.target.value):null})} className="h-10 w-full rounded-md border bg-background px-2 text-foreground"><option value="">Sin asignar</option>{[1,2,3,4].map(q=><option key={q} value={q}>T{q}</option>)}</select></label>
+      <label className="space-y-1 text-xs text-muted-foreground">Fecha de inicio<input type="date" value={item.fecha_inicio||""} onChange={e=>update({fecha_inicio:e.target.value||null})} className="h-10 w-full rounded-md border bg-background px-2 text-foreground"/></label>
+      <label className="space-y-1 text-xs text-muted-foreground">Fecha objetivo<input type="date" value={item.fecha_objetivo||""} onChange={e=>update({fecha_objetivo:e.target.value||null})} className="h-10 w-full rounded-md border bg-background px-2 text-foreground"/></label>
+    </div>
+    {meta&&<p className="rounded bg-muted/50 p-2 text-xs text-muted-foreground">Meta vinculada: {meta.titulo}{meta.proyecto_id?" · Proyecto: "+(data.proyectos.find((p:any)=>p.id===meta.proyecto_id)?.nombre||"vinculado"):" · Sin proyecto"}</p>}
+    <div className="grid gap-2 sm:grid-cols-2"><Field label="Resultado esperado" value={item.resultado_esperado||""} onChange={v=>update({resultado_esperado:v||null})}/><Field label="Criterio verificable de éxito" value={item.criterio_exito||""} onChange={v=>update({criterio_exito:v||null})}/></div>
+    {error&&<p className="text-xs text-red-600">{error}</p>}
+  </article>;
 }
 
-function PlanEditor({
-  plan,
-  objetivos,
-  onRefresh,
-}: {
-  plan: PlanAnual;
-  objetivos: ObjetivoAnual[];
-  onRefresh: () => void;
-}) {
-  const [draft, setDraft] = useState({
-    estado: plan.estado,
-    proposito: plan.proposito ?? "",
-    vision: plan.vision ?? "",
-    bhag: plan.bhag ?? "",
-    principios_no_negociables: plan.principios_no_negociables ?? "",
-  });
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [titulo, setTitulo] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [adding, setAdding] = useState(false);
-
-  const pendiente = objetivos.filter((o) => o.estado_revision === "pendiente_revision").length;
-  const revisados = objetivos.length - pendiente;
-
-  async function savePlan() {
-    setSaving(true);
-    setError(null);
-    try {
-      await actualizarPlanAnual(plan.id, draft);
-      onRefresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo guardar el plan.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function addObjective(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!titulo.trim()) return;
-    setAdding(true);
-    setError(null);
-    try {
-      await agregarObjetivoAnual(plan.id, titulo, descripcion);
-      setTitulo("");
-      setDescripcion("");
-      onRefresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo añadir el objetivo.");
-    } finally {
-      setAdding(false);
-    }
-  }
-
-  return (
-    <section className="rounded-xl border border-border bg-card p-4 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold tracking-tight">{plan.anio}</h2>
-            <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground">
-              {plan.estado === "en_revision" ? "En revisión" : plan.estado === "aprobado" ? "Aprobado" : plan.estado === "cerrado" ? "Cerrado" : "Borrador"}
-            </span>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {plan.anio === 2026 ? `${objetivos.length} objetivos importados · ${revisados} revisados · ${pendiente} pendientes` : `${objetivos.length} objetivos definidos`}
-          </p>
-        </div>
-        <label className="flex items-center gap-2 text-xs text-muted-foreground">
-          Estado
-          <select
-            value={draft.estado}
-            onChange={(event) => setDraft((current) => ({ ...current, estado: event.target.value as PlanAnual["estado"] }))}
-            className="h-9 rounded-md border border-input bg-background px-2 text-xs text-foreground"
-          >
-            <option value="borrador">Borrador</option>
-            <option value="en_revision">En revisión</option>
-            <option value="aprobado">Aprobado</option>
-            <option value="cerrado">Cerrado</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
-        <Field label="Propósito" value={draft.proposito} onChange={(v) => setDraft((d) => ({ ...d, proposito: v }))} />
-        <Field label="Visión" value={draft.vision} onChange={(v) => setDraft((d) => ({ ...d, vision: v }))} />
-        <Field label="BHAG / gran objetivo" value={draft.bhag} onChange={(v) => setDraft((d) => ({ ...d, bhag: v }))} />
-        <Field label="Principios no negociables" value={draft.principios_no_negociables} onChange={(v) => setDraft((d) => ({ ...d, principios_no_negociables: v }))} />
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={savePlan} disabled={saving} className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">
-          {saving ? "Guardando…" : "Guardar estrategia"}
-        </button>
-        {plan.imported_at && <span className="text-xs text-muted-foreground">Importado el {new Date(plan.imported_at).toLocaleDateString("es-ES")}</span>}
-        {error && <span className="text-xs text-red-600">{error}</span>}
-      </div>
-
-      {plan.source_documents?.length > 0 && (
-        <details className="mt-5">
-          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Documentos originales de 2026</summary>
-          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-            {plan.source_documents.map((doc) => (
-              <li key={doc.path}>
-                <a href={doc.url} target="_blank" rel="noreferrer" className="text-xs text-primary underline-offset-2 hover:underline">{doc.label}</a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-
-      <div className="mt-6 border-t border-border pt-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-semibold">Objetivos del año</h3>
-          <span className="text-xs text-muted-foreground">{objetivos.length} registros</span>
-        </div>
-        {plan.anio === 2027 && (
-          <form onSubmit={addObjective} className="mt-3 grid gap-2 rounded-lg border border-dashed border-border p-3 sm:grid-cols-[1fr_1fr_auto]">
-            <input value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Nuevo objetivo estratégico" className="h-9 rounded-md border border-input bg-background px-3 text-sm" />
-            <input value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Contexto o resultado esperado (opcional)" className="h-9 rounded-md border border-input bg-background px-3 text-sm" />
-            <button type="submit" disabled={adding || !titulo.trim()} className="rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground disabled:opacity-50">{adding ? "Añadiendo…" : "Añadir"}</button>
-          </form>
-        )}
-        {objetivos.length > 0 ? (
-          <div className="mt-3 space-y-2">
-            {objetivos.map((objetivo) => <ObjetivoRow key={objetivo.id} objetivo={objetivo} onRefresh={onRefresh} />)}
-          </div>
-        ) : (
-          <p className="mt-3 rounded-lg border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
-            Aún no hay objetivos. Añade los primeros cuando hayas definido la dirección del año.
-          </p>
-        )}
-      </div>
-    </section>
-  );
+function PlanEditor({plan,objectives,data,onRefresh}:{plan:PlanAnual;objectives:ObjetivoAnual[];data:any;onRefresh:()=>void}) {
+  const [tab,setTab]=useState("Resumen");
+  const [draft,setDraft]=useState({estado:plan.estado,proposito:plan.proposito||"",vision:plan.vision||"",bhag:plan.bhag||"",principios_no_negociables:plan.principios_no_negociables||""});
+  const [strategy,setStrategy]=useState(JSON.stringify(plan.estrategia_completa||{},null,2));
+  const [diagnosis,setDiagnosis]=useState(JSON.stringify(plan.diagnostico||{},null,2));
+  const [decision,setDecision]=useState(JSON.stringify(plan.marco_decision||{},null,2));
+  const [quarters,setQuarters]=useState(JSON.stringify(plan.plan_trimestral||[],null,2));
+  const [cadence,setCadence]=useState(JSON.stringify(plan.cadencia_revision||{},null,2));
+  const [newTitle,setNewTitle]=useState(""); const [reviewTitle,setReviewTitle]=useState(""); const [reviewSummary,setReviewSummary]=useState(""); const [reviewLearning,setReviewLearning]=useState(""); const [reviewType,setReviewType]=useState("trimestral");
+  const [error,setError]=useState(""); const [saving,setSaving]=useState(false);
+  async function save(patch:any){setSaving(true);setError("");try{await actualizarPlanAnual(plan.id,patch);onRefresh();}catch(e){setError(e instanceof Error?e.message:"No se pudo guardar");}finally{setSaving(false);}}
+  async function saveJson(){try{await save({...draft,estrategia_completa:JSON.parse(strategy),diagnostico:JSON.parse(diagnosis),marco_decision:JSON.parse(decision),plan_trimestral:JSON.parse(quarters),cadencia_revision:JSON.parse(cadence)});}catch(e){setError(e instanceof Error?e.message:"JSON inválido");}}
+  async function addObjective(e:React.FormEvent){e.preventDefault();try{await agregarObjetivoAnual(plan.id,newTitle);setNewTitle("");onRefresh();}catch(err){setError(err instanceof Error?err.message:"No se pudo crear");}}
+  async function addReview(e:React.FormEvent){e.preventDefault();try{await crearRevisionAnual(plan.id,reviewType,reviewTitle,reviewSummary,reviewLearning);setReviewTitle("");setReviewSummary("");setReviewLearning("");onRefresh();}catch(err){setError(err instanceof Error?err.message:"No se pudo guardar");}}
+  const reviewed=objectives.filter(o=>o.estado_revision!=="pendiente_revision").length;
+  return <section className="space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="flex items-center gap-2"><h2 className="text-2xl font-bold">{plan.anio}</h2><span className="rounded-full bg-muted px-2.5 py-1 text-xs">{plan.estado}</span></div><p className="mt-1 text-xs text-muted-foreground">{objectives.length} objetivos · {reviewed} revisados · {objectives.length-reviewed} pendientes</p></div>
+      <label className="flex items-center gap-2 text-xs text-muted-foreground">Estado<select value={draft.estado} onChange={e=>setDraft(d=>({...d,estado:e.target.value as PlanAnual["estado"]}))} className="h-9 rounded border bg-background px-2 text-foreground"><option value="borrador">Borrador</option><option value="en_revision">En revisión</option><option value="aprobado">Aprobado</option><option value="cerrado">Cerrado</option></select></label></div>
+    <nav className="flex gap-1 overflow-x-auto border-b pb-2">{TABS.map(t=><button key={t} onClick={()=>setTab(t)} className={"whitespace-nowrap rounded-md px-3 py-2 text-xs "+(tab===t?"bg-primary text-primary-foreground":"text-muted-foreground hover:bg-muted")}>{t}</button>)}</nav>
+    {error&&<p className="rounded border border-red-500/30 p-3 text-sm text-red-600">{error}</p>}
+    {tab==="Resumen"&&<div className="grid gap-3 md:grid-cols-2"><section className="rounded-xl border p-4"><h3 className="font-semibold">Propósito</h3><p className="mt-2 text-sm">{plan.proposito||"Pendiente"}</p></section><section className="rounded-xl border p-4"><h3 className="font-semibold">Progreso de revisión</h3><p className="mt-2 text-3xl font-semibold">{objectives.length?Math.round(reviewed/objectives.length*100):0}%</p><p className="text-xs text-muted-foreground">Revisar no significa marcar como completado.</p></section><section className="rounded-xl border p-4"><h3 className="font-semibold">Visión</h3><p className="mt-2 text-sm">{plan.vision||"Pendiente"}</p></section><section className="rounded-xl border p-4"><h3 className="font-semibold">BHAG</h3><p className="mt-2 text-sm">{plan.bhag||"Pendiente"}</p></section><JsonDetails title="Diagnóstico FODA" value={plan.diagnostico}/><JsonDetails title="Marco de priorización" value={plan.marco_decision}/></div>}
+    {tab==="Dirección"&&<div className="space-y-3"><section className="rounded-xl border p-4"><h3 className="font-semibold">Dirección estratégica</h3><div className="mt-3 grid gap-3 md:grid-cols-2"><Field label="Propósito" value={draft.proposito} onChange={v=>setDraft(d=>({...d,proposito:v}))}/><Field label="Visión" value={draft.vision} onChange={v=>setDraft(d=>({...d,vision:v}))}/><Field label="BHAG" value={draft.bhag} onChange={v=>setDraft(d=>({...d,bhag:v}))}/><Field label="Principios no negociables" value={draft.principios_no_negociables} onChange={v=>setDraft(d=>({...d,principios_no_negociables:v}))}/></div></section><JsonDetails title="Misión y contexto de dirección" value={(plan.estrategia_completa||{}).direccion}/><JsonDetails title="Principios jerarquizados" value={(plan.estrategia_completa||{}).principios}/><JsonDetails title="Visión 2031: seis dimensiones y anti-visión" value={(plan.estrategia_completa||{}).vision_2031}/><JsonDetails title="Reglas operativas y contextos" value={(plan.estrategia_completa||{}).reglas_operativas}/><button onClick={saveJson} disabled={saving} className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">{saving?"Guardando…":"Guardar dirección"}</button></div>}
+    {tab==="Diagnóstico"&&<div className="space-y-3"><JsonDetails title="Diagnóstico original 2026" value={(plan.estrategia_completa||{}).diagnostico_2026}/><JsonDetails title="Objetivos SMART originales" value={(plan.estrategia_completa||{}).objetivos_smart_2026}/><JsonDetails title="Secuenciación: pausados y descartados" value={(plan.estrategia_completa||{}).secuenciacion}/><div className="grid gap-3 md:grid-cols-2"><Field label="Diagnóstico editable (JSON)" value={diagnosis} onChange={setDiagnosis} rows={14}/><Field label="Criterios de priorización (JSON)" value={decision} onChange={setDecision} rows={14}/></div><button onClick={saveJson} disabled={saving} className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">Guardar diagnóstico</button></div>}
+    {tab==="Objetivos"&&<div className="space-y-3"><form onSubmit={addObjective} className="flex gap-2 rounded-lg border border-dashed p-3"><input required value={newTitle} onChange={e=>setNewTitle(e.target.value)} placeholder="Añadir objetivo estratégico" className="h-10 min-w-0 flex-1 rounded border bg-background px-3 text-sm"/><button className="rounded bg-primary px-4 text-sm text-primary-foreground">Añadir</button></form>{objectives.map(o=><ObjectiveCard key={o.id} item={o} planYear={plan.anio} data={data} onRefresh={onRefresh}/>)}{!objectives.length&&<p className="rounded border border-dashed p-6 text-center text-sm text-muted-foreground">Todavía no hay objetivos en este ejercicio.</p>}</div>}
+    {tab==="Trimestres"&&<div className="space-y-3"><Field label="Plan trimestral (JSON). Cada registro puede contener trimestre, tema, resultado, metas, proyectos e hitos." value={quarters} onChange={setQuarters} rows={18}/><Field label="Cadencia de seguimiento (JSON)" value={cadence} onChange={setCadence} rows={8}/><button onClick={saveJson} disabled={saving} className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">Guardar planificación</button></div>}
+    {tab==="Revisiones"&&<form onSubmit={addReview} className="space-y-3 rounded-xl border p-4"><h3 className="font-semibold">Registrar revisión</h3><div className="grid gap-2 sm:grid-cols-2"><select value={reviewType} onChange={e=>setReviewType(e.target.value)} className="h-10 rounded border bg-background px-3 text-sm"><option value="mensual">Mensual</option><option value="trimestral">Trimestral</option><option value="anual">Anual</option><option value="ad_hoc">Ad hoc</option></select><input required value={reviewTitle} onChange={e=>setReviewTitle(e.target.value)} placeholder="Título" className="h-10 rounded border bg-background px-3 text-sm"/></div><Field label="Resumen y desviaciones" value={reviewSummary} onChange={setReviewSummary}/><Field label="Aprendizajes y decisiones" value={reviewLearning} onChange={setReviewLearning}/><button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">Guardar revisión</button></form>}
+    {tab==="Fuentes"&&<div className="space-y-3"><section className="rounded-xl border p-4"><h3 className="font-semibold">Documentos de origen</h3><p className="mt-1 text-xs text-muted-foreground">Los documentos históricos aportan contexto; no se convierten automáticamente en compromisos vigentes.</p><ul className="mt-3 space-y-2">{(plan.source_documents||[]).map(doc=><li key={doc.path} className="rounded border p-3"><a href={doc.url} target="_blank" rel="noreferrer" className="text-sm text-primary underline">{doc.label}</a><p className="mt-1 text-xs text-muted-foreground">{doc.path}</p></li>)}</ul></section><JsonDetails title="Dossier estratégico completo importado" value={plan.estrategia_completa}/></div>}
+  </section>;
 }
 
 export default function EstrategiaAnualPage() {
-  const { data, loading, error, reload } = useData(fetchEstrategiaAnual, INITIAL);
-  const [working, setWorking] = useState<"import" | "create" | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-
-  const plan2026 = data.planes.find((p) => p.anio === 2026);
-  const plan2027 = data.planes.find((p) => p.anio === 2027);
-  const objetivosPorPlan = useMemo(() => {
-    const map = new Map<string, ObjetivoAnual[]>();
-    for (const objetivo of data.objetivos) {
-      const current = map.get(objetivo.plan_id) ?? [];
-      current.push(objetivo);
-      map.set(objetivo.plan_id, current);
-    }
-    return map;
-  }, [data.objetivos]);
-
-  async function run(action: "import" | "create") {
-    setWorking(action);
-    setActionError(null);
-    setMessage(null);
-    try {
-      if (action === "import") await importarPlan2026();
-      else await crearPlanAnual(2027);
-      await reload();
-      setMessage(action === "import" ? "Histórico 2026 importado. Los registros existentes no se han sobrescrito." : "Borrador 2027 creado.");
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : "No se pudo completar la operación.");
-    } finally {
-      setWorking(null);
-    }
-  }
-
-  return (
-    <div className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Dirección y planificación</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight">Estrategia anual</h1>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          Separa la dirección estratégica de las metas y tareas operativas. Primero revisamos lo que ocurrió en 2026; después decidimos qué merece pasar a 2027.
-        </p>
-      </header>
-
-      <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm">
-        <strong>Regla del sistema:</strong> los objetivos anuales no sustituyen a las metas ni a los KRs. Cuando un objetivo se aprueba para ejecutarse, se vincula a una meta existente desde la siguiente fase.
-      </div>
-
-      {loading && <p className="text-sm text-muted-foreground">Cargando estrategia…</p>}
-      {error && <p className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-700">{error}</p>}
-      {actionError && <p className="rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-700">{actionError}</p>}
-      {message && <p className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-700">{message}</p>}
-
-      {!plan2026 && (
-        <section className="rounded-xl border border-dashed border-border p-5">
-          <h2 className="font-semibold">Importar planificación 2026</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Importa el propósito, la visión, el BHAG, los principios, las referencias documentales y los objetivos originales. Todos quedarán pendientes de auditoría; no se marcarán como completados por inferencia.</p>
-          <button type="button" onClick={() => run("import")} disabled={working !== null || loading} className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50">{working === "import" ? "Importando…" : "Importar 2026"}</button>
-        </section>
-      )}
-      {plan2026 && <PlanEditor plan={plan2026} objetivos={objetivosPorPlan.get(plan2026.id) ?? []} onRefresh={reload} />}
-
-      {!plan2027 && (
-        <section className="rounded-xl border border-dashed border-border p-5">
-          <h2 className="font-semibold">Preparar estrategia 2027</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Crea un borrador vacío. No copia automáticamente los objetivos de 2026: cada continuidad o cambio deberá ser una decisión consciente.</p>
-          <button type="button" onClick={() => run("create")} disabled={working !== null || loading} className="mt-4 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium disabled:opacity-50">{working === "create" ? "Creando…" : "Crear borrador 2027"}</button>
-        </section>
-      )}
-      {plan2027 && <PlanEditor plan={plan2027} objetivos={objetivosPorPlan.get(plan2027.id) ?? []} onRefresh={reload} />}
-    </div>
-  );
+  const {data,loading,error,reload}=useData(fetchEstrategiaAnual,INITIAL);
+  const [selected,setSelected]=useState<number|null>(null); const [year,setYear]=useState(String(new Date().getFullYear()+1));
+  const [busy,setBusy]=useState(false); const [actionError,setActionError]=useState("");
+  const objectivesByPlan=useMemo(()=>{const map=new Map<string,ObjetivoAnual[]>();data.objetivos.forEach(o=>{const list=map.get(o.plan_id)||[];list.push(o);map.set(o.plan_id,list);});return map;},[data.objetivos]);
+  const activeYear=selected??data.planes[0]?.anio??null; const plan=data.planes.find(p=>p.anio===activeYear);
+  async function run(kind:"create"|"import"){setBusy(true);setActionError("");try{if(kind==="create")await crearPlanAnual(Number(year));else await importarPlan2026();await reload();setSelected(kind==="create"?Number(year):2026);}catch(e){setActionError(e instanceof Error?e.message:"No se pudo completar");}finally{setBusy(false);}}
+  return <main className="space-y-5"><header><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Dirección y planificación</p><h1 className="mt-1 text-2xl font-bold">Estrategia anual</h1><p className="mt-1 max-w-3xl text-sm text-muted-foreground">Cada ejercicio tiene su propio plan. El modelo no está limitado a 2026 o 2027: crea años futuros, conserva el histórico y vincula objetivos con metas operativas sin duplicarlas.</p></header>
+    <section className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4"><label className="min-w-[180px] flex-1 space-y-1 text-xs text-muted-foreground">Ejercicio<select value={plan?String(activeYear):""} onChange={e=>setSelected(Number(e.target.value))} className="h-10 w-full rounded border bg-background px-3 text-sm text-foreground"><option value="" disabled>Selecciona año</option>{data.planes.map(p=><option key={p.id} value={p.anio}>{p.anio} · {p.estado}</option>)}</select></label><label className="space-y-1 text-xs text-muted-foreground">Crear otro año<input type="number" min="2000" max="2100" value={year} onChange={e=>setYear(e.target.value)} className="h-10 w-32 rounded border bg-background px-3 text-sm text-foreground"/></label><button onClick={()=>run("create")} disabled={busy||loading||!/^\\d{4}$/.test(year)} className="h-10 rounded bg-primary px-4 text-sm text-primary-foreground">{busy?"Procesando…":"Crear ejercicio"}</button>{!data.planes.some(p=>p.anio===2026)&&<button onClick={()=>run("import")} disabled={busy||loading} className="h-10 rounded border px-4 text-sm">Importar histórico 2026</button>}</section>
+    {loading&&<p className="text-sm text-muted-foreground">Cargando…</p>}{(error||actionError)&&<p className="rounded border border-red-500/30 p-3 text-sm text-red-600">{error||actionError}</p>}
+    {plan?<PlanEditor key={plan.id} plan={plan} objectives={objectivesByPlan.get(plan.id)||[]} data={data} onRefresh={reload}/>:!loading&&<div className="rounded-xl border border-dashed p-8 text-center"><h2 className="font-semibold">Selecciona o crea un ejercicio</h2><p className="mt-2 text-sm text-muted-foreground">Puedes crear 2028, 2029 o cualquier ejercicio entre 2000 y 2100.</p></div>}
+  </main>;
 }
