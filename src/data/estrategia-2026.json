@@ -5,27 +5,27 @@
   "principios_no_negociables": "La familia va antes que cualquier negocio.\nLa salud no se negocia.\nSistemas antes que sacrificio personal: delegar y automatizar antes que trabajar más.\nLa calma sostenible vence al resultado forzado.\nMenos proyectos, mejor diseñados.\nNada que dependa solo de mí de forma permanente.\nDecisiones claras, aunque sean incómodas.",
   "source_documents": [
     {
-      "label": "Planificación estratégica 2026",
+      "label": "planificacion 2026.md",
       "path": "docs/strategy/2026/planificacion-2026.md",
       "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/planificacion-2026.md"
     },
     {
-      "label": "Memorando general 2026",
+      "label": "memorando general 2026.md",
       "path": "docs/strategy/2026/memorando-general-2026.md",
       "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/memorando-general-2026.md"
     },
     {
-      "label": "Calendario anual de metas",
+      "label": "calendario anual metas.md",
       "path": "docs/strategy/2026/calendario-anual-metas.md",
       "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/calendario-anual-metas.md"
     },
     {
-      "label": "Metas originales (Notion)",
+      "label": "metas notion raw.md",
       "path": "docs/strategy/2026/metas_notion_raw.md",
       "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/metas_notion_raw.md"
     },
     {
-      "label": "Priorización y bloqueadores",
+      "label": "rice scoring metas.md",
       "path": "docs/strategy/2026/rice-scoring-metas.md",
       "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/2026/rice-scoring-metas.md"
     },
@@ -33,6 +33,26 @@
       "label": "Sistema planificador 2026",
       "path": "systems/sistema-planificador-2026.md",
       "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/systems/sistema-planificador-2026.md"
+    },
+    {
+      "label": "README.md",
+      "path": "docs/strategy/README.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/README.md"
+    },
+    {
+      "label": "strategy builder.md",
+      "path": "docs/strategy/strategy-builder.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/strategy/strategy-builder.md"
+    },
+    {
+      "label": "05 VISION.md",
+      "path": "docs/sistema-direccion-autorregulacion/fases/05-vision/05-VISION.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/sistema-direccion-autorregulacion/fases/05-vision/05-VISION.md"
+    },
+    {
+      "label": "07 OBJETIVOS.md",
+      "path": "docs/sistema-direccion-autorregulacion/fases/07-objetivos/07-OBJETIVOS.md",
+      "url": "https://github.com/davidlopezg/fooday-intelligence-core/blob/main/docs/sistema-direccion-autorregulacion/fases/07-objetivos/07-OBJETIVOS.md"
     }
   ],
   "objectives": [
@@ -855,7 +875,52 @@
       "trimestral": "Revisión de estrategia, hipótesis, bloqueadores, objetivos y capacidad.",
       "anual": "Cierre del ejercicio, evaluación de resultados, aprendizajes y diseño del siguiente año."
     },
-    "notas_fuente": "Contenido estructurado a partir de los documentos originales de estrategia 2026. Los datos históricos conservan su fecha y contexto; no se presentan automáticamente como vigentes para ejercicios posteriores."
+    "notas_fuente": "Contenido estructurado a partir de los documentos originales de estrategia 2026. Los datos históricos conservan su fecha y contexto; no se presentan automáticamente como vigentes para ejercicios posteriores.",
+    "plan_trimestral_2026": [
+      {
+        "trimestre": 1,
+        "tema": "Resolver bloqueadores legales y de tesorería",
+        "resultado": "Desbloquear decisiones legales y estabilizar el flujo de caja",
+        "hitos": [
+          "Cierre legal y firma de acuerdos",
+          "Formalización del control de tesorería"
+        ],
+        "nota": "Plan original fechado en diciembre de 2025; revisar cumplimiento real."
+      },
+      {
+        "trimestre": 2,
+        "tema": "Operativa y activos",
+        "resultado": "Decidir continuidad o venta de Rent Boats y avanzar carta de invierno",
+        "hitos": [
+          "Lanzamiento de carta",
+          "Propuesta de alquiler integral",
+          "Decisión sobre licitación"
+        ],
+        "nota": "Hitos originales del plan 2026."
+      },
+      {
+        "trimestre": 3,
+        "tema": "Consolidación operativa",
+        "resultado": "Reducir dependencia personal y mejorar la rentabilidad",
+        "hitos": [
+          "Control semanal financiero",
+          "Delegación de procesos",
+          "Medición del ticket medio"
+        ],
+        "nota": "Secuencia estratégica propuesta; no evidencia de ejecución."
+      },
+      {
+        "trimestre": 4,
+        "tema": "Cierre y preparación del siguiente ciclo",
+        "resultado": "Evaluar resultados, deuda, autonomía y estrategia 2027",
+        "hitos": [
+          "Revisión anual de objetivos",
+          "Decisiones de continuidad, reformulación o descarte",
+          "Preparar plan del ejercicio siguiente"
+        ],
+        "nota": "Hitos de cierre a validar."
+      }
+    ]
   },
   "documentos_fuente_completos": [
     {
