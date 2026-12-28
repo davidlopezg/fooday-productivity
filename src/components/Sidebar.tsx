@@ -51,6 +51,7 @@ const QUICK_ITEMS: NavItem[] = [
 // como agrupación padre de Proyectos. Sin área no hay jerarquía clara.
 const STRATEGY_ITEMS: NavItem[] = [
   { href: "/norte", label: "Norte", Icon: IconCompass },
+  { href: "/estrategia", label: "Estrategia anual", Icon: IconCalendar },
   { href: "/areas", label: "Áreas", Icon: IconLayers },
   { href: "/proyectos", label: "Proyectos", Icon: IconFolder },
   { href: "/escenarios", label: "Escenarios", Icon: IconTarget },

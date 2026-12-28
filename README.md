@@ -114,7 +114,9 @@ Ambos comandos corren en CI (`.github/workflows/test.yml`) en cada push a
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) — capas y decisiones
 - [`docs/proceso.md`](docs/proceso.md) — cómo se trabaja aquí con los agentes (auditoría → issue → plan → PR → merge)
 - [`docs/lecciones.md`](docs/lecciones.md) — lo que el sistema ha aprendido de los ciclos anteriores
+- [`docs/ESTRATEGIA-ANUAL-MODELO.md`](docs/ESTRATEGIA-ANUAL-MODELO.md) — modelo estratégico anual genérico y contenido importado de Intelligence Core
 - [`docs/MODELO-DATOS.md`](docs/MODELO-DATOS.md) — esquema de tablas
+- [`docs/CONCEPTOS-OBJETIVOS-PROYECTOS-METAS.md`](docs/CONCEPTOS-OBJETIVOS-PROYECTOS-METAS.md) — diferencia entre objetivos anuales, proyectos, metas, KR, periodos y tareas
 - [`docs/MIGRACION.md`](docs/MIGRACION.md) — ETL desde `fooday-intelligence-core`
 - [`docs/CONFIGURACION.md`](docs/CONFIGURACION.md) — Supabase paso a paso
 - [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md) — publicar en GitHub Pages + app móvil (PWA)

@@ -6,6 +6,9 @@ Todas las tablas tienen **RLS** y columna `owner_id` (`default auth.uid()`).
 ## Jerarquía
 
 ```
+Planes anuales (planes_anuales)
+ └── Objetivos del ejercicio (objetivos_anuales) ── Meta operativa existente (meta_id)
+                                                    └── puede estar dentro de un proyecto (proyecto_id)
 Áreas
  └── Propósitos
  └── Proyectos (area_id) ─── Metas (proyecto_id) ── Key Results (resultados_periodo)
@@ -18,6 +21,8 @@ Planes diarios ── Plan diario tareas ── Tareas
 Capturas (inbox / vaciar-cabeza)
 ```
 
+> La estrategia anual es una capa de planificación que referencia metas existentes; no duplica ni reemplaza la jerarquía operativa proyecto → metas → KR. La guía conceptual está en [CONCEPTOS-OBJETIVOS-PROYECTOS-METAS.md](CONCEPTOS-OBJETIVOS-PROYECTOS-METAS.md).
+>
 > Migration `0024_metas_proyecto_contexto.sql` añade `metas.proyecto_id`,
 > `metas.fecha_objetivo`, `metas.contexto`, `metas.situacion_actual` y
 > `proyectos.area_id`. Cierra el hueco que provocaba la confusión
