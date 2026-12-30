@@ -878,7 +878,7 @@ export function WizardRitual({
         )}
         {draft.paso === "metas" && (
           <PasoMetas
-            metas={metasVivas}
+            metas={metasParaWigs}
             metasExcluidas={metasExcluidas}
             estadoProyectoDeMeta={estadoProyectoDeMeta}
             fases={fases}
