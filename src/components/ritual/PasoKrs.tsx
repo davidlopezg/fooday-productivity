@@ -45,9 +45,13 @@ export function PasoKrs({
     );
   }
 
+  const wigCount = krs.filter(({ kr }) => !!draft.krs[kr.id]?.wig).length;
+  const focoCount = krs.filter(({ kr }) => !!draft.krs[kr.id]?.foco).length;
+
   return (
     <div className="space-y-3">
       <div className="rounded-lg border border-border bg-card px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mb-1 font-semibold text-foreground">WIGs de KR: {wigCount}/3 · Foco semanal: {focoCount}/3</p>
         <p>
           <strong className="text-foreground">⭐ WIG del ciclo</strong> — el
           resultado clave que define el trimestre. Rara vez cambia (3 en todo
@@ -99,6 +103,7 @@ export function PasoKrs({
                     <input
                       type="checkbox"
                       checked={d.wig}
+                      disabled={!d.wig && (wigCount >= 3 || (draft.espejo && elegible && focoCount >= 3))}
                       onChange={() =>
                         onChange(alternarKr(draft, kr.id, "wig", elegible))
                       }
@@ -110,7 +115,7 @@ export function PasoKrs({
                     <input
                       type="checkbox"
                       checked={d.foco}
-                      disabled={!elegible}
+                      disabled={!elegible || (!d.foco && (focoCount >= 3 || (draft.espejo && wigCount >= 3)))}
                       onChange={() =>
                         onChange(alternarKr(draft, kr.id, "foco", elegible))
                       }
