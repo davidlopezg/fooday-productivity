@@ -78,6 +78,8 @@ export interface InformeDia {
 
 /** El informe completo de una semana (lo que se guarda y se imprime). */
 export interface InformeRitual {
+  /** IDs de los hasta 3 proyectos elegidos como foco estratégico de esa semana, en orden. */
+  proyectos_foco: string[];
   proyectos: InformeProyecto[];
   metas: InformeMeta[];
   wigs_meta: InformeWig[];
@@ -91,6 +93,8 @@ export interface EntradaInforme {
   proyectos: Array<{ id: string; nombre: string; estado: string }>;
   /** Último contexto escrito en el ritual, por proyecto. */
   contextoProyectos: Record<string, string>;
+  /** IDs de los proyectos elegidos como foco estratégico, en orden. */
+  proyectosFoco: string[];
   /** Todas las metas con su estado, fase y situación. */
   metas: Array<{
     id: string;
@@ -187,7 +191,14 @@ export function construirInforme(e: EntradaInforme): InformeRitual {
       .map((t) => ({ id: t.id, titulo: t.titulo, estado: t.estado })),
   }));
 
-  return { proyectos, metas, wigs_meta, krs, dias };
+  return {
+    proyectos_foco: [...new Set(e.proyectosFoco.filter(Boolean))].slice(0, 3),
+    proyectos,
+    metas,
+    wigs_meta,
+    krs,
+    dias,
+  };
 }
 
 /**
@@ -200,6 +211,9 @@ export function leerInforme(valor: unknown): InformeRitual | null {
   const v = valor as Partial<InformeRitual>;
   if (!Array.isArray(v.proyectos) || !Array.isArray(v.dias)) return null;
   return {
+    proyectos_foco: Array.isArray(v.proyectos_foco)
+      ? v.proyectos_foco.filter((id): id is string => typeof id === "string").slice(0, 3)
+      : [],
     proyectos: v.proyectos.filter((p) => p && typeof p.id === "string"),
     metas: Array.isArray(v.metas) ? v.metas : [],
     wigs_meta: Array.isArray(v.wigs_meta) ? v.wigs_meta : [],
@@ -270,6 +284,7 @@ export function informeDesdeBitacora(
   return construirInforme({
     proyectos: ctx.proyectos,
     contextoProyectos: {},
+    proyectosFoco: [],
     metas,
     contextoMetas: {},
     wigsMeta: fila.wigs_meta,
