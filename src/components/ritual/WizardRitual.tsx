@@ -178,6 +178,26 @@ export function WizardRitual({
     window.localStorage.setItem(CLAVE_DRAFT, serializarDraft(draft));
   }, [draft, cargadoDraft]);
 
+  // Al abrir el paso de KRs, parte de las marcas ya existentes y del foco
+  // semanal guardado. Solo completa ids ausentes: nunca pisa una decisión
+  // manual que ya esté en el borrador.
+  useEffect(() => {
+    if (!cargadoDraft || !krs?.filas) return;
+    setDraft((actual) => {
+      let cambio = false;
+      const siguientes = { ...actual.krs };
+      for (const fila of krs.filas) {
+        if (siguientes[fila.kr.id]) continue;
+        siguientes[fila.kr.id] = {
+          wig: !!fila.kr.es_wig,
+          foco: (focoIds ?? []).includes(fila.kr.id),
+        };
+        cambio = true;
+      }
+      return cambio ? { ...actual, krs: siguientes } : actual;
+    });
+  }, [cargadoDraft, krs, focoIds]);
+
   // Si no hay borrador local, recupera el foco de proyectos de esta semana
   // o, como punto de partida, el de la semana anterior. No depende de la IA.
   useEffect(() => {
@@ -595,15 +615,48 @@ export function WizardRitual({
       }
 
       if (paso === "krs") {
-        for (const [krId, d] of Object.entries(draft.krs)) {
-          const kr = (krs?.filas ?? []).find((f) => f.kr.id === krId)?.kr;
-          if (!kr) continue;
-          const eraWig = !!kr.es_wig;
-          if (d.wig !== eraWig) await marcarKrWig(krId, d.wig);
-          const eraFoco = (focoIds ?? []).includes(krId);
-          if (d.foco !== eraFoco) {
-            await marcarKrFocoSemanal(krId, anio, semana_iso, d.foco);
-          }
+        const filas = krs?.filas ?? [];
+        const metasSeleccionadas = new Set(draft.wigsMeta);
+        const candidatos = filas.filter(
+          (f) => !!f.meta && metasSeleccionadas.has(f.meta.id),
+        );
+        const wigActuales = new Set(
+          filas.filter((f) => !!f.kr.es_wig).map((f) => f.kr.id),
+        );
+        const focoActuales = new Set(focoIds ?? []);
+        const wigsDeseadas = new Set(
+          candidatos
+            .filter((f) => draft.krs[f.kr.id]?.wig ?? !!f.kr.es_wig)
+            .map((f) => f.kr.id),
+        );
+        const focoDeseado = new Set(
+          candidatos
+            .filter((f) => draft.krs[f.kr.id]?.foco ?? focoActuales.has(f.kr.id))
+            .map((f) => f.kr.id),
+        );
+
+        // Primero libera las selecciones anteriores que ya no pertenecen a
+        // las metas elegidas. Después añade las nuevas: así no choca el tope 3.
+        for (const krId of wigActuales) {
+          if (wigsDeseadas.has(krId)) continue;
+          const ok = await marcarKrWig(krId, false);
+          if (!ok) throw new Error("No se pudo retirar un WIG de KR anterior.");
+        }
+        for (const krId of wigsDeseadas) {
+          if (wigActuales.has(krId)) continue;
+          const ok = await marcarKrWig(krId, true);
+          if (!ok) throw new Error("Ya hay 3 WIGs de KR. Retira uno antes de añadir otro.");
+        }
+
+        for (const krId of focoActuales) {
+          if (focoDeseado.has(krId)) continue;
+          const ok = await marcarKrFocoSemanal(krId, anio, semana_iso, false);
+          if (!ok) throw new Error("No se pudo retirar un KR del foco semanal.");
+        }
+        for (const krId of focoDeseado) {
+          if (focoActuales.has(krId)) continue;
+          const ok = await marcarKrFocoSemanal(krId, anio, semana_iso, true);
+          if (!ok) throw new Error("No se pudo añadir el KR al foco semanal. Comprueba su periodo y el límite de tres.");
         }
       }
 
