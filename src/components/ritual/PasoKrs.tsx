@@ -53,9 +53,9 @@ export function PasoKrs({
       <div className="rounded-lg border border-border bg-card px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
         <p className="mb-1 font-semibold text-foreground">WIGs de KR: {wigCount}/3 · Foco semanal: {focoCount}/3</p>
         <p>
-          <strong className="text-foreground">⭐ WIG del ciclo</strong> — el
-          resultado clave que define el trimestre. Rara vez cambia (3 en todo
-          el trimestre).
+          <strong className="text-foreground">⭐ WIG de KR</strong> — el
+          resultado clave de mayor impacto dentro de las metas elegidas. Máximo
+          3 en el ciclo.
         </p>
         <p className="mt-1">
           <strong className="text-foreground">📅 Foco de esta semana</strong> —
