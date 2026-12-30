@@ -26,7 +26,9 @@ export default function RitualSemanalPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-end gap-1 rounded-lg border border-border bg-card p-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/foco" className="rounded-md border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-accent">Ver foco actual</Link>
+        <div className="flex flex-wrap items-center justify-end gap-1 rounded-lg border border-border bg-card p-1">
         <Link
           href="/ritual-semanal/historial"
           className="rounded-md px-2 py-1 text-sm hover:bg-accent"
@@ -59,6 +61,7 @@ export default function RitualSemanalPage() {
         >
           Hoy
         </button>
+        </div>
       </div>
 
       <WizardRitual anio={semana.anio} semana_iso={semana.semana_iso} />
