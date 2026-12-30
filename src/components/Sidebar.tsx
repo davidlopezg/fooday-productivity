@@ -64,6 +64,7 @@ const STRATEGY_ITEMS: NavItem[] = [
 
 // Bloque 3 — Ejecución y Organización
 const EXEC_ITEMS: NavItem[] = [
+  { href: "/foco", label: "Foco", Icon: IconTarget },
   { href: "/semana", label: "Semana", Icon: IconCalendar },
   { href: "/tareas", label: "Tareas", Icon: IconList },
   { href: "/tareas/inbox", label: "Inbox", Icon: IconInbox },
