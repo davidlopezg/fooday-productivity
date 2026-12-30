@@ -8,7 +8,7 @@
 //   tareas ni se reparte la semana: eso es /semana. Aquí se toman las
 //   DECISIONES del ritual y se escriben en los campos que ya existen.
 //
-// LOS 4 PASOS (en orden, porque el modelo va de arriba abajo)
+// LAS 5 FASES (en orden, porque el modelo va de arriba abajo)
 //   1. Proyectos  → ¿qué proyectos viven? (estructura antes que foco)
 //   2. Metas      → ¿qué metas viven, en qué fase y en qué situación?
 //   3. WIGs meta  → las 3 metas que mandan (máx 3, con orden)
@@ -116,13 +116,15 @@ export function WizardRitual({
   // ── Datos ────────────────────────────────────────────────────────────────
   const { data: proyectos } = useData(() => fetchProyectos(), []);
   const { data: metas } = useData(() => fetchMetas(), []);
-  const { data: krs } = useData(() => fetchKrsOverview(), { filas: [], aviso: null });
+  const krsQ = useData(() => fetchKrsOverview(), { filas: [], aviso: null });
+  const krs = krsQ.data;
   const { data: tareas } = useData(() => fetchTareas(), []);
-  const { data: focoIds } = useData(
+  const focoIdsQ = useData(
     () => fetchIdsKRsFocoSemanal(anio, semana_iso),
     [],
     [anio, semana_iso],
   );
+  const focoIds = focoIdsQ.data;
   const { data: focoKRs } = useData(
     () => fetchKRsFocoSemanal(anio, semana_iso),
     [],
@@ -182,7 +184,7 @@ export function WizardRitual({
   // semanal guardado. Solo completa ids ausentes: nunca pisa una decisión
   // manual que ya esté en el borrador.
   useEffect(() => {
-    if (!cargadoDraft || !krs?.filas) return;
+    if (!cargadoDraft || krsQ.loading || focoIdsQ.loading || !krs?.filas) return;
     setDraft((actual) => {
       let cambio = false;
       const siguientes = { ...actual.krs };
@@ -196,7 +198,7 @@ export function WizardRitual({
       }
       return cambio ? { ...actual, krs: siguientes } : actual;
     });
-  }, [cargadoDraft, krs, focoIds]);
+  }, [cargadoDraft, krsQ.loading, focoIdsQ.loading, krs, focoIds]);
 
   // Si no hay borrador local, recupera el foco de proyectos de esta semana
   // o, como punto de partida, el de la semana anterior. No depende de la IA.
