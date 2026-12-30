@@ -1,7 +1,7 @@
 "use client";
 
 // ============================================================================
-// WizardRitual — el RITUAL SEMANAL en 4 pasos (issue #88).
+// WizardRitual — el RITUAL SEMANAL en 5 fases (issue #88).
 // ----------------------------------------------------------------------------
 // LA REGLA DE ORO
 //   "El wizard decide QUÉ; las pantallas hacen CÓMO". Aquí no se reordena
@@ -185,6 +185,7 @@ export function WizardRitual({
   // manual que ya esté en el borrador.
   useEffect(() => {
     if (!cargadoDraft || krsQ.loading || focoIdsQ.loading || !krs?.filas) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDraft((actual) => {
       let cambio = false;
       const siguientes = { ...actual.krs };
