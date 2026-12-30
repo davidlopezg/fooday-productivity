@@ -21,11 +21,11 @@ import type { EstadoMeta, Periodo, ProyectoEstado } from "@/lib/types";
 
 /** Los 5 pasos del ritual, en orden. */
 export const PASOS = [
-  { id: "proyectos", titulo: "Proyectos", minutos: 10 },
+  { id: "proyectos", titulo: "Proyectos · foco", minutos: 10 },
   { id: "metas", titulo: "Metas", minutos: 10 },
   { id: "wigs", titulo: "WIGs de meta", minutos: 10 },
-  { id: "krs", titulo: "KRs de la semana", minutos: 10 },
-  { id: "tareas", titulo: "Tareas", minutos: 15 },
+  { id: "krs", titulo: "WIGs de KR", minutos: 10 },
+  { id: "tareas", titulo: "Tareas por día", minutos: 15 },
 ] as const;
 
 export type PasoId = (typeof PASOS)[number]["id"];
