@@ -168,6 +168,9 @@ export function PasoProyectos({
                           ...draft.proyectos,
                           [p.id]: { ...d, estado: e.valor },
                         },
+                        proyectosWig: e.valor === "vivo"
+                          ? draft.proyectosWig
+                          : draft.proyectosWig.filter((id) => id !== p.id),
                       })
                     }
                     className={`rounded-md border px-2.5 py-1 text-[11px] font-medium ${
