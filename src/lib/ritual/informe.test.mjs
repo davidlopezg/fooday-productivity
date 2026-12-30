@@ -202,6 +202,12 @@ test("leerInforme devuelve null si el jsonb no tiene la forma", () => {
   eq(leerInforme({ proyectos: "nope" }), null);
 });
 
+test("leerInforme acepta informes antiguos sin foco de proyectos", () => {
+  const antiguo = construirInforme(ENTRADA);
+  delete antiguo.proyectos_foco;
+  eq(leerInforme(antiguo)?.proyectos_foco, []);
+});
+
 test("leerInforme devuelve el informe guardado", () => {
   const i = construirInforme(ENTRADA);
   const leido = leerInforme(JSON.parse(JSON.stringify(i)));
