@@ -95,7 +95,7 @@ export function PasoProyectos({
         {proyectosFocoPrevios.length > 0 && (
           <button
             type="button"
-            onClick={() => onChange({ ...draft, proyectosWig: proyectosFocoPrevios.slice(0, 3) })}
+            onClick={() => onChange({ ...draft, proyectosWig: proyectosFocoPrevios.filter((id) => proyectos.some((p) => p.id === id && (draft.proyectos[p.id]?.estado ?? p.estado ?? "vivo") === "vivo")).slice(0, 3) })}
             className="mt-3 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium hover:bg-accent"
           >
             ↺ Continuar con los proyectos de la semana pasada
@@ -109,13 +109,12 @@ export function PasoProyectos({
           <ol className="mt-3 space-y-1.5">
             {elegidos.map((id, i) => {
               const proyecto = proyectos.find((p) => p.id === id);
-              if (!proyecto) return null;
               return (
                 <li key={id} className="flex items-center gap-2 rounded-lg border border-violet-500/25 bg-background px-2.5 py-2">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-xs font-bold text-violet-700 dark:text-violet-300">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{proyecto.nombre}</span>
-                  <button type="button" onClick={() => moverProyecto(id, -1)} disabled={i === 0} aria-label={`Subir ${proyecto.nombre}`} className="rounded border border-border px-2 py-1 text-xs disabled:opacity-30">↑</button>
-                  <button type="button" onClick={() => moverProyecto(id, 1)} disabled={i === elegidos.length - 1} aria-label={`Bajar ${proyecto.nombre}`} className="rounded border border-border px-2 py-1 text-xs disabled:opacity-30">↓</button>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{proyecto?.nombre ?? "Proyecto no disponible"}</span>
+                  <button type="button" onClick={() => moverProyecto(id, -1)} disabled={i === 0} aria-label={`Subir ${proyecto?.nombre ?? "proyecto"}`} className="rounded border border-border px-2 py-1 text-xs disabled:opacity-30">↑</button>
+                  <button type="button" onClick={() => moverProyecto(id, 1)} disabled={i === elegidos.length - 1} aria-label={`Bajar ${proyecto?.nombre ?? "proyecto"}`} className="rounded border border-border px-2 py-1 text-xs disabled:opacity-30">↓</button>
                   <button type="button" onClick={() => alternarProyecto(id)} className="rounded border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Quitar</button>
                 </li>
               );
