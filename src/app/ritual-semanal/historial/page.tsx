@@ -214,6 +214,17 @@ export default function HistorialRitualPage() {
                   <div className="space-y-4 border-t border-border bg-background/40 px-4 py-4">
                     {informe ? (
                       <>
+                        <Seccion titulo="Foco estratégico · proyectos">
+                          {informe.proyectos_foco.map((id, i) => {
+                            const proyecto = informe.proyectos.find((p) => p.id === id);
+                            return proyecto ? (
+                              <li key={id}>
+                                <span className="font-medium">{i + 1}. {proyecto.nombre}</span>
+                              </li>
+                            ) : null;
+                          })}
+                        </Seccion>
+
                         <Seccion titulo="Proyectos activos">
                           {informe.proyectos.map((p) => (
                             <li key={p.id}>
