@@ -9,10 +9,11 @@
 //   DECISIONES del ritual y se escriben en los campos que ya existen.
 //
 // LAS 5 FASES (en orden, porque el modelo va de arriba abajo)
-//   1. Proyectos  → ¿qué proyectos viven? (estructura antes que foco)
-//   2. Metas      → ¿qué metas viven, en qué fase y en qué situación?
-//   3. WIGs meta  → las 3 metas que mandan (máx 3, con orden)
-//   4. KRs        → de esas metas, los KRs de esta semana (2 capas)
+//   1. Proyectos  → ¿qué 3 proyectos forman el foco estratégico?
+//   2. Metas      → ¿qué metas pertenecen a esos proyectos y siguen activas?
+//   3. WIGs meta  → las 3 metas prioritarias dentro de esos proyectos
+//   4. KRs        → los 3 KRs que impulsan esas metas y su foco semanal
+//   5. Tareas     → qué trabajo concreto va en cada día
 //
 // EL DRAFT
 //   El ritual son ~2 h en el móvil. Todo lo que contestas se guarda en el
