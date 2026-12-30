@@ -1,10 +1,10 @@
 "use client";
 
 // ============================================================================
-// /ritual-semanal — el ritual semanal en 4 pasos (issue #88).
+// /ritual-semanal — el ritual semanal en 5 fases (issue #88).
 // ----------------------------------------------------------------------------
 // QUÉ ES
-//   La hoja del lunes, dentro de la app: proyectos → metas → 3 WIGs → KRs
+//   La hoja del lunes, dentro de la app: 3 proyectos → metas → 3 WIGs → 3 KRs
 //   de la semana. El borrador se guarda en el navegador (se puede parar y
 //   seguir) y cada paso escribe sus decisiones al pulsar "Guardar".
 //
