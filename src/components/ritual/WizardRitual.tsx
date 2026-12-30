@@ -67,7 +67,7 @@ import {
   type PlanSemana,
 } from "@/lib/ritual/semana";
 import { redactarSituacionIA } from "@/lib/ritual/situacionIA";
-import { construirInforme, type InformeRitual } from "@/lib/ritual/informe";
+import { construirInforme, leerInforme, type InformeRitual } from "@/lib/ritual/informe";
 import {
   clasificarMetasRitual,
   estadoProyectoEnRitual,
@@ -149,11 +149,18 @@ export function WizardRitual({
     () => shiftISOWeek(anio, semana_iso, -1),
     [anio, semana_iso],
   );
-  const { data: ritualPrevio } = useData(
+  const ritualPrevioQ = useData(
     () => fetchRitualSemanal(semanaPrevia.anio, semanaPrevia.semana_iso),
     null,
     [semanaPrevia.anio, semanaPrevia.semana_iso],
   );
+  const ritualPrevio = ritualPrevioQ.data;
+  const ritualActualQ = useData(
+    () => fetchRitualSemanal(anio, semana_iso),
+    null,
+    [anio, semana_iso],
+  );
+  const ritualActual = ritualActualQ.data;
 
   // ── Draft: restaurar y guardar ───────────────────────────────────────────
   useEffect(() => {
@@ -170,6 +177,32 @@ export function WizardRitual({
     if (!cargadoDraft || typeof window === "undefined") return;
     window.localStorage.setItem(CLAVE_DRAFT, serializarDraft(draft));
   }, [draft, cargadoDraft]);
+
+  // Si no hay borrador local, recupera el foco de proyectos de esta semana
+  // o, como punto de partida, el de la semana anterior. No depende de la IA.
+  useEffect(() => {
+    if (
+      !cargadoDraft ||
+      ritualActualQ.loading ||
+      ritualPrevioQ.loading ||
+      draft.proyectosWigInicializados
+    ) return;
+    const actual = leerInforme(ritualActual?.informe)?.proyectos_foco ?? [];
+    const anterior = leerInforme(ritualPrevio?.informe)?.proyectos_foco ?? [];
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraft((actualDraft) => ({
+      ...actualDraft,
+      proyectosWig: (actual.length > 0 ? actual : anterior).slice(0, 3),
+      proyectosWigInicializados: true,
+    }));
+  }, [
+    cargadoDraft,
+    ritualActualQ.loading,
+    ritualPrevioQ.loading,
+    ritualActual,
+    ritualPrevio,
+    draft.proyectosWigInicializados,
+  ]);
 
   const cambiar = useCallback((d: DraftRitual) => {
     setMensaje(null);
@@ -205,6 +238,19 @@ export function WizardRitual({
     () => clasificarMetasRitual(metas ?? [], proyectos ?? [], draft),
     [metas, proyectos, draft],
   );
+
+  // Las WIGs de meta solo pueden salir de los proyectos elegidos en la fase 1.
+  const metasParaWigs = useMemo(() => {
+    const proyectosFoco = new Set(draft.proyectosWig);
+    const proyectosVivos = new Set(
+      (proyectos ?? [])
+        .filter((p) => (draft.proyectos[p.id]?.estado ?? p.estado ?? "vivo") === "vivo")
+        .map((p) => p.id),
+    );
+    return metasVivas.filter(
+      (m) => !!m.proyecto_id && proyectosFoco.has(m.proyecto_id) && proyectosVivos.has(m.proyecto_id),
+    );
+  }, [metasVivas, proyectos, draft.proyectosWig, draft.proyectos]);
 
   // Estado del proyecto de cada meta (para marcar las de un proyecto en
   // pausa: se revisan, pero no compiten por delante).
@@ -326,6 +372,7 @@ export function WizardRitual({
         estado: draft.proyectos[p.id]?.estado ?? p.estado ?? "vivo",
       })),
       contextoProyectos,
+      proyectosFoco: draft.proyectosWig,
       metas: (metas ?? []).map((m) => ({
         id: m.id,
         titulo: m.titulo,
@@ -682,11 +729,12 @@ export function WizardRitual({
   // WIGs de la semana pasada (si la bitácora las guarda).
   const wigsPrevias = useMemo(() => {
     const ids = ritualPrevio?.wigs_meta ?? [];
-    if (ids.length > 0) return ids;
-    // Sin bitácora: las WIGs que ya tienes son, de hecho, las de la semana
-    // pasada (el ritual es lo que las cambia).
-    return (metas ?? []).filter((m) => m.es_wig).map((m) => m.id);
-  }, [ritualPrevio, metas]);
+    const anteriores = ids.length > 0
+      ? ids
+      : (metas ?? []).filter((m) => m.es_wig).map((m) => m.id);
+    const candidatas = new Set(metasParaWigs.map((m) => m.id));
+    return anteriores.filter((id) => candidatas.has(id)).slice(0, 3);
+  }, [ritualPrevio, metas, metasParaWigs]);
 
   const pasoActual = PASOS.find((p) => p.id === draft.paso) ?? PASOS[0];
   const indice = PASOS.indexOf(pasoActual);
@@ -701,7 +749,7 @@ export function WizardRitual({
               Ritual semanal · {anio} · semana {semana_iso}
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              5 pasos: proyectos → metas → 3 WIGs → KRs de la semana → tareas.
+              5 fases: 3 proyectos estratégicos → metas de esos proyectos → 3 WIGs de meta → 3 KRs → tareas por día.
               Puedes parar y seguir: el borrador se guarda en este navegador.
             </p>
           </div>
@@ -770,6 +818,7 @@ export function WizardRitual({
             onChange={cambiar}
             onRedactar={(id) => onRedactar(id, "proyecto")}
             redactando={redactando}
+            proyectosFocoPrevios={leerInforme(ritualPrevio?.informe)?.proyectos_foco ?? []}
           />
         )}
         {draft.paso === "metas" && (
@@ -786,7 +835,7 @@ export function WizardRitual({
         )}
         {draft.paso === "wigs" && (
           <PasoWigMetas
-            metas={metasVivas}
+            metas={metasParaWigs}
             proyectosPorId={proyectosPorId}
             draft={draft}
             onChange={cambiar}
