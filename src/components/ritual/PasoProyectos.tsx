@@ -37,6 +37,7 @@ export function PasoProyectos({
   onChange,
   onRedactar,
   redactando,
+  proyectosFocoPrevios,
 }: {
   proyectos: Proyecto[];
   tareasPorProyecto: Map<string, Tarea[]>;
@@ -45,7 +46,29 @@ export function PasoProyectos({
   onChange: (d: DraftRitual) => void;
   onRedactar: (proyectoId: string) => void;
   redactando: string | null;
+  proyectosFocoPrevios: string[];
 }) {
+  const elegidos = draft.proyectosWig;
+  const completos = elegidos.length >= 3;
+
+  function alternarProyecto(id: string) {
+    if (elegidos.includes(id)) {
+      onChange({ ...draft, proyectosWig: elegidos.filter((x) => x !== id) });
+      return;
+    }
+    if (completos) return;
+    onChange({ ...draft, proyectosWig: [...elegidos, id] });
+  }
+
+  function moverProyecto(id: string, delta: number) {
+    const i = elegidos.indexOf(id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= elegidos.length) return;
+    const copia = [...elegidos];
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+    onChange({ ...draft, proyectosWig: copia });
+  }
+
   if (proyectos.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
@@ -56,18 +79,76 @@ export function PasoProyectos({
   }
 
   return (
-    <ul className="space-y-3">
+    <div className="space-y-4">
+      <section className="rounded-xl border-2 border-violet-500/35 bg-violet-500/5 p-4">
+        <header className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold">Foco estratégico · proyectos</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Selecciona hasta 3 proyectos. El orden determina la prioridad y limita las metas que competirán en la siguiente fase.
+            </p>
+          </div>
+          <span className="rounded-full bg-violet-500/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-violet-700 dark:text-violet-300">
+            {elegidos.length}/3
+          </span>
+        </header>
+        {proyectosFocoPrevios.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onChange({ ...draft, proyectosWig: proyectosFocoPrevios.slice(0, 3) })}
+            className="mt-3 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium hover:bg-accent"
+          >
+            ↺ Continuar con los proyectos de la semana pasada
+          </button>
+        )}
+        {elegidos.length === 0 ? (
+          <p className="mt-3 rounded-lg border border-dashed border-violet-500/30 bg-background/60 px-3 py-3 text-xs text-muted-foreground">
+            Todavía no has seleccionado proyectos. Marca los que serán tu foco estratégico esta semana.
+          </p>
+        ) : (
+          <ol className="mt-3 space-y-1.5">
+            {elegidos.map((id, i) => {
+              const proyecto = proyectos.find((p) => p.id === id);
+              if (!proyecto) return null;
+              return (
+                <li key={id} className="flex items-center gap-2 rounded-lg border border-violet-500/25 bg-background px-2.5 py-2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-xs font-bold text-violet-700 dark:text-violet-300">{i + 1}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{proyecto.nombre}</span>
+                  <button type="button" onClick={() => moverProyecto(id, -1)} disabled={i === 0} aria-label={`Subir ${proyecto.nombre}`} className="rounded border border-border px-2 py-1 text-xs disabled:opacity-30">↑</button>
+                  <button type="button" onClick={() => moverProyecto(id, 1)} disabled={i === elegidos.length - 1} aria-label={`Bajar ${proyecto.nombre}`} className="rounded border border-border px-2 py-1 text-xs disabled:opacity-30">↓</button>
+                  <button type="button" onClick={() => alternarProyecto(id)} className="rounded border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Quitar</button>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
+      <ul className="space-y-3">
       {proyectos.map((p) => {
         const tareas = tareasPorProyecto.get(p.id) ?? [];
         const medido = estadoDeProyecto(tareas, hoy);
         const d = draft.proyectos[p.id] ?? {};
         const estado = d.estado ?? p.estado ?? "vivo";
+        const posicionFoco = elegidos.indexOf(p.id);
 
         return (
           <li key={p.id} className="rounded-xl border border-border bg-card p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-sm font-semibold">{p.nombre}</p>
+                <button
+                  type="button"
+                  onClick={() => alternarProyecto(p.id)}
+                  disabled={posicionFoco < 0 && (completos || estado !== "vivo")}
+                  className={`mt-1 rounded-md border px-2.5 py-1 text-[11px] font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
+                    posicionFoco >= 0
+                      ? "border-violet-500/40 bg-violet-500/10 text-violet-700 dark:text-violet-300"
+                      : "border-border bg-background text-muted-foreground hover:bg-accent"
+                  }`}
+                >
+                  {posicionFoco >= 0 ? `✓ Foco estratégico ${posicionFoco + 1}` : estado !== "vivo" ? "Proyecto no activo" : "Añadir al foco estratégico"}
+                </button>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
                   Estado MEDIDO (no se escribe): {medido.avance}% ·{" "}
                   {medido.hechas}/{medido.total} hechas · {medido.bloqueadas}{" "}
@@ -161,6 +242,7 @@ export function PasoProyectos({
           </li>
         );
       })}
-    </ul>
+      </ul>
+    </div>
   );
 }
