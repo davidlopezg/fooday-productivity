@@ -1599,6 +1599,16 @@ export async function fetchMetasConProgresoConAviso(): Promise<{
  *  Útil para la vista Q1-Q4. */
 export async function fetchPlanTrimestral(anio: number): Promise<{
   periodos: Periodo[];
+  objetivosEstrategicos: Array<{
+    id: string;
+    titulo: string;
+    descripcion: string | null;
+    meta_id: string | null;
+    trimestre_objetivo: number | null;
+    fecha_objetivo: string | null;
+    resultado_esperado: string | null;
+    criterio_exito: string | null;
+  }>;
   /** Clave = periodo_id, valor = KRs con su meta y tareas (un KR puede
    *  aparecer en varios trimestres si está asignado a varios). */
   porTrimestre: Map<
@@ -1607,6 +1617,36 @@ export async function fetchPlanTrimestral(anio: number): Promise<{
   >;
 }> {
   const supabase = createClient();
+  // La estrategia anual define la intención; el plan trimestral muestra
+  // su ejecución mediante las metas/KRs existentes, sin duplicarlos.
+  const { data: planAnual, error: ePlan } = await supabase
+    .from("planes_anuales")
+    .select("id")
+    .eq("anio", anio)
+    .maybeSingle();
+  if (ePlan) throw ePlan;
+
+  let objetivosEstrategicos: Array<{
+    id: string;
+    titulo: string;
+    descripcion: string | null;
+    meta_id: string | null;
+    trimestre_objetivo: number | null;
+    fecha_objetivo: string | null;
+    resultado_esperado: string | null;
+    criterio_exito: string | null;
+  }> = [];
+
+  if (planAnual) {
+    const { data: objetivos, error: eObjetivos } = await supabase
+      .from("objetivos_anuales")
+      .select("id,titulo,descripcion,meta_id,trimestre_objetivo,fecha_objetivo,resultado_esperado,criterio_exito")
+      .eq("plan_id", planAnual.id)
+      .order("orden_origen");
+    if (eObjetivos) throw eObjetivos;
+    objetivosEstrategicos = (objetivos ?? []) as typeof objetivosEstrategicos;
+  }
+
   // 1) Periodos del año (Q1-Q4).
   const { data: periodosData, error: eP } = await supabase
     .from("periodos")
@@ -1617,7 +1657,7 @@ export async function fetchPlanTrimestral(anio: number): Promise<{
   if (eP) throw eP;
   const periodos = (periodosData ?? []) as Periodo[];
   if (periodos.length === 0) {
-    return { periodos: [], porTrimestre: new Map() };
+    return { periodos: [], objetivosEstrategicos, porTrimestre: new Map() };
   }
   const periodoIds = periodos.map((p) => p.id);
 
@@ -1633,7 +1673,7 @@ export async function fetchPlanTrimestral(anio: number): Promise<{
     periodo_id: string;
   }>;
   if (asignaciones.length === 0) {
-    return { periodos, porTrimestre: new Map() };
+    return { periodos, objetivosEstrategicos, porTrimestre: new Map() };
   }
 
   const krIds = Array.from(new Set(asignaciones.map((a) => a.kr_id)));
@@ -1691,7 +1731,7 @@ export async function fetchPlanTrimestral(anio: number): Promise<{
     });
     porTrimestre.set(a.periodo_id, arr);
   }
-  return { periodos, porTrimestre };
+  return { periodos, objetivosEstrategicos, porTrimestre };
 }
 
 // ---------------------------------------------------------------------------
