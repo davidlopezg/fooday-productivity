@@ -1464,9 +1464,9 @@ export async function fetchMetasConProgresoConAviso(): Promise<{
   // tiene la 0048, se leen SIN `fecha_cierre` y se avisa: la app degrada en
   // vez de reventar la pantalla entera.
   const KRS_CON_CIERRE =
-    "id,meta_id,titulo,descripcion,metrica,valor_objetivo,valor_actual,unidad,estado,peso,orden,updated_at,fecha_cierre";
+    "id,meta_id,titulo,descripcion,metrica,valor_objetivo,valor_actual,unidad,estado,peso,orden,es_wig,wig_orden,updated_at,fecha_cierre";
   const KRS_SIN_CIERRE =
-    "id,meta_id,titulo,descripcion,metrica,valor_objetivo,valor_actual,unidad,estado,peso,orden,updated_at";
+    "id,meta_id,titulo,descripcion,metrica,valor_objetivo,valor_actual,unidad,estado,peso,orden,es_wig,wig_orden,updated_at";
   let aviso: string | null = null;
   let krs: ResultadoPeriodo[] = [];
   const conCierre = await supabase
