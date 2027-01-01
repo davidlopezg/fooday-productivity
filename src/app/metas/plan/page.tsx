@@ -166,10 +166,20 @@ export default function PlanTrimestralPage() {
 
   const planQ = useData<{
     periodos: Periodo[];
+    objetivosEstrategicos: Array<{
+      id: string;
+      titulo: string;
+      descripcion: string | null;
+      meta_id: string | null;
+      trimestre_objetivo: number | null;
+      fecha_objetivo: string | null;
+      resultado_esperado: string | null;
+      criterio_exito: string | null;
+    }>;
     porTrimestre: Map<string, Array<{ meta: Meta; resultado: ResultadoPeriodo; tareas: Tarea[] }>>;
   }>(
     async () => fetchPlanTrimestral(anio),
-    { periodos: [], porTrimestre: new Map() },
+    { periodos: [], objetivosEstrategicos: [], porTrimestre: new Map() },
     [anio],
   );
 
@@ -213,6 +223,66 @@ export default function PlanTrimestralPage() {
         </label>
         </div>
       </header>
+
+      {!planQ.loading && !planQ.error && (planQ.data?.objetivosEstrategicos.length ?? 0) > 0 && (
+        <section className="rounded-xl border border-border bg-card p-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold">Conexión con la estrategia anual</h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Estos objetivos vienen de la Estrategia anual. Aquí comprobamos si sus metas ya tienen KRs asignados a cada trimestre; no se crean objetivos ni tareas duplicados.
+              </p>
+            </div>
+            <Link href="/estrategia" className="text-xs text-primary underline underline-offset-4">
+              Ver estrategia anual
+            </Link>
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {planQ.data.objetivosEstrategicos.map((objetivo) => {
+              const periodo = planQ.data.periodos.find((p) => p.numero === objetivo.trimestre_objetivo);
+              const items = periodo
+                ? (planQ.data.porTrimestre.get(periodo.id) ?? []).filter((item) => item.meta.id === objetivo.meta_id)
+                : [];
+              const totalTareas = items.reduce((total, item) => total + item.tareas.length, 0);
+              const tareasHechas = items.reduce(
+                (total, item) => total + item.tareas.filter((t) => t.estado === "hecha").length,
+                0,
+              );
+              return (
+                <article key={objetivo.id} className="rounded-lg border border-border bg-muted/20 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                        {objetivo.trimestre_objetivo ? "T" + objetivo.trimestre_objetivo : "Sin trimestre"}
+                      </p>
+                      <h3 className="mt-1 text-sm font-medium">{objetivo.titulo}</h3>
+                    </div>
+                    <span className="shrink-0 rounded-full border px-2 py-0.5 text-[10px] text-muted-foreground">
+                      {items.length} KRs en Q{objetivo.trimestre_objetivo ?? "—"}
+                    </span>
+                  </div>
+                  {objetivo.meta_id ? (
+                    <Link href={"/metas/detalle?id=" + objetivo.meta_id} className="mt-2 inline-block text-xs text-primary hover:underline">
+                      Abrir meta operativa
+                    </Link>
+                  ) : (
+                    <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">Objetivo todavía sin meta operativa vinculada.</p>
+                  )}
+                  {items.length > 0 ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {tareasHechas}/{totalTareas} tareas hechas en los KRs del trimestre.
+                    </p>
+                  ) : objetivo.meta_id ? (
+                    <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+                      La meta está vinculada, pero todavía no tiene KRs asignados a este trimestre.
+                    </p>
+                  ) : null}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {planQ.loading ? (
         <p className="text-sm text-muted-foreground">Cargando…</p>
@@ -305,7 +375,9 @@ export default function PlanTrimestralPage() {
 
                 {items.length === 0 ? (
                   <p className="mt-4 rounded-md border border-dashed border-border bg-muted/20 p-3 text-center text-xs text-muted-foreground">
-                    Sin resultados en este trimestre.
+                    {planQ.data?.objetivosEstrategicos.some((o) => o.trimestre_objetivo === p.numero)
+                      ? "Hay objetivos estratégicos previstos, pero todavía no hay KRs asignados a este trimestre."
+                      : "Sin resultados asignados a este trimestre."}
                   </p>
                 ) : (
                   <ul className="mt-2 space-y-2">
