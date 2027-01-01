@@ -57,6 +57,7 @@ const ENTRADA = {
     p1: "La semana del festival",
     p2: "En pausa hasta que cuadre el presupuesto",
   },
+  proyectosFoco: ["p1"],
   metas: [
     {
       id: "m1",
@@ -130,6 +131,7 @@ test("solo entran los proyectos vivos", () => {
 test("el proyecto vivo lleva su último contexto", () => {
   const i = construirInforme(ENTRADA);
   eq(i.proyectos[0].situacion, "La semana del festival");
+  eq(i.proyectos_foco, ["p1"], "el foco estratégico de proyectos queda guardado");
 });
 
 test("las metas fuera de juego no entran (pausada, archivada)", () => {
@@ -200,10 +202,17 @@ test("leerInforme devuelve null si el jsonb no tiene la forma", () => {
   eq(leerInforme({ proyectos: "nope" }), null);
 });
 
+test("leerInforme acepta informes antiguos sin foco de proyectos", () => {
+  const antiguo = construirInforme(ENTRADA);
+  delete antiguo.proyectos_foco;
+  eq(leerInforme(antiguo)?.proyectos_foco, []);
+});
+
 test("leerInforme devuelve el informe guardado", () => {
   const i = construirInforme(ENTRADA);
   const leido = leerInforme(JSON.parse(JSON.stringify(i)));
   eq(leido?.proyectos.length, 1);
+  eq(leido?.proyectos_foco, ["p1"]);
   eq(leido?.dias.length, 3);
 });
 

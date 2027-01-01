@@ -21,18 +21,18 @@ import type { EstadoMeta, Periodo, ProyectoEstado } from "@/lib/types";
 
 /** Los 5 pasos del ritual, en orden. */
 export const PASOS = [
-  { id: "proyectos", titulo: "Proyectos", minutos: 10 },
+  { id: "proyectos", titulo: "Proyectos · foco", minutos: 10 },
   { id: "metas", titulo: "Metas", minutos: 10 },
   { id: "wigs", titulo: "WIGs de meta", minutos: 10 },
-  { id: "krs", titulo: "KRs de la semana", minutos: 10 },
-  { id: "tareas", titulo: "Tareas", minutos: 15 },
+  { id: "krs", titulo: "WIGs de KR", minutos: 10 },
+  { id: "tareas", titulo: "Tareas por día", minutos: 15 },
 ] as const;
 
 export type PasoId = (typeof PASOS)[number]["id"];
 
 /** Versión del formato del draft. Si cambia, los borradores viejos se
  *  descartan en silencio (mejor perder un draft que romper la app). */
-export const VERSION_DRAFT = 3;
+export const VERSION_DRAFT = 4;
 
 /** Decisión del ritual sobre una tarea (paso 5). */
 export type DecisionTarea = "hecha" | "en_espera" | "cancelada" | "activa";
@@ -72,6 +72,10 @@ export interface DraftRitual {
   paso: PasoId;
   /** Respuestas por proyecto. */
   proyectos: Record<string, DraftProyecto>;
+  /** Hasta 3 proyectos que forman el foco estratégico de esta semana, en orden. */
+  proyectosWig: string[];
+  /** Distingue una selección vacía intencionada de un borrador aún sin hidratar. */
+  proyectosWigInicializados: boolean;
   /** Respuestas por meta. */
   metas: Record<string, DraftMeta>;
   /** Las 3 WIGs de meta, en orden (1-3). */
@@ -103,6 +107,8 @@ export function draftVacio(anio: number, semana_iso: number): DraftRitual {
     semana_iso,
     paso: "proyectos",
     proyectos: {},
+    proyectosWig: [],
+    proyectosWigInicializados: false,
     metas: {},
     wigsMeta: [],
     krs: {},
@@ -139,6 +145,8 @@ export function leerDraft(
       ...base,
       ...d,
       proyectos: d.proyectos ?? {},
+      proyectosWig: Array.isArray(d.proyectosWig) ? d.proyectosWig.slice(0, 3) : [],
+      proyectosWigInicializados: d.proyectosWigInicializados === true,
       metas: d.metas ?? {},
       wigsMeta: Array.isArray(d.wigsMeta) ? d.wigsMeta : [],
       krs: d.krs ?? {},

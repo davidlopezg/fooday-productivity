@@ -1,10 +1,10 @@
 "use client";
 
 // ============================================================================
-// /ritual-semanal — el ritual semanal en 4 pasos (issue #88).
+// /ritual-semanal — el ritual semanal en 5 fases (issue #88).
 // ----------------------------------------------------------------------------
 // QUÉ ES
-//   La hoja del lunes, dentro de la app: proyectos → metas → 3 WIGs → KRs
+//   La hoja del lunes, dentro de la app: 3 proyectos → metas → 3 WIGs → 3 KRs
 //   de la semana. El borrador se guarda en el navegador (se puede parar y
 //   seguir) y cada paso escribe sus decisiones al pulsar "Guardar".
 //
@@ -26,7 +26,9 @@ export default function RitualSemanalPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-end gap-1 rounded-lg border border-border bg-card p-1">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/foco" className="rounded-md border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-accent">Ver foco actual</Link>
+        <div className="flex flex-wrap items-center justify-end gap-1 rounded-lg border border-border bg-card p-1">
         <Link
           href="/ritual-semanal/historial"
           className="rounded-md px-2 py-1 text-sm hover:bg-accent"
@@ -59,6 +61,7 @@ export default function RitualSemanalPage() {
         >
           Hoy
         </button>
+        </div>
       </div>
 
       <WizardRitual anio={semana.anio} semana_iso={semana.semana_iso} />

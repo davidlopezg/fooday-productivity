@@ -1145,6 +1145,10 @@ export default function SemanaPage() {
               ? "Cargando…"
               : "Planifica tu semana arrastrando tareas entre días. Los días con fondo gris están protegidos por reglas fijas."}
           </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Link href="/foco" className="rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-accent">Ver foco semanal</Link>
+            <Link href="/ritual-semanal" className="rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-accent">Revisar prioridades</Link>
+          </div>
         </div>
         <div className="flex items-center gap-1 rounded-lg border border-border bg-card p-1">
           <button

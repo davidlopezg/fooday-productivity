@@ -93,6 +93,21 @@ export default function InformeRitualDoc({
         )}
       </section>
 
+      {/* ── Foco estratégico de proyectos ── */}
+      <section className="ritual-informe__seccion">
+        <h2 className="ritual-informe__h2">Foco estratégico · proyectos</h2>
+        {informe.proyectos_foco.length === 0 ? (
+          <p className="ritual-informe__vacio">No se seleccionaron proyectos de foco estratégico.</p>
+        ) : (
+          <ol className="ritual-informe__wigs">
+            {informe.proyectos_foco.map((id, i) => {
+              const proyecto = informe.proyectos.find((p) => p.id === id);
+              return proyecto ? <li key={id}><span className="ritual-informe__wig-num">{i + 1}.</span> {proyecto.nombre}</li> : null;
+            })}
+          </ol>
+        )}
+      </section>
+
       {/* ── 2. Metas ── */}
       <section className="ritual-informe__seccion">
         <h2 className="ritual-informe__h2">2. Metas de la semana</h2>

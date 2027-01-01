@@ -54,6 +54,8 @@ test("empieza en el primer paso, con espejo activado y sin respuestas", () => {
   const d = draftVacio(2026, 46);
   eq(d.paso, "proyectos");
   eq(d.espejo, true);
+  eq(d.proyectosWig, []);
+  eq(d.proyectosWigInicializados, false);
   eq(d.wigsMeta, []);
   eq(d.krs, {});
   eq(d.tareas, {});
@@ -65,8 +67,12 @@ console.log("\nleerDraft");
 
 test("un draft de la misma semana se restaura", () => {
   const d = draftVacio(2026, 46);
+  d.proyectosWig = ["p1", "p2"];
+  d.proyectosWigInicializados = true;
   d.wigsMeta = ["m1"];
   const r = leerDraft(serializarDraft(d), 2026, 46);
+  eq(r?.proyectosWig, ["p1", "p2"]);
+  eq(r?.proyectosWigInicializados, true);
   eq(r?.wigsMeta, ["m1"]);
 });
 
