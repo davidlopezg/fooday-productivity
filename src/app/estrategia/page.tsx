@@ -51,12 +51,12 @@ function PlanEditor({plan,objectives,data,onRefresh}:{plan:PlanAnual;objectives:
   const [strategy,setStrategy]=useState(JSON.stringify(plan.estrategia_completa||{},null,2));
   const [diagnosis,setDiagnosis]=useState(JSON.stringify(plan.diagnostico||{},null,2));
   const [decision,setDecision]=useState(JSON.stringify(plan.marco_decision||{},null,2));
-  const [quarters,setQuarters]=useState(JSON.stringify(plan.plan_trimestral||[],null,2));
+
   const [cadence,setCadence]=useState(JSON.stringify(plan.cadencia_revision||{},null,2));
   const [newTitle,setNewTitle]=useState(""); const [reviewTitle,setReviewTitle]=useState(""); const [reviewSummary,setReviewSummary]=useState(""); const [reviewLearning,setReviewLearning]=useState(""); const [reviewType,setReviewType]=useState("trimestral");
   const [error,setError]=useState(""); const [saving,setSaving]=useState(false);
   async function save(patch:any){setSaving(true);setError("");try{await actualizarPlanAnual(plan.id,patch);onRefresh();}catch(e){setError(e instanceof Error?e.message:"No se pudo guardar");}finally{setSaving(false);}}
-  async function saveJson(){try{await save({...draft,estrategia_completa:JSON.parse(strategy),diagnostico:JSON.parse(diagnosis),marco_decision:JSON.parse(decision),plan_trimestral:JSON.parse(quarters),cadencia_revision:JSON.parse(cadence)});}catch(e){setError(e instanceof Error?e.message:"JSON inválido");}}
+  async function saveJson(){try{await save({...draft,estrategia_completa:JSON.parse(strategy),diagnostico:JSON.parse(diagnosis),marco_decision:JSON.parse(decision),cadencia_revision:JSON.parse(cadence)});}catch(e){setError(e instanceof Error?e.message:"JSON inválido");}}
   async function addObjective(e:React.FormEvent){e.preventDefault();try{await agregarObjetivoAnual(plan.id,newTitle);setNewTitle("");onRefresh();}catch(err){setError(err instanceof Error?err.message:"No se pudo crear");}}
   async function addReview(e:React.FormEvent){e.preventDefault();try{await crearRevisionAnual(plan.id,reviewType,reviewTitle,reviewSummary,reviewLearning);setReviewTitle("");setReviewSummary("");setReviewLearning("");onRefresh();}catch(err){setError(err instanceof Error?err.message:"No se pudo guardar");}}
   const reviewed=objectives.filter(o=>o.estado_revision!=="pendiente_revision").length;
